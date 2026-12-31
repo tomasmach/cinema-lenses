@@ -1,5 +1,14 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
+1.8.1
+- Instalace je jen zkopírování složek Mods a Engine. Úprava Data\pak.cfg odpadla a mezipaměť shaderů
+  se při běžné instalaci mazat nemusí. Nemusíš spouštět žádný soubor.
+- Po "Ověřit integritu souborů" ve Steamu mod funguje dál, nic se nespouští znovu.
+- V návodu je krok za krokem ruční instalace, aktualizace, odinstalace i postup s RainLightingFix,
+  u každého kroku s důvodem.
+- INSTALL.bat a UNINSTALL.bat zůstaly jako dobrovolná zkratka. Dají se přečíst v Poznámkovém bloku.
+- Kdo má verzi 1.8.0 nebo starší, ať se podívá do návodu na AKTUALIZACE: dva staré soubory musí pryč.
+
 1.8.0
 - Okna myší přímo v obraze. V záložce Okna je tvar okna vidět v obraze vedle menu a chytíš ho
   myší: uvnitř ho posuneš, za okraj a body změníš velikost, za tenkou čáru měkkost okraje a za

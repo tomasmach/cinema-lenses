@@ -5,25 +5,87 @@ jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úpl
 Savy zůstávají beze změny.
 
 INSTALACE
+Stačí zkopírovat soubory. Nic nespouštíš, nic v souborech hry neupravuješ a žádný se nepřepíše.
 1. Vypni hru.
-2. Ve Steamu: pravým na hru > Spravovat > Procházet místní soubory.
-3. Obsah zipu rozbal přímo do té složky (vedle složek Bin, Data a Engine).
-4. Spusť CinemaLenses-INSTALL.bat.
-5. Ve hře stiskni F1. Ve fotomódu už je zapnutá Arcana 45, ostatní objektivy a všechno
+   Proč: za běhu má svoje soubory otevřené a změna by ji mohla shodit.
+2. Ve Steamu klikni pravým na hru > Spravovat > Procházet místní soubory.
+   Proč: otevře se složka hry. Poznáš ji podle složek Bin, Data a Engine.
+3. Zkopíruj do ní ze zipu složky Mods a Engine. Když se Windows zeptá na sloučení, potvrď ho.
+   Proč: Mods\cinema_lenses je samotný mod, tedy menu, klávesy a texty.
+   Engine\IPL_ShadersBin-part0.pak jsou objektivy. Jmenuje se tak schválně: soubor s tímhle
+   jménem si hra ve složce Engine najde sama. Nepřejmenovávej ho.
+4. Jen když ve složce Mods už máš soubor mod_order.txt: otevři ho v Poznámkovém bloku, na nový
+   řádek připiš cinema_lenses a ulož. Když ho nemáš, nevytvářej ho.
+   Proč: jakmile ten soubor existuje, hra načte jen mody, které jsou v něm napsané.
+5. Jen když máš mod RainLightingFix: udělej ještě kroky v části RAINLIGHTINGFIX níž.
+6. Spusť hru a stiskni F1. Ve fotomódu už je zapnutá Arcana 45, ostatní objektivy a všechno
    nastavení najdeš pod klávesou M.
+Soubor Data\pak.cfg, který jiné návody chtějí upravit, nech být. Tenhle mod v něm nic nepotřebuje.
 
-AKTUALIZACE ZE STARŠÍ VERZE
-Vypni hru, rozbal nový zip přes starou verzi, potvrď přepsání a znovu spusť INSTALL.
-INSTALL musíš spustit i při aktualizaci: smaže zkompilovanou kopii starých shaderů,
-která by jinak měla přednost před modem. První start hry je pak delší. Uložených pozic se nedotkne.
-Nic není potřeba odinstalovat.
+AKTUALIZACE
+Z verze 1.8.1 a novější: vypni hru a zkopíruj složky Mods a Engine z nového zipu přes staré.
+Potvrď přepsání. S RainLightingFix zkopíruj znovu i jeho soubor, viz níž.
+Proč: obě složky patří k sobě, z různých verzí by objektivy nefungovaly.
 
-Po větší aktualizaci hry nebo po "Ověřit integritu souborů" spusť INSTALL znovu.
-Odinstalace: CinemaLenses-UNINSTALL.bat.
+Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
+1. Ve složce Engine smaž cinema_lenses_shaders.pak a cinema_lenses_rain.pak.
+   Proč: staré objektivy by měly přednost před novými a mod by po startu napsal, že nesedí verze.
+2. V Data\pak.cfg smaž v Poznámkovém bloku řádky engine\cinema_lenses_shaders.pak
+   a engine\cinema_lenses_rain.pak. Ostatní řádky nech být. Smaž i Data\pak.cfg.before_cinema_lenses.
+   Proč: jen úklid. Řádky bez souborů hra přeskočí a druhý soubor je stará záloha.
+3. Smaž mezipaměť shaderů, viz níž.
+   Proč: můžou v ní být obrazové efekty přeložené se starou verzí.
 
-MOD RAINLIGHTINGFIX
-Funguje zároveň s tímhle modem, INSTALL ho sám pozná. Když RainLightingFix přidáš,
-aktualizuješ nebo odebereš, spusť INSTALL znovu. Jinak nemusí fungovat okna.
+Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš dělat nic, Steam cizí soubory nechává.
+Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi modu.
+
+MEZIPAMĚŤ SHADERŮ
+Složka, do které si hra ukládá přeložené obrazové efekty. Při běžné instalaci ji mazat nemusíš.
+Smaž ji jen po verzi 1.8.0 a starší, po změně RainLightingFix, nebo když se objektivy či okna
+neukazují.
+1. Vypni hru, stiskni Win+R, vlož %USERPROFILE%\Saved Games\kingdomcome2\shaders a dej Enter.
+   Když složka neexistuje, máš Uložené hry přesunuté jinam. Najdi v nich kingdomcome2\shaders.
+2. Smaž v ní složku cache. Nic jiného.
+   Proč: co je v ní, má přednost před mody. Hra si ji vytvoří znovu, první start je pak o pár
+   minut delší.
+Vedlejší složku kingdomcome2\saves NEMAŽ, tam jsou uložené pozice. V profiles je nastavení.
+
+RAINLIGHTINGFIX
+Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc:
+1. Zkopíruj IPL_ShadersBin-part1.pak ze složky CinemaLenses-RainLightingFix v zipu do složky Engine.
+   Proč: bez něj hra naše okna a barevné profily zahodí. Ostatní funguje i tak.
+2. Smaž mezipaměť shaderů, viz výš.
+   Proč: hra v ní může mít ten efekt přeložený bez nás.
+Když RainLightingFix odebereš, IPL_ShadersBin-part1.pak zase smaž a smaž i mezipaměť shaderů.
+Bez RainLightingFix ten soubor v Engine nesmí být, okna a profily by přestaly fungovat.
+
+ODINSTALACE
+1. Vypni hru.
+2. Smaž složku Mods\cinema_lenses a ze složky Engine soubory IPL_ShadersBin-part0.pak
+   a IPL_ShadersBin-part1.pak, pokud tam druhý je.
+   Proč: nic dalšího mod do hry nedává. Žádný z těch souborů nepatří ke hře.
+3. Když máš Mods\mod_order.txt, smaž v něm řádek cinema_lenses.
+   Proč: ať v seznamu nezůstane mod, který už nemáš.
+4. Jestli jsi rozbalil celý zip do složky hry, smaž i soubory CinemaLenses-* a složku
+   CinemaLenses-RainLightingFix. Ze starší verze smaž i to, co je v části AKTUALIZACE.
+Uložené pozice fungují dál, mod do nich nic nezapsal. Mezipaměť mazat nemusíš.
+
+SOUBORY .BAT (NEPOVINNÉ)
+CinemaLenses-INSTALL.bat a CinemaLenses-UNINSTALL.bat udělají totéž za tebe. Nepotřebuješ je.
+Nemusíš jim ani věřit: klikni na soubor pravým > Upravit (nebo ho otevři v Poznámkovém bloku)
+a přečti si ho, u každé části je anglicky napsané, co dělá.
+Rozbal celý zip do složky hry a spusť CinemaLenses-INSTALL.bat. Po přidání nebo odebrání
+RainLightingFix ho spusť znovu.
+Co INSTALL.bat dělá:
+- ověří, že leží ve složce hry a že hra neběží,
+- uklidí po verzi 1.8.0 a starší: její dva řádky v Data\pak.cfg, zálohu a dva soubory v Engine,
+- pozná RainLightingFix a podle toho zkopíruje nebo smaže IPL_ShadersBin-part1.pak,
+- když existuje Mods\mod_order.txt, připíše do něj cinema_lenses,
+- jen po staré verzi nebo po změně RainLightingFix smaže mezipaměť shaderů. Kde máš Uložené hry,
+  si přečte z registru Windows.
+Co nikdy nedělá: nesahá na uložené pozice ani nastavení, nic nestahuje ani neposílá, nic
+neinstaluje do Windows, nezapisuje do registru a nepotřebuje práva správce, pokud do složky hry
+smíš zapisovat.
 
 FILMEČKY A ROZHOVORY
 Jakmile filmeček nebo rozhovor začne, zapne se v něm sama Arcana 45, ultra jemně. Scény mají
@@ -279,10 +341,88 @@ In cutscenes and dialogues the lens is on from the start, but its blur is ultra 
 the blur of the game there, a second press switches all blur off. F4 makes our lens stronger. Saves
 are not touched.
 
-INSTALL: close the game, extract the zip into the game folder (next to Bin, Data and
-Engine), run CinemaLenses-INSTALL.bat. In game press F1, then M.
-UPDATE: extract the new zip over the old version and run INSTALL again. Run INSTALL also after a
-game update, after verifying files in Steam and after any change of the mod RainLightingFix.
+INSTALL
+Copying files is all it takes. You run nothing, you edit no file of the game and none is overwritten.
+1. Close the game.
+   Why: it keeps its files open while it runs, and a change could crash it.
+2. In Steam right-click the game > Manage > Browse local files.
+   Why: this opens the game folder. You know it by the folders Bin, Data and Engine.
+3. Copy the folders Mods and Engine from the zip into it. If Windows asks to merge folders, agree.
+   Why: Mods\cinema_lenses is the mod itself, its menu, keys and texts.
+   Engine\IPL_ShadersBin-part0.pak holds the lenses. The odd name is on purpose: the game looks for
+   a file with this name in the folder Engine by itself. Do not rename it.
+4. Only if the folder Mods already has a file mod_order.txt: open it in Notepad, add cinema_lenses on
+   a new line and save. If you do not have the file, do not create it.
+   Why: once that file exists, the game loads only the mods written in it.
+5. Only if you use the mod RainLightingFix: also do the steps under RAINLIGHTINGFIX below.
+6. Start the game and press F1, then M for the menu.
+Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
+
+UPDATE
+From version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new zip over
+the old ones. Agree to overwrite. With RainLightingFix copy its file again too, see below.
+Why: the two folders belong together, the lenses do not work with parts of different versions.
+
+From version 1.8.0 or older do this once as well, before you start the game:
+1. In the folder Engine delete cinema_lenses_shaders.pak and cinema_lenses_rain.pak.
+   Why: the old lenses would win over the new ones, and the mod would report a wrong version.
+2. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
+   in Notepad. Keep all other lines. Delete Data\pak.cfg.before_cinema_lenses too.
+   Why: only to tidy up. The game skips lines without a file, and the other file is an old backup.
+3. Delete the shader cache, see below.
+   Why: it may hold picture effects compiled with the old version.
+
+After an update of the game or after verifying its files in Steam you do not have to do anything, Steam
+leaves files of others alone. If the lenses misbehave after a bigger game update, wait for a new version.
+
+SHADER CACHE
+The folder where the game keeps picture effects it has compiled. A normal installation does not need
+you to delete it. Do it only after version 1.8.0 or older, after a change of RainLightingFix, or when
+the lenses or windows do not show.
+1. Close the game, press Win+R, paste %USERPROFILE%\Saved Games\kingdomcome2\shaders and press Enter.
+   If there is no such folder, your Saved Games were moved. Find kingdomcome2\shaders in them.
+2. Delete the folder cache in it. Nothing else.
+   Why: what is in it wins over mods. The game builds it again, so the next start takes a few minutes
+   longer.
+Do NOT delete the folder kingdomcome2\saves next to it, those are your saves. profiles has your settings.
+
+RAINLIGHTINGFIX
+Both mods work together. They change the same picture effect though, so they need one more small file:
+1. Copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip to Engine.
+   Why: without it the game drops our windows and colour profiles. The rest works anyway.
+2. Delete the shader cache, see above.
+   Why: the game may have compiled that effect without us.
+When you remove RainLightingFix, delete IPL_ShadersBin-part1.pak again and the shader cache too.
+Without RainLightingFix that file must not be in Engine, windows and colour profiles would stop working.
+
+UNINSTALL
+1. Close the game.
+2. Delete the folder Mods\cinema_lenses, and in the folder Engine the files IPL_ShadersBin-part0.pak
+   and, if it is there, IPL_ShadersBin-part1.pak.
+   Why: the mod puts nothing else into the game. None of these files belongs to the game.
+3. If you have Mods\mod_order.txt, delete the line cinema_lenses in it.
+   Why: so that the list does not name a mod you no longer have.
+4. If you extracted the whole zip into the game folder, delete the files CinemaLenses-* and the folder
+   CinemaLenses-RainLightingFix too. After an older version also delete what UPDATE lists.
+Your saves go on working, the mod has written nothing into them. The shader cache can stay.
+
+THE .BAT FILES (OPTIONAL)
+CinemaLenses-INSTALL.bat and CinemaLenses-UNINSTALL.bat do the same for you. You do not need them.
+You do not have to trust them either: right-click the file > Edit (or open it in Notepad) and read it,
+every part says in plain English what it does.
+Extract the whole zip into the game folder and run CinemaLenses-INSTALL.bat. Run it again after you add
+or remove RainLightingFix.
+What INSTALL.bat does:
+- checks that it is in the game folder and that the game is not running,
+- cleans up after version 1.8.0 or older: its two lines in Data\pak.cfg, its backup and its two files
+  in Engine,
+- detects RainLightingFix and copies or deletes IPL_ShadersBin-part1.pak to match,
+- adds cinema_lenses to Mods\mod_order.txt if that file exists,
+- only after an old version or a change of RainLightingFix, deletes the shader cache. It reads from the
+  Windows registry where your Saved Games are.
+What it never does: it does not touch your saves or settings, downloads and sends nothing, installs
+nothing into Windows, writes nothing to the registry, and needs no administrator rights as long as you
+may write to the game folder.
 
 PHOTO MODE (F1): the first time it starts with the Arcana 45 at T2.1 and 21 mm, focused on the face.
 Halation is at 0, flares and the grid are off. After that it keeps your lens, flares, windows
@@ -412,4 +552,3 @@ the game until you change the focal length. Only there F4 compares our lens, the
 and no blur, and F2 does nothing. Only the blur changes: vignette, aberration, distortion, windows
 and colour profile stay in all three. If flares or halation are on, the first F4 only takes them
 away, the next ones compare without them and the last one brings them back.
-UNINSTALL: CinemaLenses-UNINSTALL.bat.
