@@ -43,7 +43,7 @@ T={ # key: (cs, en)
 GRADES={'teal':('Teal & Orange','Teal & Orange'),'print':('Teplý film','Warm film'),'gold':('Zlatá hodina','Golden hour'),'winter':('Studená zima','Cold winter'),'nordic':('Severská krimi','Nordic noir'),'bleach':('Bleach bypass','Bleach bypass'),'faded':('Vybledlý film','Faded film'),'candle':('Noc při svíčkách','Candlelit night'),'night':('Americká noc','Day for night'),'mono':('Černobílá','Black and white')}
 T|={f'grade_{k}':v for k,v in GRADES.items()}
 STOCK_CZECH={'ui_photomode_Frame':('Formát a mřížka','Frame'),'ui_photomode_CameraRoll':('Náklon kamery','Roll'),'ui_photomode_Display_Sharpening':('Digitální ostrost','Sharpening')}
-#: English names of the rows of the game, for the plain menu and as the source of a better name in another language.
+#: English names of the rows of the game, the source of the better names in mod/texts.
 STOCK_ENGLISH=dict(re.findall(r'<Row><Cell>(ui_photomode_\w+)</Cell><Cell>.*?</Cell><Cell>(.*?)</Cell>',place.from_game('Localization/English_xml.pak','text_ui_menus.xml')))
 PACK=open(f'{W}/shaders/out_game/lens_pack.lua').read()
 GRADE_IDS=re.findall(r'"(\w+)"',re.search(r'Lens\.colourLooks = \{(.*?)\}',PACK)[1]); assert set(GRADE_IDS)==set(GRADES)
