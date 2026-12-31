@@ -1,6 +1,6 @@
 # Co mod dělá a proč
 
-Stav odpovídá verzi 1.8.0. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je v `mod/package/` česky v `CinemaLenses-NAVOD.txt` a anglicky v `CinemaLenses-README.txt`, seznam změn v `CinemaLenses-ZMENY.txt` a `CinemaLenses-CHANGELOG.txt`. Když se chování změní, patří změna do všech čtyř a do textu stránky v `docs/nexus/`.
+Stav odpovídá verzi 1.8.0. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je v `mod/package/` česky v `CinemaLenses-NAVOD.txt` a anglicky v `CinemaLenses-README.txt`, seznam změn v `CinemaLenses-ZMENY.txt` a `CinemaLenses-CHANGELOG.txt`. Když se chování změní, patří změna do všech čtyř, do textu stránky v `docs/nexus/` a do `README.md` v kořeni repa. V `README.md` se při každém vydání mění i číslo poslední verze a značky (1.8.1) u věcí, které ještě nevyšly.
 
 ## Jak číst tento dokument
 
