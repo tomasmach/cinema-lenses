@@ -5,6 +5,27 @@ jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úpl
 Savy zůstávají beze změny.
 
 INSTALACE
+Jsou dvě možnosti a obě dopadnou stejně. Vyber si:
+A je jednoduchá, většinu udělá malý soubor za tebe.
+B je ruční, pro každého, kdo nechce spouštět soubor od někoho, koho nezná.
+
+A. JEDNODUŠE PŘES INSTALL.BAT
+1. Vypni hru.
+2. Ve Steamu klikni pravým na hru > Spravovat > Procházet místní soubory. Otevře se složka hry.
+   Poznáš ji podle složek Bin, Data a Engine.
+3. Otevři zip, označ v něm všechno a zkopíruj to do složky hry. CinemaLenses-INSTALL.bat musí ležet
+   vedle složek Bin, Data a Engine. Když se Windows zeptá na sloučení složek, potvrď ho.
+4. Ve stejné složce poklepej na CinemaLenses-INSTALL.bat a počkej, až napíše "hotovo".
+   Když napíše něco jiného, udělej, co píše, a spusť ho znovu.
+5. Spusť hru a stiskni F1, menu je pod klávesou M. První start je o pár minut delší.
+Co ten soubor udělá: smaže mezipaměť shaderů, aby hra vzala naše objektivy a ne svoje uložené efekty.
+Když máš Mods\mod_order.txt, připíše do něj mod. Když máš RainLightingFix, zkopíruje soubor, který oba
+mody potřebují. Po starší verzi uklidí. Uložených pozic se nedotkne.
+Je to obyčejný text. Co která část dělá, si můžeš předem přečíst (anglicky): klikni na něj pravým >
+Upravit, nebo ho otevři v Poznámkovém bloku. Víc je níž v části INSTALL.BAT PODROBNĚ. Když mu nevěříš,
+je to v pořádku, zvol možnost B.
+
+B. RUČNĚ
 Zkopíruješ dvě složky a jednu smažeš. Nic nespouštíš a žádný soubor hry neupravuješ ani nepřepisuješ.
 1. Vypni hru.
    Proč: za běhu má svoje soubory otevřené a změna by ji mohla shodit.
@@ -31,12 +52,16 @@ Uložené hry přesunuté jinam. Pak v nich najdi kingdomcome2\shaders.
 Soubor Data\pak.cfg, který jiné návody chtějí upravit, nech být. Tenhle mod v něm nic nepotřebuje.
 
 AKTUALIZACE
-Z verze 1.8.1 a novější: vypni hru a zkopíruj složky Mods a Engine z nového zipu přes staré.
+A. Přes INSTALL.bat z kterékoli starší verze: vypni hru, zkopíruj všechno z nového zipu přes
+staré soubory, potvrď přepsání a znovu spusť CinemaLenses-INSTALL.bat. Uklidí i po verzi 1.8.0 a starší.
+
+B. Ručně z verze 1.8.1 a novější: vypni hru a zkopíruj složky Mods a Engine z nového zipu přes staré.
 Potvrď přepsání. S RainLightingFix zkopíruj znovu i jeho soubor, viz níž.
+Když jsou ve složce hry soubory CinemaLenses-* a složka CinemaLenses-RainLightingFix, nahraď i je.
 Proč: tyhle soubory patří k sobě, z různých verzí by objektivy nefungovaly.
 Mezipaměť shaderů mazat nemusíš. Smaž ji, jen kdyby se objektivy nebo okna neukázaly.
 
-Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
+Ručně z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 1. Ve složce Engine smaž cinema_lenses_shaders.pak a cinema_lenses_rain.pak.
    Proč: staré objektivy by měly přednost před novými a mod by po startu napsal, že nesedí verze.
 2. Smaž ve složce hry staré soubory CinemaLenses-*, nebo je přepiš těmi z nového zipu.
@@ -44,27 +69,34 @@ Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 3. V Data\pak.cfg smaž v Poznámkovém bloku řádky engine\cinema_lenses_shaders.pak
    a engine\cinema_lenses_rain.pak. Ostatní řádky nech být. Smaž i Data\pak.cfg.before_cinema_lenses.
    Proč: jen úklid. Řádky bez souborů hra přeskočí a druhý soubor je stará záloha.
-4. Smaž mezipaměť shaderů jako v kroku 5 instalace.
+4. Smaž mezipaměť shaderů jako v kroku 5 možnosti B.
    Proč: můžou v ní být obrazové efekty přeložené se starou verzí.
 
 Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš nic opakovat. Kdyby mod zmizel,
-zkopíruj obě složky znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
+nainstaluj ho znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
 Jen s RainLightingFix: Steam vrátí původní Data\pak.cfg, takže v něm zmizí řádek toho modu a naše
 okna by přestala fungovat. Připiš jeho řádek znovu podle jeho návodu a smaž mezipaměť shaderů.
 INSTALL.bat ten řádek nepřidá. Když ho používáš, spusť ho až potom, co řádek vrátíš.
 
 RAINLIGHTINGFIX
-Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc:
+Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc.
+A. Přes INSTALL.bat: spusť ho znovu, když RainLightingFix přidáš, aktualizuješ nebo odebereš.
+Zbytek udělá sám.
+B. Ručně:
 1. Zkopíruj IPL_ShadersBin-part1.pak ze složky CinemaLenses-RainLightingFix v zipu do složky Engine.
    Proč: bez něj hra naše okna a barevné profily zahodí. Ostatní funguje i tak.
-2. Smaž mezipaměť shaderů jako v kroku 5 instalace.
+2. Smaž mezipaměť shaderů jako v kroku 5 možnosti B.
    Proč: hra v ní může mít ten efekt přeložený bez nás.
 Sedí to na RainLightingFix 1.0.2. S jinou verzí objektivy dál rozostřují, ale okna, barevné profily
-a split tone nemusí dělat nic. Po jeho aktualizaci smaž mezipaměť shaderů a okna vyzkoušej.
-Když RainLightingFix odebereš, IPL_ShadersBin-part1.pak zase smaž a smaž i mezipaměť shaderů.
+a split tone nemusí dělat nic.
+Ručně po jeho aktualizaci smaž mezipaměť shaderů a okna vyzkoušej.
+Ručně po odebrání RainLightingFix IPL_ShadersBin-part1.pak zase smaž a smaž i mezipaměť shaderů.
 Bez RainLightingFix ten soubor v Engine nesmí být, okna a profily by přestaly fungovat.
 
 ODINSTALACE
+A. Když jsi instaloval přes INSTALL.bat: vypni hru a ve složce hry poklepej
+na CinemaLenses-UNINSTALL.bat. Pak smaž soubory CinemaLenses-*, které tam zůstaly.
+B. Ručně:
 1. Vypni hru.
 2. Smaž složku Mods\cinema_lenses a ze složky Engine soubory IPL_ShadersBin-part0.pak
    a IPL_ShadersBin-part1.pak, pokud tam druhý je.
@@ -75,12 +107,7 @@ ODINSTALACE
    CinemaLenses-RainLightingFix. Ze starší verze smaž i to, co je v části AKTUALIZACE.
 Uložené pozice fungují dál, mod do nich nic nezapsal. Mezipaměť mazat nemusíš.
 
-SOUBORY .BAT (NEPOVINNÉ)
-CinemaLenses-INSTALL.bat a CinemaLenses-UNINSTALL.bat udělají totéž za tebe. Nepotřebuješ je.
-Nemusíš jim ani věřit: klikni na soubor pravým > Upravit (nebo ho otevři v Poznámkovém bloku)
-a přečti si ho, u každé části je anglicky napsané, co dělá.
-Rozbal celý zip do složky hry a spusť CinemaLenses-INSTALL.bat. Po přidání nebo odebrání
-RainLightingFix ho spusť znovu.
+INSTALL.BAT PODROBNĚ
 Co INSTALL.bat dělá:
 - ověří, že leží ve složce hry a že hra neběží,
 - uklidí po verzi 1.8.0 a starší: její dva řádky v Data\pak.cfg, zálohu a dva soubory v Engine,

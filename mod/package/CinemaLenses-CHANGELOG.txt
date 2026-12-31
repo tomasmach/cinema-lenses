@@ -7,14 +7,17 @@ CINEMA LENSES - CHANGELOG
   frozen scene the sticks move the camera and the D-pad focuses. The hints at the bottom of the menu
   show the buttons of whatever you are using. The keyboard and the mouse work as before. All
   buttons are in the guide, section GAMEPAD.
-- Installing by hand is simpler: you copy the folders Mods and Engine and delete the shader cache once.
-  There is no line to add to Data\pak.cfg any more. You do not have to run any file.
+- There are two equal ways to install, with the same result. Simple: extract the zip into the game
+  folder and run CinemaLenses-INSTALL.bat. By hand, if you do not want to run a file from somebody you
+  do not know: copy the folders Mods and Engine and delete the shader cache. Neither of them adds
+  a line to Data\pak.cfg any more.
 - After you verify the game files in Steam there is no line of this mod to put back. With Rain
   Lighting Fix you have to put back the line of that mod, see UPDATE in the guide.
 - The guide shows how to install, update and remove the mod by hand, also with Rain Lighting Fix, and
   gives the reason for every step.
-- INSTALL.bat and UNINSTALL.bat are still there as an optional shortcut. You can read them in Notepad.
-- If you have version 1.8.0 or older, read UPDATE in the guide: two old files have to go.
+- INSTALL.bat and UNINSTALL.bat have comments inside. Open them in Notepad to read what they do.
+- After version 1.8.0 or older two old files have to go. INSTALL.bat does that, by hand see UPDATE in
+  the guide.
 - The menu, the hints of the keys and the messages on the screen are in every language the game has:
   Chinese (simplified and traditional), Czech, English, French, German, Italian, Japanese, Korean,
   Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian and Vietnamese. The mod takes the one set
