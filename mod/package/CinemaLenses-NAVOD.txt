@@ -282,6 +282,8 @@ LB a RB          Jako F2 a F4. V otevřeném menu přepínají záložky.
 Menu             Otevře a zavře menu, v něm platí stejná tlačítka jako ve fotomódu, jen se tu
                  nefotí. Kamera létá i s otevřeným menu.
 View nebo B      Pustí scénu dál. B nejdřív zavře menu.
+Když v menu fotomódu přejdeš z klávesnice na ovladač, první stisk A nebo Menu se počítá jen jako
+přepnutí, zabere druhý.
 Při hraní mod žádné tlačítko nebere. Obraz přímo při hraní proto zastaví jen klávesa F3, na
 ovladači je tam fotomód. Okna se táhnou jen myší, na ovladači mají stejné nastavení řádky
 v záložce Okna, část "Místo a velikost".

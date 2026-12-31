@@ -37,12 +37,15 @@ if 'talk' in WANTED:
     begin(); key('e',.15); time.sleep(4); ok(talking(),'a dialogue runs'); ok(one('CinemaLenses.pad.isOn.talk')=='true','its buttons are on')
     for name,want_ in (('rb',3),('rb',4),('rb',2),('lb',1),('lb',0),('rb',2)): tap(name); ok(scene()==want_,f'{name} gives {scene()}'); P(f'g2_{want_}_{name}')
     tap('view',wait=1); frozen('talk'); tap('view',wait=1); ok(not still() and talking(),'View goes on and the dialogue lives'); P('g2_on'); tap('view',wait=.8); tap('b',wait=1); ok(not still() and talking(),'B goes on and skips nothing')
-    leave_talk() or leave_talk(); time.sleep(12); ok(one('CinemaLenses.pad.isOn.talk')=='false','its buttons are off'); back('after the dialogue',V0)
+    for _ in range(6):
+        if not talking(): break
+        tap('up'); tap('a',wait=3)
+    ok(not talking(),'the last answer ends the dialogue'); time.sleep(2); ok(one('CinemaLenses.pad.isOn.talk')=='false','its buttons are off'); back('after the dialogue',V0)
 if 'film' in WANTED:
-    SEQ='setkaniVRatbori_retinueLeave'; t.free(); lua(f"Movie.PlaySequence('{SEQ}')"); time.sleep(1.5); print('film',one('CinemaLenses.pad.isOn.film')); tap('view',wait=1)
+    SEQ='setkaniVRatbori_retinueLeave'; t.free(); lua(f"ActionMapManager.EnableActionMap('cutscene',true) Movie.PlaySequence('{SEQ}')"); time.sleep(1.5); print('film',one('CinemaLenses.pad.isOn.film')); tap('view',wait=1)
     if still(): frozen('film'); tap('view',wait=.6); ok(not still(),'the cutscene goes on')
     else: ok(False,'View freezes the cutscene')
-    lua(f"Movie.StopSequence('{SEQ}')"); time.sleep(2); back('after the cutscene',V0)
+    lua(f"Movie.StopSequence('{SEQ}') ActionMapManager.EnableActionMap('cutscene',false)"); time.sleep(2); ok('zaneprázdněná false' in t.st(),'nothing of the game has opened'); back('after the cutscene',V0)
 if 'play' in WANTED:
     t.free(); tap('lb'); tap('rb'); ok(not still(),'playing takes no button'); key('F3',.1); time.sleep(1); frozen('play'); tap('rb'); P('g4_compare'); tap('view',wait=2); ok(not still(),'View ends the pause'); P('g4_play'); back('after a pause while playing',V0)
     for name in ('view','b'):

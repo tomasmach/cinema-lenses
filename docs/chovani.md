@@ -25,7 +25,7 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 
 ## Ovladač
 
-Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Stav: `[test]` a menu v přehrávači, volná tlačítka a cesta tlačítek z kódu a dat hry. Co z toho je vidět ve hře, je na konci části.
+Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Celé rozložení je vyzkoušené s virtuálním ovladačem Xbox `[hra]`, PlayStation jen `[test]`. Skutečný ovladač v ruce zatím nikdo neměl.
 
 | Tlačítko (Xbox / PlayStation) | Fotomód, menu | Běžící scéna | Zmrazená scéna bez menu | Zmrazená scéna, menu |
 |---|---|---|---|---|
@@ -45,6 +45,8 @@ Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Stav: `[test]` a menu v
 - Tlačítka scén jsou v mapách se stejnou prioritou jako rozhovor a filmeček. Obchod, menu hry, nápověda i stmívačka proto dostanou View, LB a RB samy.
 - Nápovědu v menu řídí `wh_ui_InputDevice`, podle které přepíná i hra sama. Přes Steam Input se ovladač PlayStation může hlásit jako Xbox, pak má tlačítka Xboxu i hra.
 - Okna se na ovladači netáhnou, mají řádky v části "Místo a velikost". Úprava bez menu (O) je jen na myš a klávesnici.
+- Po klávesnici první stisk A nebo Menu v otevřeném fotomódu jen přepne na ovladač, zabere až druhý. Hra tlačítko nepřijme, když ho začala držet pod mapou modu.
+- Nezkoušené: příběhový filmeček, kostky a smlouvání, kde View otevírá nápovědu hry.
 
 ## Fotomód (F1)
 

@@ -197,6 +197,8 @@ LB and RB        The same as F2 and F4. In the open menu they change the tab.
 Menu             Opens and closes the menu with the same buttons as in photo mode, except that
                  there is no photo here. The camera flies with the menu open too.
 View or B        Goes on. B closes the menu first.
+When you go from the keyboard to the gamepad in the menu of photo mode, the first press of A or Menu
+only switches over, the second one works.
 While you play the mod takes no button. So only the F3 key freezes the picture there, on a gamepad
 use photo mode. Windows are dragged only by mouse, on a gamepad the rows in the Windows tab under
 "Place and size" do the same.

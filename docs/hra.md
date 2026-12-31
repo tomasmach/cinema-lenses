@@ -129,15 +129,18 @@ Priority jsou v `Libs/Config/defaultProfile.xml` hry. Zapnutá mapa s `exclusivi
 
 ### Ovladač
 
-Všechno v této části je z kódu a dat hry, pokud u toho není napsáno jinak.
+Zkoušeno ve hře s virtuálním ovladačem Xbox, u ostatního je napsáno (kód hry).
 
 - Tlačítka mají v mapách atributy `xboxpad` (`xi_a`, `xi_back`, `xi_triggerl_btn`, páčky `xi_thumblx`) a `pspad` (`pad_cross`, `pad_touch`, `pad_l2`, `pad_sticklx`). Platí obojí naráz. Seznam drží `tools/pad.py`.
 - Fotomód otevírá View a Menu zároveň (`photomode_enable`). Uvnitř hra používá A fotka, X nápověda, Menu nastavení, B konec, Y výchozí, LT a RT nahoru a dolů, obě páčky a kříž.
 - V rozhovoru hra používá Menu, A, B, Y (zločiny) a kříž s páčkami, ve filmečku jen Menu a B. LB, RB, View, X a stisky páček jsou tam volné. View ale zavírá i nápovědu, když je na obrazovce.
-- Při hraní není volné žádné tlačítko.
-- `wh_ui_InputDevice` říká, co hráč právě drží: 1 klávesnice a myš, 2 Xbox, 4 nebo 16 PlayStation. Mění ji každý vstup, i ve fotomódu. Skript ji jen čte.
-- Ve fotomódu do `OnAction` nepřijde nic, protože hra je v pauze a hráčova obsluha akcí pak končí hned na začátku. Tlačítka tam proto čte graf `CinemaLensesPad`: uzel `Input:Key` hlásí stisk i puštění bez ohledu na pauzu, ve vydané hře jen s `NonDevMode="1"`, a volá funkci `Pad` filmu `CinemaLensesKeys`.
-- Filmy samy ovladač nerozliší: klávesovou událost dostanou i pro něj, ale s kódem 0. `cry_onController` volá jen hra sama pro svoje obrazovky.
+- Při hraní není volné žádné tlačítko. (data hry)
+- `wh_ui_InputDevice` říká, co hráč právě drží: 1 klávesnice a myš, 2 Xbox, 4 nebo 16 PlayStation (kód hry). Mění ji každý vstup, i ve fotomódu. Skript ji jen čte.
+- Ve fotomódu do `OnAction` nepřijde nic, protože hra je v pauze a hráčova obsluha akcí pak končí hned na začátku. Tlačítka tam proto čte graf `CinemaLensesPad`: uzel `Input:ActionMaps:ActionListener` hlásí stisk i puštění tlačítek přiřazených akci `mapa:akce`, i když mapa není zapnutá a hra stojí, a volá funkci `Pad` filmu `CinemaLensesKeys`. Poslouchat začne až po `UIAction.StartAction`, spouští ho `P.Forget`. (hra)
+- Uzel `Input:Key` ve vydané hře nehlásí nic, ani s `NonDevMode`. (hra)
+- **Po přepnutí map pošle hra stisk ještě jednou**, i hned po puštění, a to skriptu i mapám, které se právě zapnuly. View, které ukončilo pauzu, tak při hraní otevřelo čekání. Pauzu proto `M.pad` začíná a končí až 0.03 s po puštění a opakovaný stisk zahazuje `Pad.IsEcho`. (hra)
+- **Hra přijme tlačítko jen v mapě, která byla zapnutá už při stisku.** Vzor z klávesnice, předat klávesu mezi stiskem a puštěním, u A a Menu nefunguje. Při ovladači proto zůstává `photomode_base` zapnutá i pod otevřeným menu a panel se před fotkou jen schová. (hra)
+- Filmy samy ovladač nerozliší: klávesovou událost dostanou i pro něj, ale s kódem 0. (kód hry) `cry_onController` volá jen hra sama pro svoje obrazovky.
 - **Levá páčka hýbe kurzorem myši** (`r_MouseControllerEmulation` 1), dokud je kurzor zapnutý. Menu by si jí samo vybíralo řádky, proto panel při ovladači události myši kromě puštění tlačítka zahazuje.
 - Ikony tlačítek jsou v `Libs/UI/Textures/buttons`, panel si je bere stejně jako filmy hry.
 
