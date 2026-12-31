@@ -24,7 +24,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 
 ### 1. Simulovaná hra (`test/run.sh`)
 
-`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 39 běhů: pojmenované testy česky i anglicky, s HDR i bez, a kontrolu textů v zipu, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
+`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 40 běhů: pojmenované testy česky i anglicky, s HDR i bez, kontrolu návodů v zipu a kontrolu všech jazyků, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
 
 | Test | Co hlídá |
 |---|---|
@@ -33,6 +33,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `photo`, `keep`, `keyt`, `rows` | první otevření fotomodu, paměť řádků, R a T, obsah záložek |
 | `hands`, `grade`, `together` | okna myší, barevný profil, obojí najednou |
 | `package` | návod a seznam změn jsou v zipu česky i anglicky, mají stejné verze a začínají verzí modu |
+| `languages` | každý text ve všech 16 jazycích: nic nechybí, nezůstalo anglicky ani ze staré angličtiny, klávesy a čísla sedí, písmo hry má všechny znaky a text se vejde. `WIDE=1` vypíše zúžené texty. |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.
@@ -43,12 +44,13 @@ Skutečné filmy menu v prohlížeči, řízené skutečným skriptem. V novém 
 
 ```sh
 python3 test/texts.py; python3 game/movies/site.py; mkdir -p game/out/menu; cd game/movies
-node tabs.mjs ../out/menu Czech 3440 1440   # všechny záložky jako obrázky
+node tabs.mjs ../out/menu Czech 3440 1440   # všechny záložky a jejich části jako obrázky
+node messages.mjs ../out/menu Czech 3440 1440 # nápověda oken a nejdelší zprávy
 node keys.mjs ../out/menu English 1920 1080 # řádek kláves ve třech menu
 node clicks.mjs                             # rychlá kliknutí
 ```
 
-Vždy zkontroluj češtinu i angličtinu na 3440x1440 a 1920x1080, nejdelší texty přetékají první.
+Vždy zkontroluj češtinu i angličtinu na 3440x1440 a 1920x1080, nejdelší texty přetékají první. Přehrávač kreslí písmem, které hra pro daný jazyk používá, po změně textů proto projdi i němčinu, ukrajinštinu a japonštinu.
 
 ### 3. Obraz bez hry (`shaders/harness/`)
 

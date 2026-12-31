@@ -1,6 +1,10 @@
 CINEMA LENSES - CHANGELOG
 
 1.8.1
+- The menu, the hints of the keys and the messages on the screen are in every language the game has:
+  Chinese (simplified and traditional), Czech, English, French, German, Italian, Japanese, Korean,
+  Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian and Vietnamese. The mod takes the one set
+  in the game. Before, everything but Czech was in English.
 - The English guide has its own file now, CinemaLenses-README.txt, and there is an English list of
   changes, CinemaLenses-CHANGELOG.txt.
 

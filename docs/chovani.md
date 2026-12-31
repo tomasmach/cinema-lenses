@@ -185,7 +185,7 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 - Zpráva jmenuje skutečný objektiv. Řádek v menu říká vždy "Arcana", i s Heliosem. Návod to vysvětluje.
 - Nápisy hry a jiných modů se ve fotomódu po 4 sekundách skryjí a po F3 hned. Odpočítávají se herním časem, takže by v zastavené hře nikdy nezmizely (hlášeno u přepínání DLSS).
 - Texty hry (titulky, odpovědi) mizí, dokud je menu zmrazené scény otevřené, protože leží na stejném místě.
-- Texty pro hráče jsou krátké, česky a bez žargonu. Ostatní jazyky hry dostávají angličtinu. Texty jsou v `T` v `tools/buildgame.py`, chybějící hledá `test/texts.py`.
+- Texty pro hráče jsou krátké a bez žargonu, ve všech 16 jazycích hry. Chtěl Mach kvůli Nexus Mods. Česky a anglicky jsou v `T` v `tools/buildgame.py`, ostatní v `mod/texts`, chybějící a zastaralé hledá `test/languages.py`. Názvy objektivů, klávesy a čísla jsou všude stejné.
 
 ## Instalace a aktualizace
 

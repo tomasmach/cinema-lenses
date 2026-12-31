@@ -1,6 +1,10 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
 1.8.1
+- Menu, nápověda kláves i zprávy na obrazovce jsou ve všech jazycích, které hra má: angličtina,
+  čeština, francouzština, italština, japonština, korejština, němčina, polština, portugalština,
+  ruština, španělština, tradiční a zjednodušená čínština, turečtina, ukrajinština a vietnamština.
+  Mod vezme ten, který máš nastavený ve hře. Dřív byla kromě češtiny všude angličtina.
 - Anglický návod má vlastní soubor CinemaLenses-README.txt a přibyl anglický seznam změn
   CinemaLenses-CHANGELOG.txt.
 

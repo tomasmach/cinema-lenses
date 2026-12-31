@@ -237,7 +237,11 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 
 ## Texty a jazyky
 
-- Texty jsou v `Localization/<Jazyk>_xml.pak`, soubor `text_ui_menus__cinema_lenses.xml`. Řádek má klíč, anglický text a překlad. Mod dodává všech 16 jazyků, mimo češtinu anglicky.
+- Texty jsou v `Localization/<Jazyk>_xml.pak`, soubor `text_ui_menus__cinema_lenses.xml`. Řádek má klíč, anglický text a překlad. Mod dodává všech 16 jazyků, které má složka hry. Steam na stránce hry uvádí 15, vietnamština tam chybí, ve hře ale je. (data hry, 1.5.6)
+- Česky a anglicky se píše do `T` a `STATES` v `tools/buildgame.py`, ostatních 14 jazyků má soubor v `mod/texts`. U každého překladu leží anglický text, ze kterého vznikl. Když se angličtina změní nebo překlad chybí, mod ukáže angličtinu a `test/languages.py` selže.
+- Stejné slovo jako v angličtině musí být v souboru vyjmenované v `same`, jinak ho test bere jako zapomenuté. V `game` jsou lepší názvy řádků hry, které má hra přeložené špatně (náklon kamery jako "Galerie").
+- Písmo vybírá hra podle jazyka (`Libs/UI/fontconfig.xml`): čínština, japonština a korejština mají vlastní, všechny ostatní jazyky `Kingdom Come Regular`, které umí cyrilici, vietnamštinu i turečtinu. Tučný řez čínská, japonská a korejská písma nemají, vybraný řádek je tam proto stejně silný. (data hry, viděno v přehrávači menu)
+- Popisek se do svého místa zúží sám, hodnota, části záložky, zpráva ani nápověda oken ne. Místa hlídá `test/languages.py` podle šířek znaků ze skutečných písem hry.
 - Klíč se píše se zavináčem, `@ui_lens_...`, a překládá se i uvnitř delšího textu.
 - Text do XML projde `escape`, protože "Teal & Orange" by jinak soubor rozbil.
 - Chybějící a zbylé texty hledá `test/texts.py`.
