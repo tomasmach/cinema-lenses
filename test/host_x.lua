@@ -10,7 +10,7 @@ local function send(kind, name, ...)
 	io.write('{"kind":"', kind, '","name":', encode(name), ',"args":[', table.concat(list, ","), "]}\n") io.flush()
 end
 local known, calls, dead = {}, 0, false
-for element, path in pairs({ Menu = HERE .. "/../../lab_still/re/ui/Libs/UI/UIElements/Menu.xml", CinemaLensesPanel = HERE .. "/panel.xml", CinemaLensesHands = HERE .. "/hands.xml" }) do
+for element, path in pairs({ Menu = HERE .. "/game_menu.xml", CinemaLensesPanel = HERE .. "/panel.xml", CinemaLensesHands = HERE .. "/hands.xml" }) do
 	local x = io.open(path):read("*a"):gsub("<!%-%-.-%-%->", ""); known[element] = {}
 	for name, fc, rest in x:gmatch('<function name="(%w+)" funcname="([%w_]+)"([^>]*)>') do known[element][name] = { fc = fc, types = {} } end
 	for name, body in x:gmatch('<function name="(%w+)"[^>]-[^/]>(.-)</function>') do for t in body:gmatch('type="(%w+)"') do table.insert(known[element][name].types, t) end end
@@ -157,7 +157,7 @@ local BEFORE = { e_TimeOfDay = 18.66, r_DeferredShadingLights = 1, wh_r_FilmGrai
 	["E3DPARAM_3PL_KEY_COLOR.V"] = 12, ["E3DPARAM_3PL_KEY_COLOR.S"] = 0.3, ["E3DPARAM_3PL_KEY_COLOR.H"] = 0.1, ["E3DPARAM_3PL_FILL_COLOR.V"] = 5, ["E3DPARAM_3PL_RIM_COLOR.V"] = 8 }
 for _, r in ipairs(rows) do if r.ParameterId then store(r)[key(r)] = BEFORE[key(r)] or 0 end end
 
-dofile(HERE .. "/../mod_game/out/cinema_lenses.lua")
+dofile(HERE .. "/../mod/out/cinema_lenses.lua")
 local M = CinemaLenses
 M:OnGameplayStarted()
 local game = { photo = false, menu = false, hints = true, shots = {} }

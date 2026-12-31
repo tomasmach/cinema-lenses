@@ -1,8 +1,8 @@
 """Other weather for photo mode without touching the weather of the game. The game keeps a queue of weathers that points into a list of profiles, and that queue is
 saved. Each file here is the whole list again, in the same order and with the same names and times, but every profile looks like one kind of weather. Loading it
 changes the picture whatever the queue holds, and loading the list of the game brings back exactly what the queue asks for, a half done blend included."""
-import os,re,zipfile
-W=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import re,zipfile
+from place import GAME as COPY
 #: Key of the text and the profile of the game that shows it, in the order of the menu.
 KINDS=[('clear','cloudless_sunny'),('partly','semicloudy_clear_B'),('cloudy','cloudy_no_rain_C'),('overcast','summer_overcast_C'),('fog','foggy_drizzly_B'),('rain','cloudy_frequent_showers_B'),('storm','foggy_storm')]
 LEVELS=('trosecko','kutnohorsko','klaster')
@@ -11,7 +11,7 @@ FOLDER,GAME,ACTION='Levels/cinema_lenses','game','CinemaLensesWeather'
 HEAD='<TimeOfDay m_ActiveProfile="-1">'
 
 def definition(level):
-    with zipfile.ZipFile(f'{W}/run/game/Data/Levels/{level}/level.pak') as z: name=next(n for n in z.namelist() if n.lower().endswith('mission_mission0.xml')); text=z.read(name).decode()
+    with zipfile.ZipFile(f'{COPY}/Data/Levels/{level}/level.pak') as z: name=next(n for n in z.namelist() if n.lower().endswith('mission_mission0.xml')); text=z.read(name).decode()
     return text[text.index('<TimeOfDay'):text.index('</TimeOfDay>')+12]
 
 def split(text):

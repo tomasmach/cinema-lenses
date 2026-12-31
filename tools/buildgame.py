@@ -1,11 +1,11 @@
-"""buildmod.py [--dev]: builds the mod folder into mod/out/cinema_lenses (and installs it into run/game when --install)."""
+"""buildgame.py: builds the mod folder into mod/out/cinema_lenses. The packing code comes from shaders/out_game, so build the shaders first."""
 import os,sys,re,shutil,zipfile,xml.dom.minidom
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from movie import FILES as MOVIES
 from view import FILES as VIEWS
-import hands,panel,panelrows,weather
-W=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DEV='--dev' in sys.argv
-ID='cinema_lenses'; VERSION='1.8.0'; OUT=f'{W}/mod_game/out/{ID}'
+import hands,panel,panelrows,place,weather
+W=place.ROOT
+ID='cinema_lenses'; VERSION='1.8.0'; OUT=f'{W}/mod/out/{ID}'
 T={ # key: (cs, en)
 'head_lens':('Kamera a objektiv','Camera and lens'),'lens':('Objektiv','Lens'),'focal':('Ohnisko','Focal length'),'tstop':('Clona','Aperture'),'focus':('Ostření','Focus'),'trim':('Doostření (blíž / dál)','Focus trim (near / far)'),'boost':('Intenzita rozostření','Blur intensity'),
 'head_bokeh':('Bokeh (střed = podle objektivu)','Bokeh (middle = from lens)'),'shape':('Tvar clony','Iris shape'),'squeeze':('Eliptičnost','Oval stretch'),'swirl':('Swirly bokeh','Swirly bokeh'),'edge':('Okraj (krém / bublina)','Disc edge (cream / bubble)'),
@@ -43,7 +43,7 @@ T={ # key: (cs, en)
 GRADES={'teal':('Teal & Orange','Teal & Orange'),'print':('Teplý film','Warm film'),'gold':('Zlatá hodina','Golden hour'),'winter':('Studená zima','Cold winter'),'nordic':('Severská krimi','Nordic noir'),'bleach':('Bleach bypass','Bleach bypass'),'faded':('Vybledlý film','Faded film'),'candle':('Noc při svíčkách','Candlelit night'),'night':('Americká noc','Day for night'),'mono':('Černobílá','Black and white')}
 T|={f'grade_{k}':v for k,v in GRADES.items()}
 STOCK_CZECH={'ui_photomode_Frame':('Formát a mřížka','Frame'),'ui_photomode_CameraRoll':('Náklon kamery','Roll'),'ui_photomode_Display_Sharpening':('Digitální ostrost','Sharpening')}
-PACK=open(f'{W}/optics_game/lens_pack.lua').read()
+PACK=open(f'{W}/shaders/out_game/lens_pack.lua').read()
 GRADE_IDS=re.findall(r'"(\w+)"',re.search(r'Lens\.colourLooks = \{(.*?)\}',PACK)[1]); assert set(GRADE_IDS)==set(GRADES)
 NAMES={'arcana32':'DZO Arcana 32','arcana45':'DZO Arcana 45','arcana75':'DZO Arcana 75','helios44':'Helios 44-2 58','petzval85':'Petzval 85','xtract24':'DZO X-Tract 18-28'}
 GLASS={'arcana32':32,'arcana45':45,'arcana75':75,'helios44':58,'petzval85':85,'xtract24':24}
@@ -101,7 +101,7 @@ ours=lambda:[head('head_lens'),pick('lens',['off']+[f'lens{i+1}' for i in range(
  head('head_grade'),pick('grade',['grade_none']+[f'grade_{k}' for k in GRADE_IDS]),*(slide(k,*v[1:]) for k,v in GRADE.items() if len(v)>2),
  head('head_window'),pick('window_all',['switched_off','on'],1),pick('window',[f'window{i+1}' for i in range(WINDOW_COUNT)]),pick('window_on',['switched_off','on']),pick('window_shape',['ellipse','ellipse_out','rect','rect_out','from_top','from_bottom']),pick('window_look',['look_own','look_face','look_back','look_lamp','look_sky','look_spot']),*(slide(k,*v[1:]) for k,v in WINDOW.items() if len(v)>2),
  *game('TimeOfDay','3PL_Rim_Hue'),*game('Frame','Grid'),*game('Logos','Logos_Size')]
-src=open(f'{W}/x/tables/Libs/Tables/Photomode/PhotomodeMenu.xml').read()
+src=place.from_game('Data/Tables.pak','Libs/Tables/Photomode/PhotomodeMenu.xml')
 body=re.search(r'<PhotomodeMenus version="1">(.*)</PhotomodeMenus>',src,re.S)[1]; body=re.sub(r'<!--.*?-->','',body,flags=re.S)
 ent=re.findall(r'<PhotomodeSetting(?:Heading|Value|Hidden\w+)\b[^>]*/>|<PhotomodeSettingChoice .*?</PhotomodeSettingChoice>',body,re.S)
 def without_grid(e):
@@ -177,19 +177,9 @@ menu=src[:src.index('<PhotomodeMenus')]+'<PhotomodeMenus version="1">\n'+'\n'.jo
 xml.dom.minidom.parseString(menu)
 #: The keys of a frozen scene stand above the fades of the game, which take every key below them and never end while the time stands.
 KEYS='<profile version="0">\n\t<actionmap name="cinema_lenses_f2" priority="cheats" exclusivity="0">\n\t\t<action name="cinema_lenses_toggle" onPress="1" noModifiers="1" keyboard="f2" />\n\t</actionmap>\n\t<actionmap name="cinema_lenses_f3" priority="cheats" exclusivity="0">\n\t\t<action name="cinema_lenses_still" onPress="1" noModifiers="1" keyboard="f3" />\n\t\t<action name="cinema_lenses_compare" onPress="1" noModifiers="1" keyboard="f4" />\n\t</actionmap>\n\t<actionmap name="cinema_lenses_still_move" priority="platform_interrupt" exclusivity="1">\n\t\t<action name="cinema_lenses_toggle" onPress="1" noModifiers="1" keyboard="f2" />\n\t\t<action name="cinema_lenses_still" onPress="1" noModifiers="1" keyboard="f3" />\n\t\t<action name="cinema_lenses_compare" onPress="1" noModifiers="1" keyboard="f4" />\n\t\t<action name="cinema_lenses_still_forward" onPress="1" onRelease="1" keyboard="w" /><action name="cinema_lenses_still_back" onPress="1" onRelease="1" keyboard="s" /><action name="cinema_lenses_still_left" onPress="1" onRelease="1" keyboard="a" /><action name="cinema_lenses_still_right" onPress="1" onRelease="1" keyboard="d" /><action name="cinema_lenses_still_up" onPress="1" onRelease="1" keyboard="space" /><action name="cinema_lenses_still_down" onPress="1" onRelease="1" keyboard="c" /><action name="cinema_lenses_still_fast" onPress="1" onRelease="1" keyboard="lshift" /><action name="cinema_lenses_still_further" onPress="1" keyboard="mwheel_up" /><action name="cinema_lenses_still_nearer" onPress="1" keyboard="mwheel_down" /><action name="cinema_lenses_still_menu" onPress="1" keyboard="f1" /><action name="cinema_lenses_still_hide" onPress="1" keyboard="x" /><action name="cinema_lenses_still_leave" onPress="1" keyboard="escape" /><action name="cinema_lenses_still_reset" onPress="1" keyboard="r" /><action name="cinema_lenses_still_reset_all" onPress="1" keyboard="t" /><action name="cinema_lenses_still_previous" onPress="1" onRelease="1" keyboard="up" /><action name="cinema_lenses_still_next" onPress="1" onRelease="1" keyboard="down" /><action name="cinema_lenses_still_less" onPress="1" onRelease="1" keyboard="left" /><action name="cinema_lenses_still_more" onPress="1" onRelease="1" keyboard="right" /><action name="cinema_lenses_still_tab_back" onPress="1" keyboard="q" /><action name="cinema_lenses_still_tab_on" onPress="1" keyboard="e" /><action name="cinema_lenses_still_yaw" keyboard="maxis_x" /><action name="cinema_lenses_still_pitch" keyboard="maxis_y" />\n\t</actionmap>\n</profile>\n'
-lua=open(f'{W}/mod_game/lenses.lua.in').read().replace('--@PANEL@',open(f'{W}/mod_game/panel.lua.in').read()).replace('--@HANDS@',open(f'{W}/mod_game/hands.lua.in').read()).replace('--@PANEL_TABS@',PANEL_ROWS)
+lua=open(f'{W}/mod/lenses.lua.in').read().replace('--@PANEL@',open(f'{W}/mod/panel.lua.in').read()).replace('--@HANDS@',open(f'{W}/mod/hands.lua.in').read()).replace('--@PANEL_TABS@',PANEL_ROWS)
 carr='{ '+', '.join([f'{k} = {{ cvar = "{v}" }}' for k,v in CV.items()]+[f'{k} = {{ fx = "{v}" }}' for k,v in FX.items()])+' }'
-lua=lua.replace('--@WEATHER_KINDS@','{ '+', '.join(f'"{key}"' for key,_ in weather.KINDS)+' }').replace('--@VERSION@','' if DEV else VERSION).replace('--@STILL_ROWS@',STILL_ROWS).replace('--@STILL_TEXTS@',STILL_TEXTS).replace('--@STILL_HELPERS@',STILL_HELPERS).replace('--@MENU_PLACES@',MENU_PLACES).replace('--@MENU_SIZE@',str(MENU_SIZE)).replace('--@LENS_PACK@',PACK).replace('--@CARRIERS@',carr).replace('--@PHOTO@','{ '+', '.join(f'{k} = {v}' for k,v in PHOTO.items())+' }').replace('--@TSTOPS@','{ '+', '.join(t[1:] for t in TSTOPS)+' }').replace('--@GLASS@','{ '+', '.join(str(GLASS[i]) for i in IDS)+' }').replace('--@FOCALS@','{ '+', '.join(map(str,FOCALS))+' }').replace('--@DEFAULTS@',f'{{ lens = {IDS.index("arcana45")+1}'+', focal = 0, tstop = 3, focus = '+str(9+len(DISTANCES)+1)+', shape = 0, flareColor = 0, flareOn = 1, look = 0, '+', '.join(f'{k} = {v[0]:g}' for k,v in SLIDERS.items())+', trim = 0, edge = 0, highlight = 50, '+', '.join(f'{k} = 100' for k in FX if k not in ('trim','edge','highlight'))+''.join(f', {k} = {v[1]}' for k,v in (WINDOW|GRADE).items())+' }').replace('--@DISTANCES@','{ '+', '.join(DISTANCES)+', 200 }')
-if DEV: lua+=f'''
-function CinemaLenses.Dev()
-	local now = os.clock()
-	if now - (CinemaLenses.devAt or 0) < 0.5 then return end
-	CinemaLenses.devAt = now
-	local f, e = loadfile("Z:{W}/mod/live.lua")
-	if f then local ok, err = pcall(f); if not ok and err ~= CinemaLenses.devErr then CinemaLenses.devErr = err; System.LogAlways("[Live] " .. tostring(err)) end
-	elseif e ~= CinemaLenses.devErr then CinemaLenses.devErr = e; System.LogAlways("[Live] " .. tostring(e)) end
-end
-'''
+lua=lua.replace('--@WEATHER_KINDS@','{ '+', '.join(f'"{key}"' for key,_ in weather.KINDS)+' }').replace('--@VERSION@',VERSION).replace('--@STILL_ROWS@',STILL_ROWS).replace('--@STILL_TEXTS@',STILL_TEXTS).replace('--@STILL_HELPERS@',STILL_HELPERS).replace('--@MENU_PLACES@',MENU_PLACES).replace('--@MENU_SIZE@',str(MENU_SIZE)).replace('--@LENS_PACK@',PACK).replace('--@CARRIERS@',carr).replace('--@PHOTO@','{ '+', '.join(f'{k} = {v}' for k,v in PHOTO.items())+' }').replace('--@TSTOPS@','{ '+', '.join(t[1:] for t in TSTOPS)+' }').replace('--@GLASS@','{ '+', '.join(str(GLASS[i]) for i in IDS)+' }').replace('--@FOCALS@','{ '+', '.join(map(str,FOCALS))+' }').replace('--@DEFAULTS@',f'{{ lens = {IDS.index("arcana45")+1}'+', focal = 0, tstop = 3, focus = '+str(9+len(DISTANCES)+1)+', shape = 0, flareColor = 0, flareOn = 1, look = 0, '+', '.join(f'{k} = {v[0]:g}' for k,v in SLIDERS.items())+', trim = 0, edge = 0, highlight = 50, '+', '.join(f'{k} = 100' for k in FX if k not in ('trim','edge','highlight'))+''.join(f', {k} = {v[1]}' for k,v in (WINDOW|GRADE).items())+' }').replace('--@DISTANCES@','{ '+', '.join(DISTANCES)+', 200 }')
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'/Data'); os.makedirs(OUT+'/Localization')
 open(OUT+'/mod.manifest','w',encoding='utf-8').write(f'''<?xml version="1.0" encoding="utf-8"?>
 <kcd_mod>
@@ -210,15 +200,13 @@ with zipfile.ZipFile(f'{OUT}/Data/{ID}.pak','w',zipfile.ZIP_STORED) as z:
     z.writestr('Libs/Tables/Photomode/PhotomodeMenu.xml',menu); z.writestr(f'Scripts/Mods/{ID}.lua',lua); z.writestr('Libs/Config/cinema_lenses_keys.xml',KEYS)
     for name,data in (MOVIES|VIEWS|weather.GRAPH|panel.files()|hands.files()).items(): z.writestr(name,data)
     for name,data in weather.files().items(): z.writestr(name,data,zipfile.ZIP_DEFLATED,9)
-open(f'{W}/mod_game/out/{ID}.lua','w').write(lua)
+open(f'{W}/mod/out/{ID}.lua','w').write(lua)
 from xml.sax.saxutils import escape
 #: Texts as the game shows them. In the help of the editor the names of keys stand in <> and get the yellow of the menu.
 TEXTS={k:tuple(re.sub('<(.*?)>',r'<font color="#F6E890">\1</font>',t) for t in v) for k,v in T.items()}
 for lang in ['Chineses','Chineset','Czech','English','French','German','Italian','Japanese','Korean','Polish','Portuguese','Russian','Spanish','Turkish','Ukrainian','Vietnamese']:
     rows=''.join(f'<Row><Cell>{L(k)}</Cell><Cell>{escape(en)}</Cell><Cell>{escape(cs if lang=="Czech" else en)}</Cell></Row>\n' for k,(cs,en) in TEXTS.items())+''.join(f'<Row><Cell>{k}</Cell><Cell>{escape(en)}</Cell><Cell>{escape(cs if lang=="Czech" else en)}</Cell></Row>\n' for k,(cs,en) in (STOCK_CZECH if lang=="Czech" else {}).items())
     with zipfile.ZipFile(f'{OUT}/Localization/{lang}_xml.pak','w',zipfile.ZIP_STORED) as z: z.writestr(f'text_ui_menus__{ID}.xml',f'<Table>\n{rows}</Table>')
-if '--install' in sys.argv:
-    g=f'{W}/run/game/Mods'; shutil.rmtree(g,ignore_errors=True); shutil.copytree(OUT,f'{g}/{ID}')
 import json
-json.dump({'ids':IDS,'names':LENSES,'tstops':TSTOPS,'focals':FOCALS,'distances':DISTANCES,'cvars':CV,'fx':FX},open(f'{W}/mod_game/out/menu.json','w'))
+json.dump({'ids':IDS,'names':LENSES,'tstops':TSTOPS,'focals':FOCALS,'distances':DISTANCES,'cvars':CV,'fx':FX},open(f'{W}/mod/out/menu.json','w'))
 print('built',OUT,'entries',len(out))

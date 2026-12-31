@@ -3,6 +3,7 @@
 import base64,hashlib,os,struct,subprocess,sys,tempfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from movie import tag,bits,rect,text
+from place import DATA
 HERE=os.path.dirname(os.path.abspath(__file__)); SOURCE,COMPILED=HERE+'/panel.as',HERE+'/panel_script.txt'
 PANEL='CinemaLensesPanel'; REGULAR,STRONG=2,3
 SHADE_WIDTH,HEIGHT,ROW_WIDTH,RIBBON_HEIGHT,RIBBON_LEFT=1350,1080,900,58,48
@@ -53,7 +54,7 @@ def tags(data):
         if length==63: length,=struct.unpack_from('<I',data,at); at+=4
         yield head>>6,data[at:at+length]; at+=length
 def compile_script(source=SOURCE):
-    ffdec=os.environ.get('FFDEC') or os.path.dirname(HERE)+'/lab_menu_ui/dl/ffdec'
+    ffdec=os.environ.get('FFDEC') or DATA+'/ffdec'
     with tempfile.TemporaryDirectory() as work:
         os.makedirs(work+'/in/scripts/frame_1'); open(work+'/in/scripts/frame_1/DoAction.as','w').write(open(source).read()); open(work+'/empty.swf','wb').write(movie(b'\0'))
         run=subprocess.run(['java','-Xmx500m','-jar',ffdec+'/app/ffdec-cli.jar','-importScript',work+'/empty.swf',work+'/full.swf',work+'/in'],capture_output=True,text=True,env=dict(os.environ,HOME=work),cwd=work)

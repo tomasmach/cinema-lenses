@@ -1,13 +1,13 @@
 import re,zipfile,sys,os
-H=os.path.dirname(os.path.abspath(__file__)); L=os.path.dirname(H); W=os.path.dirname(L); out=L+'/mod_game/out/cinema_lenses'
+H=os.path.dirname(os.path.abspath(__file__)); L=os.path.dirname(H); out=L+'/mod/out/cinema_lenses'
 sys.dont_write_bytecode=True; sys.path[:0]=[L+'/tools']
 open(H+'/menu.xml','wb').write(zipfile.ZipFile(out+'/Data/cinema_lenses.pak').read('Libs/Tables/Photomode/PhotomodeMenu.xml'))
 open(H+'/keys.xml','wb').write(zipfile.ZipFile(out+'/Data/cinema_lenses.pak').read('Libs/Config/cinema_lenses_keys.xml'))
-import hands,panel; open(H+'/panel.xml','w').write(panel.XML); open(H+'/hands.xml','w').write(hands.XML)
-used=set(re.findall(r'@(ui_\w+)',open(L+'/mod_game/out/cinema_lenses.lua').read()))|set(re.findall(r'Label="(ui_\w+)"',open(H+'/menu.xml').read()))
+import hands,panel,place; open(H+'/game_menu.xml','w').write(place.from_game('Data/IPL_GameData.pak','Libs/UI/UIElements/Menu.xml')); open(H+'/panel.xml','w').write(panel.XML); open(H+'/hands.xml','w').write(hands.XML)
+used=set(re.findall(r'@(ui_\w+)',open(L+'/mod/out/cinema_lenses.lua').read()))|set(re.findall(r'Label="(ui_\w+)"',open(H+'/menu.xml').read()))
 for lang in ('Czech','English','German'):
     texts={}
-    for pak in (f'{W}/run/game/Localization/{lang}_xml.pak',f'{out}/Localization/{lang}_xml.pak'):
+    for pak in (f'{place.GAME}/Localization/{lang}_xml.pak',f'{out}/Localization/{lang}_xml.pak'):
         z=zipfile.ZipFile(pak)
         for n in z.namelist():
             if 'text_ui' in n:

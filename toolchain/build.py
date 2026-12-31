@@ -20,8 +20,8 @@ import zipfile
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_GAME = os.path.join(HERE, "base")
+DATA = os.environ.get("CINEMA_LENSES_DATA") or os.path.expanduser("~/.local/share/cinema-lenses")
+DEFAULT_GAME = os.path.join(DATA, "orig")
 SHIPPED_1_5_6 = {
     "Engine/ShaderCache.pak": "b2c1847a7b6c0e6822ac912773c77418bc36a43775f6d448d3e708a748a0c538",
     "Engine/Shaders.pak": "9f36514a155a8b8e23e6639e1edd19e010ec28f612a32450ab2690770dca9ab1",
@@ -35,8 +35,8 @@ CLASSES = {
     "cgvshaders": ("VS", "vs_6_2", 0x01),
     "cgcshaders": ("CS", "cs_6_2", 0x20),
 }
-LINUX_DXC = os.path.join(HERE, "dl", "dxc-1.7.2308-linux")
-WINE_DXC = os.path.join(HERE, "dl", "dxc-game", "dxc.exe")
+LINUX_DXC = os.path.join(DATA, "dxc", "linux")
+WINE_DXC = os.path.join(DATA, "dxc", "game", "dxc.exe")
 DXC_FLAGS = ["-nologo", "-Ges", "-Zpr", "-HV", "2018", "-O3", "-Zi"]
 
 
@@ -753,11 +753,11 @@ def check_base(game):
                 digest.update(chunk)
         if digest.hexdigest() != want:
             raise BuildError(f"{os.path.join(game, name)} is not the shipped 1.5.6 file, use an unmodified copy "
-                             "(after a game update refresh base/ and SHIPPED_1_5_6)")
+                             "(after a game update refresh orig/ in the shared data and SHIPPED_1_5_6)")
 
 
 def wine_env():
-    return dict(os.environ, WINEPREFIX=os.path.join(HERE, "work", "wineprefix"), WINEDEBUG="-all", DISPLAY="",
+    return dict(os.environ, WINEPREFIX=os.path.join(DATA, "run", "wineprefix"), WINEDEBUG="-all", DISPLAY="",
                 WINEDLLOVERRIDES="mscoree,mshtml=;winemenubuilder.exe=d")
 
 

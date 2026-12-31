@@ -13,3 +13,7 @@ __pycache__/
 /shaders/presets.json
 /test/generated/
 /game/out/
+/test/*.xml
+/test/Czech.lua
+/test/English.lua
+/test/German.lua
