@@ -100,7 +100,7 @@ Obrázky jsou v `game/out/raw`. Hodnoty vrácené funkcí `back()` musí hlásit
 
 Jiné jazyky než češtinu a angličtinu, texty se zkoušely jen v přehrávači menu s písmy hry. Hlášku o chybějících shaderech kreslí hra sama a její místo nikdo nezměřil.
 
-Ve verzi 1.8.0 HDR, Windows s NVIDIA, příběhové filmečky se střihy a jejich přeskočení, filmeček končící zatmením po F3, načtení pozice, odchod do hlavního menu a pád hry při F3, ukládání, páčení zámků a kapsářství s úplně vypnutým rozostřením a počasí ve zmrazeném filmečku. Kdo něco z toho vyzkouší, ať to odsud smaže.
+Ve verzích do 1.8.1 včetně: HDR, příběhové filmečky se střihy a jejich přeskočení, filmeček končící zatmením po F3, načtení pozice, odchod do hlavního menu a pád hry při F3, ukládání, páčení zámků a kapsářství s úplně vypnutým rozostřením a počasí ve zmrazeném filmečku. Kdo něco z toho vyzkouší, ať to odsud smaže.
 
 ## Co projít ve hře před vydáním
 

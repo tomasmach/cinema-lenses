@@ -1,6 +1,6 @@
 # Cinema Lenses
 
-Cinema Lenses je mod do Kingdom Come: Deliverance II, který dává fotomodu, rozhovorům a filmečkům skutečné filmové objektivy: rozostření, soudek, flares, halation, power windows, barevné profily a makro sondu. Vznikl pro streamera **Maziho** (profesionální kameraman, vlastní objektivy DZO, hraje česky na 21:9 a Windows s NVIDIA). Hráč dostane zip, rozbalí ho do složky hry a spustí instalaci. Poslední vydaná verze je 1.8.0, hra 1.5.6.
+Cinema Lenses je mod do Kingdom Come: Deliverance II, který dává fotomodu, rozhovorům a filmečkům skutečné filmové objektivy: rozostření, soudek, flares, halation, power windows, barevné profily a makro sondu. Vznikl pro streamera **Maziho** (profesionální kameraman, vlastní objektivy DZO, hraje česky na 21:9 a Windows s NVIDIA). Hráč dostane zip, rozbalí ho do složky hry a spustí instalaci. Poslední vydaná verze je 1.8.1, hra 1.5.6.
 
 Tenhle soubor říká, jak se tady mění věci. Podrobnosti jsou v `docs/` a jsou drahé: každá věta v nich stála chybu ve hře. Než sáhneš na některou oblast, přečti si její část.
 
@@ -64,7 +64,7 @@ Mazi posílá klipy a pár vět, Mach je přepošle. Zjisti verzi a jestli po ro
 2. `shaders/build.sh game`, `python3 tools/release_game.py`, všechny testy.
 3. Ve hře podle seznamu v `docs/testovani.md`, včetně instalace přes předchozí verzi vedle RainLightingFix.
 4. Zip ulož do `~/.local/share/cinema-lenses/releases`, označ commit tagem `vX.Y.Z` a pošli ho Machovi. Maziho kontaktuje Mach.
-5. Co jsme nezkusili (Windows, HDR, dlouhé příběhové filmečky), napiš rovnou.
+5. Co jsme nezkusili (HDR, skutečný ovladač v ruce, dlouhé příběhové filmečky), napiš rovnou.
 
 ## Až něco zjistíš
 

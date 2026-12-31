@@ -1,6 +1,6 @@
 # Co mod dělá a proč
 
-Stav odpovídá verzi 1.8.0. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je v `mod/package/` česky v `CinemaLenses-NAVOD.txt` a anglicky v `CinemaLenses-README.txt`, seznam změn v `CinemaLenses-ZMENY.txt` a `CinemaLenses-CHANGELOG.txt`. Když se chování změní, patří změna do všech čtyř, do textu stránky v `docs/nexus/` a do `README.md` v kořeni repa. V `README.md` se při každém vydání mění i číslo poslední verze a značky (1.8.1) u věcí, které ještě nevyšly.
+Stav odpovídá verzi 1.8.1. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je v `mod/package/` česky v `CinemaLenses-NAVOD.txt` a anglicky v `CinemaLenses-README.txt`, seznam změn v `CinemaLenses-ZMENY.txt` a `CinemaLenses-CHANGELOG.txt`. Když se chování změní, patří změna do všech čtyř, do textu stránky v `docs/nexus/` a do `README.md` v kořeni repa. V `README.md` se při každém vydání mění i číslo poslední verze a název zipu. Co ještě nevyšlo, má tam u sebe číslo verze, se kterou to přijde.
 
 ## Jak číst tento dokument
 
@@ -225,7 +225,7 @@ Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Celé rozložení je vy
 - Po verzi 1.8.0 a starší musí pryč `Engine/cinema_lenses_shaders.pak` a `cinema_lenses_rain.pak`, jinak vyhrají staré objektivy. Mod to po startu ohlásí jako jinou verzi.
 - Když shadery chybí nebo jsou z jiné verze, mod to po startu napíše na obrazovku (`M.ShaderProblem`).
 - Ve hře (Linux, AMD, fotomód) zkoušeno 1.8.1: ruční instalace bez RainLightingFix i s ním vypadá stejně jako 1.8.0. Když se cache nesmaže a jsou v ní původní shadery hry, rozmaže se i obličej a viněta nic nedělá.
-- Mimo hru zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
+- Mimo hru zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Tyhle případy pouští `test/install.sh` ve wine. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
 - Po aktualizaci hry nebo po ověření souborů ve Steamu se nic neopakuje, `pak.cfg` už mod nepotřebuje. Výjimka je RainLightingFix: Steam vrátí původní `pak.cfg`, řádek toho modu zmizí, náš `IPL_ShadersBin-part1.pak` zůstane a okna tiše přestanou fungovat. Hráč musí vrátit jeho řádek a smazat cache, návod to říká. Že Steam cizí soubory v `Engine` nechá, jsme nezkoušeli.
 
 ## Soužití s modem RainLightingFix
@@ -236,7 +236,7 @@ Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Celé rozložení je vy
 - Pak platí jen pro verzi 1.0.2 toho modu (soubor z 15. 12. 2025, na Nexusu v záložce Files; hlavička jeho stránky chybně ukazuje 1.0.1). Číslo jejího zdroje je v `tools/rain.py`. Jiná verze by bez hlášky vypnula okna a nejspíš i profily. `[kód]`
 - Ten soubor se musí stavět vždy z vydávaného paku shaderů. Starý kus z jiné verze rozbije všechny objektivy. `tools/release_game.py` to dělá sám.
 
-## Známá omezení 1.8.0
+## Známá omezení 1.8.1
 
 - Mod drží jedno nastavení pro fotky a jedno pro scény a po vypnutí hry se obě ztratí. Vlastní předvolby nejsou.
 - HDR není podporované. Viz otevřené body.
@@ -258,16 +258,15 @@ Seřazeno podle důležitosti.
 3. **Cuknutí hlavy na jeden snímek.** Po druhém F3 se člověku asi 1,5 m od kamery na jeden snímek pootočila hlava, ve třech ze čtyř pokusů se sondou při hraní. V rozhovoru se to neopakovalo. Jestli to dělala i 1.7.0, nevíme. Neopraveno.
 4. **Hranaté plošky na bělmu oka** úplně zblízka. Jsou tam i bez rozostření a bez stínů, kreslí je hra. Od 5 cm jsou asi třetinové. Naše chyba to není, ale vypadá tak.
 5. **HDR.** Ve hře nezkoušené. Shader v `LensFromDisplay` ořezává obraz na 0 až 1, v simulaci tak zešedla obloha. Mod HDR pozná jen pro řádek kontrastu. Oprava by potřebovala předat shaderu, že je HDR zapnuté.
-6. **Skutečné Windows a NVIDIA.** Všechno zkoušení proběhlo na Linuxu s AMD. Jediný důkaz z Windows jsou Maziho klipy, a ty jsou ze starších verzí než 1.8.0.
-7. **Dlouhé příběhové filmečky.** Testovací pozice je neumí spustit. Vyzkoušené jsou dvě krátké scény, obě široké a s jednou kamerou. Střihy a detaily tváří ve filmečku, přeskočení a načtení pozice při F3 ve hře nikdo neviděl.
-8. **Předvolby, které přežijí vypnutí hry.** Mazi mluvil o "nějakých presets". Oddělené fotky a scény to řeší jen zčásti.
-9. **Ukončení nebo pád hry po F3** nezkoušené. Úhel `cl_fov` hra ukládá do profilu, mod ho proto mění jen na několik snímků.
-10. **Pochodeň.** Pulzování záře v noci z Maziho klipu jsme nedokázali vyvolat ani vyvrátit. Plamen ostré pochodně ve dne může zůstat měkký.
-11. **Jemné listí na fotce** může s rozostřením blikat a Helios na T1.3 kreslí na větvičkách proti nebi bílé tečky. Známé od 1.7.0.
-12. **Petzval 85** je blízko skutečnému sklu, ne totožný. Okraj disků je měkčí a tlustší.
-13. **R stisknuté téměř současně se šipkou** v řádku Počasí může skončit na "Jasno" místo "Podle hry". Pomůže druhé R.
-14. **Rozmazaný první snímek po F3**, když kamera předtím odletěla. Nejspíš rozmazání pohybem od hry.
-15. **Počasí v běžícím filmečku.** Mach se ptal, jestli to jde. Odpověď byla, že jen ve zmrazeném, a nabídka samostatné volby zůstala bez rozhodnutí.
+6. **Dlouhé příběhové filmečky.** Testovací pozice je neumí spustit. Vyzkoušené jsou dvě krátké scény, obě široké a s jednou kamerou. Střihy a detaily tváří ve filmečku, přeskočení a načtení pozice při F3 ve hře nikdo neviděl.
+7. **Předvolby, které přežijí vypnutí hry.** Mazi mluvil o "nějakých presets". Oddělené fotky a scény to řeší jen zčásti.
+8. **Ukončení nebo pád hry po F3** nezkoušené. Úhel `cl_fov` hra ukládá do profilu, mod ho proto mění jen na několik snímků.
+9. **Pochodeň.** Pulzování záře v noci z Maziho klipu jsme nedokázali vyvolat ani vyvrátit. Plamen ostré pochodně ve dne může zůstat měkký.
+10. **Jemné listí na fotce** může s rozostřením blikat a Helios na T1.3 kreslí na větvičkách proti nebi bílé tečky. Známé od 1.7.0.
+11. **Petzval 85** je blízko skutečnému sklu, ne totožný. Okraj disků je měkčí a tlustší.
+12. **R stisknuté téměř současně se šipkou** v řádku Počasí může skončit na "Jasno" místo "Podle hry". Pomůže druhé R.
+13. **Rozmazaný první snímek po F3**, když kamera předtím odletěla. Nejspíš rozmazání pohybem od hry.
+14. **Počasí v běžícím filmečku.** Mach se ptal, jestli to jde. Odpověď byla, že jen ve zmrazeném, a nabídka samostatné volby zůstala bez rozhodnutí.
 
 ## Odmítnutá a zrušená přání, která se nemají vracet
 
@@ -333,3 +332,4 @@ Postup u nové připomínky:
 | 1.6.3 | Oprava: po F3 je zase vidět objektiv, změny z menu a volná kamera. |
 | 1.7.0 | Počasí, zmrazená scéna vypadá jako běžící, F4 bez probliknutí, klidnější stromy a pochodně, rychlejší kreslení. |
 | 1.8.0 | Okna myší, barevné profily, makro sonda, rychlost kamery, ostré široké záběry a obličeje, nové F2 a F4, při hraní se nekreslí nic. |
+| 1.8.1 | Ovladač Xbox a PlayStation, menu ve všech 16 jazycích hry, ruční instalace vedle INSTALL.bat, `pak.cfg` se už neupravuje, anglický návod a seznam změn. |

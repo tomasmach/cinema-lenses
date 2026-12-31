@@ -7,7 +7,7 @@ U tvrzení je napsáno, odkud jsou:
 - **harness**: vyšlo to z `shaders/harness` mimo hru,
 - **z kódu**: jen přečteno v shaderech nebo v disassembly hry.
 
-Windows s kartou NVIDIA a HDR obrazovku nikdo z autorů neviděl. Mazi hraje na Windows s 21:9 a jeho klipy ukazují, že tam mod běží.
+HDR obrazovku nikdo z autorů neviděl. Na Windows a s kartou NVIDIA je mod vyzkoušený, Mazi tak hraje na 21:9.
 
 ## Které shadery hry se nahrazují a proč
 
