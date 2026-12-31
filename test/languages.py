@@ -14,7 +14,7 @@ CYRILLIC,EASTERN={'Russian','Ukrainian'},{'Chineses','Chineset','Japanese','Kore
 KEYS='QERTXHCFO'
 LETTER='A-Za-zÀ-ɏḀ-ỿЀ-ӿ0-9'
 #: Places of tools/panel.as and tools/movie.py. A label or a tab may be narrowed to this share of its width, more would be hard to read.
-ROOM,LEFT,RIGHT,LABEL,SLIDER_LABEL,NUMBER,NARROWEST,TITLE,LINE=840,60,876,430,420,110,.84,836,1700
+ROOM,LEFT,RIGHT,LABEL,SLIDER_LABEL,NARROWEST,TITLE,LINE=840,60,876,430,420,.84,836,1700
 
 def rows_of(path):
     """Texts by key as the game reads them."""
@@ -95,6 +95,9 @@ def check_places(lang,texts,found):
 def check(lang):
     game,ours=(rows_of(f'{folder}/Localization/{lang}_xml.pak') for folder in (place.GAME,OUT)); texts,narrow=game|ours,[]
     problems=list(check_words(lang)) if lang in languages.TRANSLATIONS else []
+    file=languages.load(lang); written={'ui_lens_'+k:re.sub('<(.*?)>',r'\1',text) for k,(_,text) in file['texts'].items()}|file['game']
+    old=[k for k,text in written.items() if k in ours and ours[k]!=text]
+    if old: problems.append(f'the built mod is older than mod/texts, run tools/release_game.py: {old[:5]}')
     font=fonts.of(lang); lacking={k:font.missing(v) for k,v in ours.items()}|{k+' (bold)':fonts.of(lang,'DefaultFontBold').missing(v) for k,v in ours.items()}
     problems+=[f'{k}: the font of the game has no {"".join(sorted(c))}' for k,c in lacking.items() if c]+list(check_places(lang,texts,narrow))
     if os.environ.get('WIDE'): print(*(f'  {lang} narrowed: {n}' for n in narrow),sep='\n')

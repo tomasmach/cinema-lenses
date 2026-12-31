@@ -244,7 +244,7 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 - Popisek se do svého místa zúží sám, hodnota, části záložky, zpráva ani nápověda oken ne. Místa hlídá `test/languages.py` podle šířek znaků ze skutečných písem hry.
 - Klíč se píše se zavináčem, `@ui_lens_...`, a překládá se i uvnitř delšího textu.
 - Text do XML projde `escape`, protože "Teal & Orange" by jinak soubor rozbil.
-- Chybějící a zbylé texty hledá `test/texts.py`.
+- Desetinnou čárku má jen čeština (`P.hasComma` v panelu a vzdálenosti v `buildgame.py`), ostatní jazyky tečku.
 
 ## Načítání modu, paků a shaderů
 

@@ -192,7 +192,7 @@
 "key_mouse": ["no menu", "без меню"],
 "cap_mouse": ["Mouse", "Миша"],
 "key_drag": ["drag in picture", "тягніть у кадрі"],
-"window_of": ["of", "з"],
+"window_of": ["of", "/"],
 "key_close": ["close", "закрити"],
 "key_compare": ["compare", "порівняти"],
 "key_game": ["game / off", "гра / вимк."],
