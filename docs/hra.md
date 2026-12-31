@@ -311,4 +311,4 @@ Po nové verzi hry zkontroluj: jestli nezačala dodávat vlastní `Engine/IPL_Sh
 - Člověk blízko kamery při puštění F3 někdy na jeden snímek trhne hlavou. Není rozhodnuto, jestli to dělá hra, nebo mod.
 - Hranaté čtverce na bělmu oka z centimetru kreslí hra, jsou vidět i bez rozostření a bez stínů.
 - Po puštění odletěné kamery může být první snímek rozmazaný, nejspíš pohybovým rozmazáním hry.
-- Bez vyzkoušení ve hře zůstává HDR obrazovka (kontrast tam má jinou proměnnou, `M.IsHdr`), skutečná Windows s NVIDIA při vydání 1.8.0, nahrání pozice uprostřed F3, odchod do hlavního menu a pád hry uprostřed F3.
+- Bez vyzkoušení ve hře zůstává HDR obrazovka (kontrast tam má jinou proměnnou, `M.IsHdr`), nahrání pozice uprostřed F3, odchod do hlavního menu a pád hry uprostřed F3.

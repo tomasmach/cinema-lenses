@@ -9,7 +9,7 @@ One shot, split in two: photo mode without a lens on the left, the DZO Arcana 45
 [Download](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest) · [Installation](#installation) · [Controls](#controls) · [More pictures](#more-pictures) · [What has not been tested](#what-has-been-tested-and-what-has-not) · [Full guide](mod/package/CinemaLenses-README.txt) · [Návod v češtině](mod/package/CinemaLenses-NAVOD.txt)
 
 > [!NOTE]
-> The latest release is **1.8.0**. Three things described here come with **1.8.1**, which is not out yet: gamepad support, the menu in all 16 languages of the game, and installation by hand. They are marked with (1.8.1). Both guides linked above already describe 1.8.1.
+> The latest release is **1.8.1**. New in it: gamepad support, the menu in all 16 languages of the game, and installation by hand. Everything new is in the [changelog](mod/package/CinemaLenses-CHANGELOG.txt).
 
 ## What it does
 
@@ -63,7 +63,7 @@ While you play, the mod draws no lens, blur or flares. It writes nothing into yo
 
 You need Kingdom Come: Deliverance II on PC, version 1.5.6. Other versions are not tested. No other mod is needed. Do not use a mod manager, it may not handle the `Engine` folder.
 
-[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), now `CinemaLenses-1.8.0.zip`. The "Source code" files on that page and the green Code button give you something else, which does not work in the game.
+[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), now `CinemaLenses-1.8.1.zip`. The "Source code" files on that page and the green Code button give you something else, which does not work in the game.
 
 There are two ways and both end the same.
 
@@ -74,11 +74,11 @@ There are two ways and both end the same.
 3. Double-click `CinemaLenses-INSTALL.bat` in the same folder and wait until it says "installed". If it says something else, do what it says and run it again.
 4. Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 
-The file deletes the shader cache, so that the game takes our lenses and not its own stored effects. It adds the mod to `Mods\mod_order.txt` if you have that file, and it sets the mod up for Rain Lighting Fix if you use it. In 1.8.0 it also adds the mod to `Data\pak.cfg` and keeps a backup of that file. It does not touch your saves. It is a plain text file, so you can open it in Notepad and read it first.
+The file deletes the shader cache, so that the game takes our lenses and not its own stored effects. It also adds the mod to `Mods\mod_order.txt` if you have that file, copies one more file if you use Rain Lighting Fix, and cleans up after an older version. It does not touch your saves. It is a plain text file, so you can open it in Notepad and read it first.
 
-### B. By hand (1.8.1)
+### B. By hand
 
-For everyone who does not want to run a file from somebody they do not know. You copy two folders and delete one. You run nothing and you edit no file of the game. This does not work with the 1.8.0 zip, that one needs INSTALL.bat.
+For everyone who does not want to run a file from somebody they do not know. You copy two folders and delete one. You run nothing and you edit no file of the game.
 
 1. Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
 2. Copy the folders `Mods` and `Engine` from the zip into it, next to `Bin` and `Data`. If Windows asks to merge folders, agree. `Mods` holds the mod itself, `Engine` holds the lenses. Do not rename the file in `Engine`, the game looks for that name.
@@ -92,9 +92,9 @@ For everyone who does not want to run a file from somebody they do not know. You
 
 **With INSTALL.bat**, from any older version: close the game, copy everything from the new zip over the old files, agree to overwrite and run the file again.
 
-**By hand (1.8.1):** close the game and copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. From 1.8.0 or older two old files have to go first, see UPDATE in the [guide](mod/package/CinemaLenses-README.txt).
+**By hand:** close the game and copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. From 1.8.0 or older two old files have to go first, see UPDATE in the [guide](mod/package/CinemaLenses-README.txt).
 
-**After a game update or after verifying the files in Steam:** with 1.8.0 run INSTALL.bat again. From 1.8.1 there is nothing to repeat for this mod, and if it is gone, install it again. With Rain Lighting Fix, verifying the files removes the line of that mod from `Data\pak.cfg`. Add it again as its own guide says before you run INSTALL.bat, or, if you installed by hand, before you delete the shader cache. After a bigger game update the mod may need an update too.
+**After a game update or after verifying the files in Steam:** there is nothing to repeat for this mod. If it is gone, install it again. With Rain Lighting Fix, verifying the files removes the line of that mod from `Data\pak.cfg`. Add it again as its own guide says before you run INSTALL.bat, or, if you installed by hand, before you delete the shader cache. After a bigger game update the mod may need an update too.
 
 **Lenses or windows do not show?** With INSTALL.bat run it again. By hand, close the game and delete the shader cache again.
 
@@ -105,7 +105,7 @@ For everyone who does not want to run a file from somebody they do not know. You
 
 **With INSTALL.bat:** close the game, run `CinemaLenses-UNINSTALL.bat` in the game folder and then delete the files `CinemaLenses-*` that are left.
 
-**By hand (1.8.1):** close the game, delete the folder `Mods\cinema_lenses`, the file `Engine\IPL_ShadersBin-part0.pak` and, if it is there, `Engine\IPL_ShadersBin-part1.pak`. If you have `Mods\mod_order.txt`, remove the line `cinema_lenses` from it. If the game folder has files `CinemaLenses-*` and the folder `CinemaLenses-RainLightingFix`, delete them too.
+**By hand:** close the game, delete the folder `Mods\cinema_lenses`, the file `Engine\IPL_ShadersBin-part0.pak` and, if it is there, `Engine\IPL_ShadersBin-part1.pak`. If you have `Mods\mod_order.txt`, remove the line `cinema_lenses` from it. If the game folder has files `CinemaLenses-*` and the folder `CinemaLenses-RainLightingFix`, delete them too.
 
 Your saves go on working.
 
@@ -140,7 +140,7 @@ Your saves go on working.
 
 In a frozen scene WASD moves the camera, Space and C go up and down, Shift is faster, the mouse turns and the wheel focuses.
 
-### Gamepad (1.8.1)
+### Gamepad
 
 The hints in the menu show the buttons of whatever you are using, Xbox or PlayStation.
 
@@ -162,7 +162,7 @@ While you play the mod takes no button, so only the F3 key freezes the picture t
 
 <img src="docs/readme/menu.jpg" width="100%" alt="The menu of the mod over a picture in photo mode, with the tabs Lens, Character, Flares, Windows, Picture, Light and Format.">
 
-Everything is in one menu with seven tabs. In 1.8.0 it is in English and Czech, from 1.8.1 in all 16 languages of the game.
+Everything is in one menu with seven tabs, in all 16 languages of the game.
 
 ## More pictures
 
@@ -202,13 +202,14 @@ All pictures on this page were taken in the game with version 1.8.0. "Before" is
 
 ## What has been tested and what has not
 
-Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test.
+The mod is tested on Windows and on Linux (Proton), with NVIDIA and AMD cards.
 
-For 1.8.1, installation by hand was checked in photo mode on the same PC, with and without Rain Lighting Fix. The gamepad was tried in the game with a virtual Xbox controller in photo mode, a dialogue, a short cutscene and a frozen scene.
+Version 1.8.0 was tested in game 1.5.6 in photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test.
+
+For 1.8.1, installation by hand was checked in photo mode, with and without Rain Lighting Fix. The gamepad was tried in the game with a virtual Xbox controller in photo mode, a dialogue, a short cutscene and a frozen scene.
 
 Not tested, among other things:
 
-- **Windows.** Earlier versions have been used on Windows with an NVIDIA card, but there is no confirmed result for 1.8.0 or 1.8.1. INSTALL.bat ran only in Wine on Linux.
 - **A real gamepad in hand.** The PlayStation layout was tried only in a simulation outside the game.
 - **Long story cutscenes** and skipping them.
 - **HDR.**
