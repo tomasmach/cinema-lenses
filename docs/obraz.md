@@ -87,14 +87,12 @@ Okna mají po třech celých číslech pod 2^24. Okna 1 a 2 je posílají přím
 - Nový posuvník potřebuje i volnou proměnnou hry pro řádek menu (`CV` nebo `FX` v `tools/buildgame.py`).
 - Po každé změně balení pusť `codes_check.py`. Porovnává Lua, Python a shader na stejných číslech.
 
-## Vlastní jména shaderů rozostření
+## Jak se vyhnout mazání cache shaderů (nepovedlo se)
 
-Hra dává přednost shaderům, které si sama přeložila do Uložených her, před paky. `tools/own_names.py` proto při vydání přejmenuje čtyři naše shadery efektu `depthoffield` a do paku přidá i `depthoffield.cfxb` s novými jmény. Přeložené shadery zůstávají bit po bitu stejné.
+Hra dává přednost shaderům, které si sama přeložila do Uložených her, před paky. Zkusili jsme dvě cesty, jak naše shadery z jejího dosahu dostat:
 
-- V `.cfxb` je jméno jednou jako text v tabulce seřazené podle CRC32 a čtyřikrát jako samotné CRC32. Nové jméno má stejnou délku a CRC mezi stejnými sousedy, takže se nic neposune.
-- `lookupdata.bin` dostane čtyři řádky navíc, původní čtyři se vrátí na hodnoty hry.
-- Slepá cesta z verze 1.2.3: dát efektu jiné číslo zdroje. Shadery se pak nepoužily vůbec. `lookupdata.bin` má za řádky shaderů ještě druhý seznam čísel po efektech, který se tehdy nezměnil. Nejspíš proto, znovu to nikdo nezkoušel.
-- Staví se nad `.cfxb` ze hry 1.5.6. Po aktualizaci hry se musí postavit znovu jako všechno ostatní.
+- Vlastní jména shaderů efektu `depthoffield` a k nim `depthoffield.cfxb` s těmi jmény. V paku `IPL_ShadersBin` se nepoužijí, protože stejný `.cfxb` má i `ShadersBin.pak`, který se otevírá po něm. Ve hře se kreslilo původní rozostření. S řádkem v `pak.cfg` za `shadersbin.pak` by to fungovat mohlo, jenže pak se zase upravuje soubor hry a po ověření ve Steamu se to musí opakovat. (hra)
+- Jiné číslo zdroje pro celý efekt, ve verzi 1.2.3. Shadery se nepoužily vůbec. `lookupdata.bin` má za řádky shaderů ještě druhý seznam čísel po efektech, který se tehdy nezměnil. (hra, příčina je odhad)
 
 ## Číslo zdroje pro RainLightingFix a pak IPL_ShadersBin-part1.pak
 

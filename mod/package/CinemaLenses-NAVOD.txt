@@ -5,7 +5,7 @@ jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úpl
 Savy zůstávají beze změny.
 
 INSTALACE
-Stačí zkopírovat soubory. Nic nespouštíš, nic v souborech hry neupravuješ a žádný se nepřepíše.
+Zkopíruješ dvě složky a jednu smažeš. Nic nespouštíš a žádný soubor hry neupravuješ ani nepřepisuješ.
 1. Vypni hru.
    Proč: za běhu má svoje soubory otevřené a změna by ji mohla shodit.
 2. Ve Steamu klikni pravým na hru > Spravovat > Procházet místní soubory.
@@ -17,15 +17,24 @@ Stačí zkopírovat soubory. Nic nespouštíš, nic v souborech hry neupravuješ
 4. Jen když ve složce Mods už máš soubor mod_order.txt: otevři ho v Poznámkovém bloku, na nový
    řádek připiš cinema_lenses a ulož. Když ho nemáš, nevytvářej ho.
    Proč: jakmile ten soubor existuje, hra načte jen mody, které jsou v něm napsané.
-5. Jen když máš mod RainLightingFix: udělej ještě kroky v části RAINLIGHTINGFIX níž.
-6. Spusť hru a stiskni F1. Ve fotomódu už je zapnutá Arcana 45, ostatní objektivy a všechno
+5. Smaž mezipaměť shaderů. Stiskni Win+R, vlož tohle a dej Enter:
+   %USERPROFILE%\Saved Games\kingdomcome2\shaders
+   V okně, které se otevře, smaž složku cache a nic jiného. Když tam není, je to v pořádku.
+   Proč: hra si do ní ukládá vlastní obrazové efekty a dává jim přednost před mody, takže by se
+   objektivy nemusely ukázat. Vytvoří si ji znovu, první start je proto o pár minut delší.
+   Složku kingdomcome2\saves NEMAŽ, tam jsou uložené pozice. Ve složce profiles je nastavení.
+6. Jen když máš mod RainLightingFix: zkopíruj ještě jeden soubor podle části RAINLIGHTINGFIX níž.
+7. Spusť hru a stiskni F1. Ve fotomódu už je zapnutá Arcana 45, ostatní objektivy a všechno
    nastavení najdeš pod klávesou M.
+Když Windows složku z kroku 5 nenajde, máš Uložené hry přesunuté jinam. Najdi v nich
+kingdomcome2\shaders.
 Soubor Data\pak.cfg, který jiné návody chtějí upravit, nech být. Tenhle mod v něm nic nepotřebuje.
 
 AKTUALIZACE
 Z verze 1.8.1 a novější: vypni hru a zkopíruj složky Mods a Engine z nového zipu přes staré.
 Potvrď přepsání. S RainLightingFix zkopíruj znovu i jeho soubor, viz níž.
 Proč: obě složky patří k sobě, z různých verzí by objektivy nefungovaly.
+Mezipaměť shaderů mazat nemusíš. Smaž ji, jen kdyby se objektivy nebo okna neukázaly.
 
 Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 1. Ve složce Engine smaž cinema_lenses_shaders.pak a cinema_lenses_rain.pak.
@@ -33,28 +42,17 @@ Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 2. V Data\pak.cfg smaž v Poznámkovém bloku řádky engine\cinema_lenses_shaders.pak
    a engine\cinema_lenses_rain.pak. Ostatní řádky nech být. Smaž i Data\pak.cfg.before_cinema_lenses.
    Proč: jen úklid. Řádky bez souborů hra přeskočí a druhý soubor je stará záloha.
-3. Smaž mezipaměť shaderů, viz níž.
+3. Smaž mezipaměť shaderů jako v kroku 5 instalace.
    Proč: můžou v ní být obrazové efekty přeložené se starou verzí.
 
 Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš nic opakovat. Kdyby mod zmizel,
 zkopíruj obě složky znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
 
-MEZIPAMĚŤ SHADERŮ
-Složka, do které si hra ukládá přeložené obrazové efekty. Při běžné instalaci ji mazat nemusíš.
-Smaž ji jen po verzi 1.8.0 a starší, po změně RainLightingFix, nebo když se objektivy či okna
-neukazují.
-1. Vypni hru, stiskni Win+R, vlož %USERPROFILE%\Saved Games\kingdomcome2\shaders a dej Enter.
-   Když složka neexistuje, máš Uložené hry přesunuté jinam. Najdi v nich kingdomcome2\shaders.
-2. Smaž v ní složku cache. Nic jiného.
-   Proč: co je v ní, má přednost před mody. Hra si ji vytvoří znovu, první start je pak o pár
-   minut delší.
-Vedlejší složku kingdomcome2\saves NEMAŽ, tam jsou uložené pozice. V profiles je nastavení.
-
 RAINLIGHTINGFIX
 Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc:
 1. Zkopíruj IPL_ShadersBin-part1.pak ze složky CinemaLenses-RainLightingFix v zipu do složky Engine.
    Proč: bez něj hra naše okna a barevné profily zahodí. Ostatní funguje i tak.
-2. Smaž mezipaměť shaderů, viz výš.
+2. Smaž mezipaměť shaderů jako v kroku 5 instalace.
    Proč: hra v ní může mít ten efekt přeložený bez nás.
 Sedí to na RainLightingFix 1.0.2. S jinou verzí objektivy dál rozostřují, ale okna, barevné profily
 a split tone nemusí dělat nic. Po jeho aktualizaci smaž mezipaměť shaderů a okna vyzkoušej.
@@ -83,8 +81,7 @@ Co INSTALL.bat dělá:
 - uklidí po verzi 1.8.0 a starší: její dva řádky v Data\pak.cfg, zálohu a dva soubory v Engine,
 - pozná RainLightingFix a podle toho zkopíruje nebo smaže IPL_ShadersBin-part1.pak,
 - když existuje Mods\mod_order.txt, připíše do něj cinema_lenses,
-- jen po staré verzi nebo po změně RainLightingFix smaže mezipaměť shaderů. Kde máš Uložené hry,
-  si přečte z registru Windows.
+- smaže mezipaměť shaderů. Kde máš Uložené hry, si přečte z registru Windows.
 Co nikdy nedělá: nesahá na uložené pozice ani nastavení, nic nestahuje ani neposílá, nic
 neinstaluje do Windows, nezapisuje do registru a nepotřebuje práva správce, pokud do složky hry
 smíš zapisovat.

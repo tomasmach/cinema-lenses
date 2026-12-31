@@ -252,8 +252,9 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 - Řádek v `pak.cfg` bez souboru hra přeskočí, sama jich tam pár má. S vykřičníkem na začátku by byl povinný.
 - Když `Mods/mod_order.txt` existuje, hra načte jen mody, které jsou v něm. Říká to i oficiální wiki. Mod v něm proto musí být také.
 - Tabulku fotomódu smí měnit jen jeden mod, celé soubory se neslučují.
-- Hotový shader hledá hra nejdřív v `Saved Games/kingdomcome2/shaders/cache` a teprve potom v pacích. Ukládá si tam varianty, které v pacích chybí, tedy i původní shadery bez modu, a ty by naše zakryly. Přeskočit tu složku umí jen `r_ShadersAllowCompilation 0`, a to by hra nepřeložila ani to, co jí chybí. (kód hry, hra)
-- Shadery efektu `depthoffield` proto mají vlastní jména (`tools/own_names.py`), která v cizí cache být nemůžou. `posteffectsgame` si jméno nechává kvůli RainLightingFix. Jeho varianta je ta s prokládáním obrazu, kterou si hra bez modu nevyžádá, takže stará kopie vzniká jen po verzi 1.2 a starší a při změně RainLightingFix. Jen tehdy se cache maže.
+- `IPL_ShadersBin` se otevře před `ShadersBin.pak` a pozdější vyhrává. Přebít jím jde přeložené shadery a tabulku `lookupdata.bin`, ty jsou jen v `ShaderCache.pak` a ten má nejnižší pořadí. Soubory `.cfxb` jsou i v `ShadersBin.pak`, takže na ty je pořád potřeba řádek v `pak.cfg`, jako to dělá RainLightingFix. (hra)
+- Hotový shader hledá hra nejdřív v `Saved Games/kingdomcome2/shaders/cache` a teprve potom v pacích. Ukládá si tam varianty, které v pacích chybí, tedy i původní shadery bez modu, a ty by naše zakryly. Při instalaci se proto maže, složka `saves` zůstává. První start pak trvá déle. Přeskočit ji umí jen `r_ShadersAllowCompilation 0`, a to by hra nepřeložila ani to, co jí chybí. (kód hry, hra)
+- Náš pak má všechny varianty svých pěti shaderů, takže si je hra při hraní s modem sama nepřekládá a při aktualizaci modu se cache mazat nemusí.
 - Pak shaderů a `lens_pack.lua` jsou dvojice z jednoho sestavení. Skript kontroluje číslo verze v `cinema_lenses_version.txt` a při neshodě vypíše hlášku (`M.ShaderProblem`).
 - Soubory neměň pod běžící hrou. Jednou po tom přestala odpovídat, příčina je pravděpodobná, ne prokázaná.
 

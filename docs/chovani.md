@@ -189,10 +189,10 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 
 ## Instalace a aktualizace
 
-- Hlavní cesta je ruční: do složky hry se zkopírují složky `Mods` a `Engine`. Nic se nespouští a nic v souborech hry se neupravuje. Přál si to Mach kvůli Nexusu: spouštět `.bat` od cizího člověka je "dost strašidelné".
+- Hlavní cesta je ruční: do složky hry se zkopírují složky `Mods` a `Engine` a smaže se cache shaderů v Uložených hrách. Nic se nespouští a nic v souborech hry se neupravuje. Přál si to Mach kvůli Nexusu: spouštět `.bat` od cizího člověka je "dost strašidelné".
 - `INSTALL.bat` a `UNINSTALL.bat` jsou dobrovolná zkratka se stejným výsledkem a s anglickými komentáři. Hlídá to `test/install.sh`.
 - Jen přes složku `Mods` to nejde, shadery musí ležet v `Engine`. Zbylé podmíněné kroky odstranit nejde: `mod_order.txt` vybírá mody a RainLightingFix potřebuje jiné číslo v tabulce shaderů než hra bez něj.
-- Zkompilovaná kopie shaderů ve složce Uložené hry má přednost před modem. Od 1.8.1 mají naše objektivy vlastní jména, takže se maže jen po verzi 1.8.0 a starší a po změně RainLightingFix. První start hry je pak delší. Složky `saves` se nikdo nedotkne.
+- Zkompilovaná kopie shaderů ve složce Uložené hry má přednost před modem, proto se při instalaci maže, taky po verzi 1.8.0 a starší a po změně RainLightingFix. První start hry je pak delší. Složky `saves` se nikdo nedotkne. INSTALL ji smaže pokaždé.
 - Po verzi 1.8.0 a starší musí pryč `Engine/cinema_lenses_shaders.pak` a `cinema_lenses_rain.pak`, jinak vyhrají staré objektivy. Mod to po startu ohlásí jako jinou verzi.
 - Když shadery chybí nebo jsou z jiné verze, mod to po startu napíše na obrazovku (`M.ShaderProblem`).
 - Zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.

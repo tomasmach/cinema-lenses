@@ -1,8 +1,8 @@
 @echo off
 rem Cinema Lenses: optional helper for the installation. You do not need it, the manual shows the same by hand.
-rem You can read all of it here. It only works with files in this game folder, and in some cases it deletes the
-rem shader cache of the game, which the game builds again. It downloads nothing, asks for no administrator rights,
-rem does not write to the registry and never touches your saves.
+rem You can read all of it here. It only works with files in this game folder and deletes the shader cache of the
+rem game, which the game builds again. It downloads nothing, asks for no administrator rights, does not write to
+rem the registry and never touches your saves.
 setlocal
 cd /d "%~dp0"
 
@@ -13,13 +13,10 @@ if not exist "Mods\cinema_lenses\mod.manifest" goto wrong
 
 rem 2. Stop when the game is running, its files must not change then.
 tasklist /fi "imagename eq KingdomCome.exe" 2>nul | find /i "KingdomCome.exe" >nul && goto running
-set "CLEAR="
 
 rem 3. Clean up after version 1.8.0 or older: its lines in Data\pak.cfg, its backup of that file and its two files.
 rem    New versions do not need any line in pak.cfg.
-if exist "Engine\cinema_lenses_shaders.pak" set "CLEAR=1"
 call :listed "Data\pak.cfg" || goto oldfiles
-set "CLEAR=1"
 attrib -r "Data\pak.cfg"
 if exist "Data\pak.cfg.new" del /f /q "Data\pak.cfg.new"
 call :others || goto denied
@@ -37,13 +34,11 @@ set "RAIN="
 for /f "usebackq tokens=1" %%P in ("Data\pak.cfg") do for /f "delims=!" %%R in ("%%~P") do if /i "%%~nxR"=="RainLightingFix.pak" if exist "%%~R" set "RAIN=1"
 if defined RAIN goto rain
 if not exist "Engine\IPL_ShadersBin-part1.pak" goto order
-set "CLEAR=1"
 del /f /q "Engine\IPL_ShadersBin-part1.pak"
 if exist "Engine\IPL_ShadersBin-part1.pak" goto denied
 goto order
 :rain
 if not exist "CinemaLenses-RainLightingFix\IPL_ShadersBin-part1.pak" goto wrong
-if not exist "Engine\IPL_ShadersBin-part1.pak" set "CLEAR=1"
 if exist "Engine\IPL_ShadersBin-part1.pak" attrib -r "Engine\IPL_ShadersBin-part1.pak"
 copy /y "CinemaLenses-RainLightingFix\IPL_ShadersBin-part1.pak" "Engine\IPL_ShadersBin-part1.pak" >nul || goto denied
 
@@ -55,10 +50,10 @@ attrib -r "Mods\mod_order.txt"
 (echo.&echo cinema_lenses)>>"Mods\mod_order.txt"
 findstr /i /l /c:"cinema_lenses" "Mods\mod_order.txt" >nul || goto denied
 
-rem 6. Only after an old version or a change of RainLightingFix: delete the folder Saved Games\kingdomcome2\shaders\cache.
-rem    It holds nothing but shaders the game has compiled, and old ones could hide the new. The saves are in another folder.
+rem 6. Delete the folder Saved Games\kingdomcome2\shaders\cache. It holds nothing but shaders the game has compiled
+rem    for itself. The game prefers them to a mod, so they could hide the lenses. The saves are in another folder.
+rem    The registry is only read here, to find out where Saved Games is.
 :cache
-if not defined CLEAR goto finished
 set "SAVED="
 for /f "tokens=2,*" %%a in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "{4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4}" 2^>nul ^| find "REG_"') do call set "SAVED=%%b"
 if not defined SAVED set "SAVED=%USERPROFILE%\Saved Games"
@@ -66,12 +61,10 @@ if not exist "%SAVED%\*" goto unknown
 if exist "%SAVED%\kingdomcome2\shaders\cache\d3d12" rmdir /s /q "%SAVED%\kingdomcome2\shaders\cache"
 if exist "%SAVED%\kingdomcome2\shaders\cache\d3d12" goto locked
 echo.
-echo   Prvni start hry bude o par minut delsi, hra si znovu pripravi obraz.
-echo   The first start takes a few minutes longer, the game prepares its shaders again.
-:finished
-echo.
 echo   Cinema Lenses: hotovo. Spust hru a ve hre stiskni F1.
 echo   Cinema Lenses: installed. Start the game and press F1.
+echo   Prvni start hry bude o par minut delsi, hra si znovu pripravi obraz.
+echo   The first start takes a few minutes longer, the game prepares its shaders again.
 echo.
 pause
 exit /b 0

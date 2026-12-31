@@ -21,7 +21,7 @@ one(){ # CASE: options are the words of its name
     for G in "$H" "$B"; do rm "$G/Engine/RainLightingFix.pak"; sed -i '/RainLightingFix/d' "$G/Data/pak.cfg"; done; rm "$H/Engine/IPL_ShadersBin-part1.pak"; rm -r "$SH/shaders/cache"; bat "$B" INSTALL >/dev/null; fi
   same "$c" "$H" "$B" "$SH" "$SB" || return 1
   files "$B" > "$T/$c/1"; bat "$B" INSTALL >/dev/null; files "$B" | cmp -s - "$T/$c/1" || { echo "$c: the second INSTALL.bat changes something"; return 1; }
-  local state="cache $([ -d "$SB/shaders/cache" ] && echo kept || echo deleted), parts $(cd "$B/Engine" && echo IPL_*)"
+  [ -d "$SB/shaders/cache" ] && { echo "$c: the shader cache is still there"; return 1; }; local state="parts $(cd "$B/Engine" && echo IPL_*)"
   rm -rf "$H/Mods/cinema_lenses" "$H"/Engine/IPL_ShadersBin-part[01].pak "$H"/CinemaLenses-*; [ -f "$H/Mods/mod_order.txt" ] && { chmod u+w "$H/Mods/mod_order.txt"; sed -i '/^cinema_lenses\r\?$/d' "$H/Mods/mod_order.txt"; }
   bat "$B" UNINSTALL | grep -q removed || { echo "$c: UNINSTALL.bat has failed"; return 1; }; rm -f "$B"/CinemaLenses-*
   for G in "$H" "$B"; do left "$T/$c/before" "$G" > "$T/$c/left" || { echo "$c: after the removal from ${G##*/}"; cat "$T/$c/left"; return 1; }; done
@@ -32,8 +32,8 @@ rain_by_hand(){ unzip -qoj "$NEW" 'CinemaLenses-RainLightingFix/*' -d "$1/Engine
 by_hand(){ # the steps of the manual in its order
   unzip -qo "$NEW" 'Mods/*' 'Engine/*' -d "$2"
   [ -f "$2/Mods/mod_order.txt" ] && ! grep -q cinema_lenses "$2/Mods/mod_order.txt" && { chmod u+w "$2/Mods/mod_order.txt"; printf '\r\ncinema_lenses\r\n' >> "$2/Mods/mod_order.txt"; }
-  [ -f "$2/Engine/RainLightingFix.pak" ] && rain_by_hand "$2" "$3"
-  [ -n "$4" ] && { chmod u+w "$2/Data/pak.cfg"; rm -f "$2"/Engine/cinema_lenses_{shaders,rain}.pak "$2/Data/pak.cfg.before_cinema_lenses"; sed -i '/^engine.cinema_lenses_\(shaders\|rain\).pak\r\?$/d' "$2/Data/pak.cfg"; rm -rf "$3/shaders/cache"; }; true; }
+  rm -rf "$3/shaders/cache"; [ -f "$2/Engine/RainLightingFix.pak" ] && rain_by_hand "$2" "$3"
+  [ -n "$4" ] && { chmod u+w "$2/Data/pak.cfg"; rm -f "$2"/Engine/cinema_lenses_{shaders,rain}.pak "$2/Data/pak.cfg.before_cinema_lenses"; sed -i '/^engine.cinema_lenses_\(shaders\|rain\).pak\r\?$/d' "$2/Data/pak.cfg"; }; true; }
 files(){ # the two text files without line ends and blank lines, the installer may unify them
   (cd "$1" && find . -type f ! -name 'CinemaLenses-*' ! -path './CinemaLenses-*' ! -name pak.cfg ! -name mod_order.txt -print0 | sort -z | xargs -0 sha1sum; for f in Data/pak.cfg Mods/mod_order.txt; do [ -f "$f" ] && { echo "$f"; tr -d '\r' < "$f" | sed '/^$/d'; }; done; true); }
 same(){ diff <(files "$2") <(files "$3") > "$2.diff" && diff <(cd "$4" && find . | sort) <(cd "$5" && find . | sort) >> "$2.diff" || { echo "$1: by hand (<) and INSTALL.bat (>) differ"; cat "$2.diff"; return 1; }; }

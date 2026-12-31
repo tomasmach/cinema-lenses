@@ -15,7 +15,7 @@ out=f'{W}/mod/out/CinemaLenses-{v}.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     for r,_,fs in os.walk(M):
         for f in fs: p=os.path.join(r,f); z.write(p,'Mods/cinema_lenses/'+os.path.relpath(p,M))
-    pak=f'{W}/mod/out/{SHADERS}'; subprocess.run([sys.executable,f'{W}/tools/own_names.py',f'{S}/photomode_shaders.pak',pak],check=True)
+    pak=f'{W}/mod/out/{SHADERS}'; shutil.copyfile(f'{S}/photomode_shaders.pak',pak)
     with zipfile.ZipFile(pak,'a',zipfile.ZIP_STORED) as p: p.writestr('cinema_lenses_version.txt',v)
     z.write(pak,f'Engine/{SHADERS}')
     rain=f'{W}/mod/out/{RAIN}'; subprocess.run([sys.executable,f'{W}/tools/rain.py',pak,rain],check=True); z.write(rain,f'CinemaLenses-RainLightingFix/{RAIN}')

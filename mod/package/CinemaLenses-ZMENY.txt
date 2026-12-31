@@ -1,8 +1,8 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
 1.8.1
-- Instalace je jen zkopírování složek Mods a Engine. Úprava Data\pak.cfg odpadla a mezipaměť shaderů
-  se při běžné instalaci mazat nemusí. Nemusíš spouštět žádný soubor.
+- Jednodušší ruční instalace: zkopíruješ složky Mods a Engine a jednou smažeš mezipaměť shaderů.
+  Úprava Data\pak.cfg odpadla. Nemusíš spouštět žádný soubor.
 - Po "Ověřit integritu souborů" ve Steamu mod funguje dál, nic se nespouští znovu.
 - V návodu je krok za krokem ruční instalace, aktualizace, odinstalace i postup s RainLightingFix,
   u každého kroku s důvodem.

@@ -8,7 +8,7 @@ The menu of the mod is in English and Czech. In every other language of the game
 Czech guide: CinemaLenses-NAVOD.txt. What changed: CinemaLenses-CHANGELOG.txt.
 
 INSTALL
-Copying files is all it takes. You run nothing, you edit no file of the game and none is overwritten.
+You copy two folders and delete one. You run nothing, and no file of the game is edited or overwritten.
 1. Close the game.
    Why: it keeps its files open while it runs, and a change could crash it.
 2. In Steam right-click the game > Manage > Browse local files.
@@ -20,14 +20,23 @@ Copying files is all it takes. You run nothing, you edit no file of the game and
 4. Only if the folder Mods already has a file mod_order.txt: open it in Notepad, add cinema_lenses on
    a new line and save. If you do not have the file, do not create it.
    Why: once that file exists, the game loads only the mods written in it.
-5. Only if you use the mod Rain Lighting Fix: also do the steps under RAIN LIGHTING FIX below.
-6. Start the game and press F1, then M for the menu.
+5. Delete the shader cache. Press Win+R, paste this and press Enter:
+   %USERPROFILE%\Saved Games\kingdomcome2\shaders
+   In the window that opens delete the folder cache and nothing else. If it is not there, that is fine.
+   Why: the game keeps its own picture effects there and prefers them to mods, so the lenses might not
+   show. It builds the folder again, so the first start takes a few minutes longer.
+   Do NOT delete the folder kingdomcome2\saves, those are your saves. profiles has your settings.
+6. Only if you use the mod Rain Lighting Fix: copy one more file, see RAIN LIGHTING FIX below.
+7. Start the game and press F1, then M for the menu.
+If Windows does not find the folder of step 5, your Saved Games were moved. Find kingdomcome2\shaders
+in them.
 Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
 
 UPDATE
 From version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new zip over
 the old ones. Agree to overwrite. With Rain Lighting Fix copy its file again too, see below.
 Why: the two folders belong together, the lenses do not work with parts of different versions.
+The shader cache can stay. Delete it only if the lenses or windows do not show.
 
 From version 1.8.0 or older do this once as well, before you start the game:
 1. In the folder Engine delete cinema_lenses_shaders.pak and cinema_lenses_rain.pak.
@@ -35,29 +44,18 @@ From version 1.8.0 or older do this once as well, before you start the game:
 2. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
    in Notepad. Keep all other lines. Delete Data\pak.cfg.before_cinema_lenses too.
    Why: only to tidy up. The game skips lines without a file, and the other file is an old backup.
-3. Delete the shader cache, see below.
+3. Delete the shader cache as in step 5 of INSTALL.
    Why: it may hold picture effects compiled with the old version.
 
 After an update of the game or after verifying its files in Steam there is nothing to repeat. If the
 mod is gone, copy both folders again. If the lenses misbehave after a bigger game update, wait for a
 new version of the mod.
 
-SHADER CACHE
-The folder where the game keeps picture effects it has compiled. A normal installation does not need
-you to delete it. Do it only after version 1.8.0 or older, after a change of Rain Lighting Fix, or when
-the lenses or windows do not show.
-1. Close the game, press Win+R, paste %USERPROFILE%\Saved Games\kingdomcome2\shaders and press Enter.
-   If there is no such folder, your Saved Games were moved. Find kingdomcome2\shaders in them.
-2. Delete the folder cache in it. Nothing else.
-   Why: what is in it wins over mods. The game builds it again, so the next start takes a few minutes
-   longer.
-Do NOT delete the folder kingdomcome2\saves next to it, those are your saves. profiles has your settings.
-
 RAIN LIGHTING FIX
 Both mods work together. They change the same picture effect though, so they need one more small file:
 1. Copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip to Engine.
    Why: without it the game drops our windows and colour profiles. The rest works anyway.
-2. Delete the shader cache, see above.
+2. Delete the shader cache as in step 5 of INSTALL.
    Why: the game may have compiled that effect without us.
 The match is made for version 1.0.2 of Rain Lighting Fix. With another version of it the lenses still
 blur, but the windows, the colour profiles and the split tone may do nothing. After you update it,
@@ -88,8 +86,7 @@ What INSTALL.bat does:
   in Engine,
 - detects Rain Lighting Fix and copies or deletes IPL_ShadersBin-part1.pak to match,
 - adds cinema_lenses to Mods\mod_order.txt if that file exists,
-- only after an old version or a change of Rain Lighting Fix, deletes the shader cache. It reads from the
-  Windows registry where your Saved Games are.
+- deletes the shader cache. It reads from the Windows registry where your Saved Games are.
 What it never does: it does not touch your saves or settings, downloads and sends nothing, installs
 nothing into Windows, writes nothing to the registry, and needs no administrator rights as long as you
 may write to the game folder.

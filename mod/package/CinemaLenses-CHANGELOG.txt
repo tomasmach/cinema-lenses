@@ -1,9 +1,8 @@
 CINEMA LENSES - CHANGELOG
 
 1.8.1
-- To install the mod you only copy the folders Mods and Engine. There is no line to add to
-  Data\pak.cfg any more, and a normal installation does not need the shader cache deleted. You do
-  not have to run any file.
+- Installing by hand is simpler: you copy the folders Mods and Engine and delete the shader cache once.
+  There is no line to add to Data\pak.cfg any more. You do not have to run any file.
 - The mod keeps working after you verify the game files in Steam, nothing has to be repeated.
 - The guide shows how to install, update and remove the mod by hand, also with Rain Lighting Fix, and
   gives the reason for every step.
