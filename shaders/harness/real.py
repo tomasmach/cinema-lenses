@@ -11,7 +11,7 @@ def depth(name):
     err = max(np.abs(a[..., c] - ref[dig[..., c], c])[8:].max() for c in range(3)); code = dig @ np.array([256, 16, 1]); z = .125 * 2 ** (code / 4095 * 16); z[:8] = z[8]
     return z.astype(np.float32), err, ref
 def scene(name): return np.asarray(Image.open(D_ / f"{name}_scene.png").convert("RGB"), np.float32) / 255
-GL = dict(arcana32=32, arcana45=45, arcana75=75, remus45=45, remus65=65, mercury42=42, helios44=58, signature=50, trioplan=100, petzval85=85)
+GL = dict(arcana32=32, arcana45=45, arcana75=75, remus45=45, remus65=65, mercury42=42, helios44=58, signature=50, trioplan=100, petzval85=85, xtract24=24)
 if __name__ == "__main__":
     V = er.Device(); tags = sys.argv[1].split(","); Es = [er.Engine(V, er.ROOT / f"harness/{t}/hlsl", f"real{i}") for i, t in enumerate(tags)]; cache = {}
     for j in sys.argv[2:]:

@@ -1,15 +1,15 @@
 """The colour look: nothing moves without it, the numbers arrive, the shader equals looks.py, greys, clipping, bands, cost. usage: look_check.py [cost]"""
 import pathlib, subprocess, sys, numpy as np
 from PIL import Image
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); import engine_run as er, gen, looks, windows
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import engine_run as er, gen, looks, pair, windows
 f4 = np.float32; P = er.DATA / "captures/display"
 class Uber(er.Engine):
     """Only the full-screen pass of a build."""
     def __init__(self, V, build, tag):
         names, er.NAMES = er.NAMES, {"uber": er.NAMES["uber"]}
-        try: super().__init__(V, er.H / "build" / build / "hlsl", tag)
+        try: super().__init__(V, build, tag)
         finally: er.NAMES = names
-V = er.Device(); old, new = Uber(V, "base17", "look_old"), Uber(V, "out", "look_new")
+V = er.Device(); old, new = Uber(V, pair.BASE, "look_old"), Uber(V, pair.NEW, "look_new")
 def screen(E, display, wins=(), tint=(1, 1, 1), code=4096, times=None):
     w, h, _ = display.size; k = windows.carried(wins); k["UberPostParams3"][:3] = [f4(x) for x in tint]
     if code != 4096: k["UberPostParams2"][1] = f4(code)
@@ -27,7 +27,7 @@ if __name__ == "__main__":
             for name, E, wins, tint in (("old, pass alone", old, (), (1, 1, 1)), ("new, pass alone", new, (), (1, 1, 1)), ("new, look", new, (), gen.look_tint(1, 100, 30)), ("old, four windows", old, four, (1, 1, 1)), ("new, four windows", new, four, (1, 1, 1)), ("new, four windows and look", new, four, gen.look_tint(1, 100, 30))): screen(E, ups["day"], wins, tint, times=base.setdefault(name, []))
         for n, t in base.items(): print(f"  {n:28s} {np.median(t):.3f} least {min(t):.3f}")
     if sys.argv[1:] == ["cost"]: cost(); raise SystemExit
-    print("== without a look, against 1.7.0")
+    print("== without a look, against the released build")
     for n, u in ups.items():
         for what, wins, code in (("nothing", (), 4096), ("one window", four[:1], 4096), ("four windows", four, 4096), ("lens in this pass", (), gen.screen_code(2, {}, dict(stop=2.1)))):
             for tint in ((1, 1, 1), (.9, .7, 1.2), (1.00002, 1, 1)):

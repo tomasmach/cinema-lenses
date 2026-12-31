@@ -1,15 +1,17 @@
 # KCD2 shader cache builder (game 1.5.6, D3D12)
 
 `build.py` recompiles selected shaders for every permutation the shipped cache contains, checks the bindings and
-writes a pak. It reads the unmodified 1.5.6 files in `base/` (checked by SHA-256), never a live install, because an
+writes a pak. It reads the unmodified 1.5.6 files in `orig/` of the shared data (see `docs/testovani.md`) (checked by SHA-256), never a live install, because an
 installed mod would become the reference.
 
 ## Use
 
+For the mod run `shaders/build.sh`, it calls this with the right options.
+
     python3 build.py --src DIR --shaders depthoffield@CompositeDofPS,depthoffield@DofPS --out OUT --compiler wine
     python3 verify.py OUT/photomode_shaders.pak
 
-- `--src` holds only the modified `.cfx`/`.cfi` files, everything else comes from `base/Engine/Shaders.pak`.
+- `--src` holds only the modified `.cfx`/`.cfi` files, everything else comes from `orig/Engine/Shaders.pak`.
   Leave it out to compile the unmodified source.
 - `--shaders` takes `file@EntryPoint` names or `@list.txt`.
 - `--compiler linux` (default) is native DXC 1.7.2308. `--compiler wine` runs the game's own `dxcompiler.dll` and is
@@ -32,10 +34,10 @@ Output: `photomode_shaders.pak` (only changed files), `pak.cfg`, `report.json`, 
 
 ## Requirements
 
-`dl/dxc-1.7.2308-linux` is Microsoft's `linux_dxc_2023_08_14.x86_64.tar.gz`. `dl/dxc-game` is `dxc.exe` from
+`dxc/linux` in the shared data is Microsoft's `linux_dxc_2023_08_14.x86_64.tar.gz`. `dxc/game` is `dxc.exe` from
 `dxc_2023_08_14.zip` plus `dxcompiler.dll` and `dxil.dll` from the game's `Bin/Win64Shared`.
 Both come from https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.7.2308.
-The wine prefix is created in `work/wineprefix` on first use.
+The wine prefix is created in `run/wineprefix` on first use.
 
 ## Formats
 

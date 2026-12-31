@@ -49,8 +49,6 @@ def jumps(F):
 SETS = dict(photo="TREE:arcana45:4:2.1:photo:1 TREE:arcana75:4:2.1:photo:0.67 TREE:helios44:4:2.1:photo:0.58 TREE2:petzval85:4:2.3:photo:0.67 TREE2:arcana32:3:2.1:photo:0.58 trees:arcana75:4:2.1:photo:0.67 trees:helios44:4:2.1:photo:1 leaves:arcana45:4:2.1:photo:0.58 leaves:petzval85:4:2.3:photo:1 B08_flowers:helios44:1.2:2.1:photo:0.67 B12_candle:arcana75:1.3:2.1:photo:0.67",
             play="TREE:arcana45:4:2.1:play:1 TREE:arcana75:4:2.1:play:0.67 TREE:helios44:4:2.1:play:0.58 TREE2:petzval85:4:2.3:play:0.67 TREE2:arcana32:3:2.1:play:0.58 trees:arcana75:4:2.1:play:0.67 trees:helios44:4:2.1:play:1 leaves:arcana45:4:2.1:play:0.58 leaves:petzval85:4:2.3:play:1 B08_flowers:helios44:1.2:2.1:play:0.67 B12_candle:arcana75:1.3:2.1:play:0.67")
 def load(V, name):
-    import builds
-    if name in builds.OWN: return builds.load(V, name)[name]
     if name == "stock": return er.Engine(V, STOCK, "blink_stock"), None
     if name == "base": return er.Engine(V, pair.BASE, "blink_base"), pair.base
     return er.Engine(V, pair.NEW if name == "next" else pathlib.Path(name).resolve(), "blink_" + name.strip("/").replace("/", "_")[-20:]), gen

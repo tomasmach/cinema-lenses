@@ -10,6 +10,7 @@ DATA = pathlib.Path(os.environ.get("CINEMA_LENSES_DATA") or pathlib.Path.home() 
 D = DATA / "dxc/linux"
 #: The build of this checkout, made by shaders/build.sh harness.
 OWN = ROOT / "out/hlsl"
+(H / "build_engine").mkdir(exist_ok=True)
 ENV = dict(os.environ, LD_LIBRARY_PATH=str(D / "lib"))
 NAMES = dict(down="depthoffield@DownscaleDofPS.e7f411f7", down_sr="depthoffield@DownscaleDofPS.52a10017", tile="depthoffield@TileMinCoCPS.95470a16", gather="depthoffield@DofPS.6097b3f0",
              down_35="depthoffield@DownscaleDofPS.e5960291", smooth="depthoffield@DofPS.eb7cf393", comp="depthoffield@CompositeDofPS.2b0f9a10", comp_sr="depthoffield@CompositeDofPS.48084334", uber="posteffectsgame@UberGamePostProcessPS.7046749e")
