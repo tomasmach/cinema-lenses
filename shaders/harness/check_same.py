@@ -1,0 +1,7 @@
+"""check_same.py REFERENCE_HLSL: how far the photo mode of this build is from another one with the same codes, for savings that must not change the picture"""
+import sys, numpy as np, engine_run as er, pair, gen
+V = er.Device(); A, B = ((er.Engine(V, t, f"same{i}"), gen) for i, t in enumerate((sys.argv[1], pair.NEW))); worst = 1e9
+C = [(n, l, m, 1, {}, False) for n, m in pair.FOCUS.items() for l in ("arcana45", "arcana75", "helios44")] + [("B12_candle", "arcana75", 30, 2, {}, False), ("B08_flowers", "arcana75", 8, 1, dict(swirl=300), False), ("B08_flowers", "helios44", 1.2, 1, dict(swirl=250, edge=1), False), ("B12_candle", "petzval85", 1.3, 1, dict(set=dict(shape=3)), False), ("A11_depth", "arcana32", 2.8, 1, dict(squeeze=300, chroma=200), False), ("B08_flowers", "arcana45", 1.2, 1, {}, True), ("B12_candle", "arcana75", 30, 1, {}, True)]
+for n, l, m, b, mod, moving in C:
+    S, D = pair.upload(V, *pair.load(n, 1920, 1080)); p = [pair.render(x, S, D, l, mod, m, boost=b, moving=moving) for x in (A, B)]; N = [V.read(x[0].layers["gather"][0])[:2, :21] for x in (A, B)]
+    d = np.abs(p[0] - p[1]).max(-1) * 255; q = 10 * np.log10(255 ** 2 / max((d ** 2).mean(), 1e-9)); worst = min(worst, q); print(f"{n:11s} {l:9s} {m} {mod} {'moving' if moving else ''} max {d.max():.1f} over 1: {(d > 1).sum()} over 4: {(d > 4).sum()} psnr {q:.1f} lamp list {np.abs(N[0] - N[1]).max():.2g}", flush=True)
