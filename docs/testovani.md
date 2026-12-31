@@ -2,7 +2,7 @@
 
 ## Co je potřeba
 
-V počítači: `python3`, `uv`, `lua5.1`, `luac5.1`, `luajit`, `wine`, `java`, `node`, `gamescope`, `ffmpeg`, Steam s Protonem Experimental. Data leží mimo git ve složce `~/.local/share/cinema-lenses` (jinam ji přesune proměnná `CINEMA_LENSES_DATA`):
+V počítači: `python3`, `uv`, `lua5.1`, `luac5.1`, `luajit`, `wine`, `java`, `node`, `gamescope`, `ffmpeg`, GStreamer s PipeWire (nahrávání scén), `pactl`, `unzip`, Pillow pro systémový Python, prohlížeč Playwright v `~/.cache/ms-playwright` a Steam s Protonem Experimental. Data leží mimo git ve složce `~/.local/share/cinema-lenses` (jinam ji přesune proměnná `CINEMA_LENSES_DATA`):
 
 | Složka | Co v ní je |
 |---|---|
@@ -38,10 +38,10 @@ Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo nevidě
 
 ### 2. Menu bez hry (`game/movies/`)
 
-Skutečné filmy menu v prohlížeči, řízené skutečným skriptem.
+Skutečné filmy menu v prohlížeči, řízené skutečným skriptem. V novém checkoutu nejdřív `python3 test/texts.py`, vyrobí texty, které přehrávač čte. Každý přehrávač otevře tři prohlížeče, pouštěj je proto jeden po druhém.
 
 ```sh
-python3 game/movies/site.py; mkdir -p game/out/menu; cd game/movies
+python3 test/texts.py; python3 game/movies/site.py; mkdir -p game/out/menu; cd game/movies
 node tabs.mjs ../out/menu Czech 3440 1440   # všechny záložky jako obrázky
 node keys.mjs ../out/menu English 1920 1080 # řádek kláves ve třech menu
 node clicks.mjs                             # rychlá kliknutí
@@ -64,10 +64,11 @@ game/rig.sh free
 
 - `install` vrátí kopii hry do původního stavu a zipy na ni postupně nainstaluje jejich vlastní instalací, jako hráč při aktualizaci. Přidá malý mod, přes který do hry mluví skripty. `--clean` ho vynechá.
 - `take` zamkne hru pro tenhle checkout, pustí Steam, němý zvukový výstup a hru v češtině a načte poslední pozici. Trvá to 2 až 4 minuty, po instalaci déle, protože hra znovu překládá shadery.
-- `free` hru opravdu zastaví a vrátí profil. Když skončíš dřív, než to dojede, hra běží dál a bere kartu.
+- `take` odmítne začít, když běží Machova hra nebo je volných méně než 12 GB paměti. Když se start nepovede, všechno po sobě uklidí. Uvízlý zámek po smazaném checkoutu uvolní `unlock`.
+- `free` hru opravdu zastaví, vrátí profil i pozice a zavře jen ten Steam, který pustil `take`, a to jen když z něj neběží jiná hra. Volej ho vždycky, jinak hra běží dál a bere kartu.
 - Soubory nikdy nekopíruj do běžící hry.
 
-Tuhle podobu skriptu `rig.sh` ještě nikdo celou nepustil: vznikla při stěhování do repozitáře sloučením skriptů, které fungovaly. Vyzkoušené je `install` a `status`. Příkazy `take`, `run` a `free` ověř při prvním použití a tenhle odstavec pak smaž.
+Tuhle podobu skriptu `rig.sh` ještě nikdo celou nepustil: vznikla při stěhování do repozitáře sloučením skriptů, které fungovaly. Vyzkoušené je `install` a `status`. Příkazy `take`, `run`, `free` a `unlock` ověř při prvním použití a tenhle odstavec pak smaž.
 
 Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` z `game/lib/sc.py` je jen na čtení hodnot a přípravu scény:
 
@@ -84,6 +85,10 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `release` | jen klávesy a obrázky pro `--clean` instalaci |
 
 Obrázky jsou v `game/out/raw`. Hodnoty vrácené funkcí `back()` musí hlásit "everything as before".
+
+## Co ve skutečné hře nikdo nezkusil
+
+Ve verzi 1.8.0 HDR, Windows s NVIDIA, příběhové filmečky se střihy a jejich přeskočení, filmeček končící zatmením po F3, načtení pozice, odchod do hlavního menu a pád hry při F3, ukládání, páčení zámků a kapsářství s úplně vypnutým rozostřením a počasí ve zmrazeném filmečku. Kdo něco z toho vyzkouší, ať to odsud smaže.
 
 ## Co projít ve hře před vydáním
 

@@ -20,7 +20,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 			talk(2) c.down("F3") c.frame(3) c.down("F1") row("focus", 20) if isProbe then row("lens", 6) end c.down("F1") c.down("F3") c.frame(30)
 			talk(5) c.down("F3") c.frame(3) c.down("F1") if isProbe then assert(M.last.lens == 6 and M.last.focus == 0) row("lens", 2) end
 			assert(M.last.lens == 2 and M.last.focus == M.sceneUsual.focus, "the focus of an earlier shot comes back: " .. M.last.focus)
-			row("focus", 21) row("lens", 6) row("lens", 2) assert(M.last.focus == 21, "the probe forgets the focus of the same shot") row("lens", 6) row("lens", 2) row("focus", 26) c.down("F1") c.down("F3") c.frame(30)
+			row("focus", 21) row("lens", 6) row("lens", 2) assert(M.last.focus == 21, "the probe forgets the focus of the same shot") row("lens", 6) row("lens", 2) row("focus", M.sceneUsual.focus) c.down("F1") c.down("F3") c.frame(30)
 		end
 	end
 	function tests.take()
@@ -40,7 +40,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				if what == "play" or zoom == 0 then assert(taken > 0, "no picture from the eyes of the player") end
 			end
 			if what == "talk" then local last = shown[#shown] for i = #shown - 30, #shown do assert(math.abs(shown[i] / last - 1) < 1e-6, "the blur jumps for one picture: " .. shown[i] .. " beside " .. last) end end
-			c.down("F1") row("tipLight", 0) row("focus", 26) row("zoom", 0) c.down("F1") c.down("F3") c.frame(30)
+			c.down("F1") row("tipLight", 0) row("focus", M.sceneUsual.focus) row("zoom", 0) c.down("F1") c.down("F3") c.frame(30)
 		end
 	end
 	function tests.pointer()
