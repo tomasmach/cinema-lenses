@@ -1,0 +1,115 @@
+CINEMA LENSES - SEZNAM ZMĚN
+
+1.7.0
+- Počasí: v záložce Světlo přepneš ve fotomódu i po F3 na jasno, polojasno, oblačno, zataženo,
+  mlhu, déšť nebo bouřku. "Podle hry", R nebo konec fotomódu vrátí počasí, jaké bylo.
+  Do uložené hry se nic nezapíše.
+- Filmeček nebo rozhovor zastavený přes F3 vypadá stejně jako běžící: stejné rozostření, tmavé
+  rohy i záběr. Tráva vepředu se nerozmaže a po druhém F3 obraz neproblikne.
+- Obilí a tráva v zastavené scéně nezmizí, když otočíš kamerou nebo přiblížíš.
+- F2 a každá změna v menu jsou v zastavené scéně vidět hned, i během srovnání přes F4.
+- Naplno rozostří filmečky a rozhovory zhruba stejně jako hra, jen s kresbou našeho skla. Dřív
+  to bylo moc a vypadalo to jako dvě rozostření na sobě.
+- Soudek, aberace, flares a halation začínají v zastaveném filmečku vypnuté, protože je běžící
+  nemá. Zapneš je v menu. Řádky pro směr tří světel tam už nejsou, nic nedělaly.
+- Stromy proti nebi a louče blikají mnohem míň, když se kamera nehýbe. Plamen ostré louče je
+  na noční fotce taky ostrý.
+- Objektiv bere míň výkonu při hraní i ve fotomódu.
+- Halation má plynulejší lem.
+- F4 už neproblikne a mění jen rozostření. Tmavé rohy, vady skla i okna zůstávají ve všech
+  třech obrazech. Obraz úplně bez objektivu ukáže F2 na vypnuto.
+- Klávesy: T vrátí na výchozí i záložku Hraní. R a T vrátí i sytost, zrno a světla na postavu,
+  které si fotomód pamatuje z minulé fotky.
+
+1.6.3
+- Oprava: ve scéně zastavené přes F3 je zase vidět náš objektiv a každá změna z menu.
+  Vrátila se i volná kamera. Ve verzích 1.6.0 až 1.6.2 to po F3 nefungovalo.
+
+1.6.2
+- Halation platí pro celou fotku jako na filmu: všechno světlé má přes hranu do tmy teplý
+  červenooranžový lem, nejen světla. Posuvník je v záložce Kresba vedle soudku. 0 nic,
+  100 jemně, 200 výrazně.
+- Klávesa T v menu vrátí na výchozí úplně všechno. R dál jen otevřenou záložku.
+
+1.6.1
+- Světlo: nový vypínač "Světla na postavu" zhasne a zase rozsvítí všechna tři světla
+  najednou. "Umělá světla" se teď jmenují "Louče a svíčky ve světě", protože jen to dělají.
+- Písmo na vybraném zlatém řádku už není rozmazané.
+
+1.6.0
+- Nové flares: oheň, svíčky a slunce mají teplou, organickou záři. V menu mají vlastní
+  záložku, vypínač, vzhledy (Star Trek a Sci-fi jsou až na konci), pruhy, sady odlesků
+  s velikostí, ostrostí a rozmazáním, halation a baterku zpoza kraje obrazu.
+- Flares se řídí skutečnými světly ve scéně. Ztmavení expozice už je samo nezapne.
+- Ve filmečcích a rozhovorech je objektiv zapnutý od začátku hry a má vlastní nastavení. F2
+  během scény mění jen scény, F2 při hraní jen hraní.
+- Objektiv ve filmečcích rozostří pozadí aspoň tak silně jako hra. Dřív byl skoro
+  k nerozeznání od obrazu bez rozostření.
+- Co změníš v menu zmrazené scény (F3 a pak F1), zůstane i běžící scéně a dalším scénám.
+- Zmrazená scéna má v menu i řádky hry: expozici, kontrast, sytost, ostrost, vyvážení bílé,
+  zrno, denní dobu, slunce, umělá světla, směr tří světel, poměr stran, mřížku a logo.
+- Objektiv funguje i v záběrech, které hra nerozostřuje, a F4 u nich řekne, že rozostření
+  od hry nemají.
+
+1.5.4
+- Po F3 je vidět stejně daleko jako ve hře. Krajina za kilometrem už nemizí v šedé.
+
+1.5.3
+- Opravené stromy proti nebi: koruny drží pohromadě a nebe je neroztrhá na ostré tečky.
+- Petzval 85 podle skutečného skla: tvar a okraj kroužků, tmavnutí rohů, při zaclonění
+  se kroužky vracejí do kruhu.
+- Drobné opravy menu.
+
+1.5.2
+- Swirly bokeh jde správným směrem: doleva bez víru, doprava čím dál silnější vír s velkými
+  kroužky. Sahá do 300 %, eliptičnost taky.
+- Jemnější chromatická aberace, hlavně ve dne, a měkčí okraje ostrých věcí.
+- Rozmazané svíčky mají rozmazaný i plamen. Hezčí rozmazání věcí blízko kamery.
+- Rychlejší fotomód.
+
+1.5.1
+- Menu je o třetinu menší a písmo taky. Místo velkého stínu má jen lehký průhledný podklad,
+  takže je přes něj vidět obraz.
+
+1.5.0
+- Nové menu: osm záložek místo jednoho dlouhého sloupce, čísla u posuvníků, Q a E přepíná
+  záložky, R vrátí jen tu otevřenou. Stejné menu je i ve zmrazené scéně (F3 a pak F1).
+- Čtyři okna místo dvou. Jeden vypínač na všechna a jeden na každé okno zvlášť. Tvar a
+  vzhled jsou samostatné řádky.
+- Okna se dají nastavovat myší přímo v obraze, zapíná se to klávesou O.
+- Nápisy hry a jiných modů už ve fotomódu nezůstanou viset.
+
+1.4.1
+- Ve scéně zmrazené přes F3 otevře F1 nabídku jako ve fotomódu: objektiv, clona, bokeh,
+  flares, okna a navíc náklon a zoom kamery. Funguje i v rozhovorech a filmečcích.
+- Náš objektiv funguje i ve filmečcích, když ho máš zapnutý přes F2. Ostří tam, kam míří hra.
+  Filmečky, které jsou hotové video, zůstávají beze změny.
+- Druhé F3 spolehlivěji vrátí čas, zvuk i kameru.
+- Spolehlivější instalace a odinstalace.
+
+1.4.0
+- Mod funguje zároveň s modem RainLightingFix, včetně oken (power windows).
+- Menu fotomódu má každou věc jen jednou. Zmizela druhá aberace, viněta, hloubka ostrosti
+  a zorné pole hry, jejich práci dělají řádky objektivu.
+- Objektivy: DZO Arcana 32, 45 a 75, Helios 44-2 a nově Petzval 85. Remusy, Mercury,
+  Signature a Trioplan jsou pryč.
+- Ohnisko má víc kroků, od 8 do 135 mm.
+- Okna: světlo na obličej sedí přesněji, sytost nepřepaluje barvy.
+
+1.3.2
+- Soudek, chromatická aberace a viněta se kreslí společně s rozostřením. Dřív je blokoval
+  mod RainLightingFix a soudek jen přibližoval obraz.
+- F4 přepíná tři obrazy: náš objektiv, rozostření hry, bez rozostření.
+- F3 zastaví i zvuk, věta v rozhovoru počká.
+- Okna (power windows): dvě masky s vlastním světlem a barvou.
+- Méně blikají okraje ostrých věcí.
+
+1.3.1
+- Objektiv funguje i v rozhovorech a ostří na toho, kdo je v záběru.
+- F4 porovná obraz s objektivem a bez něj.
+- Hraní a fotky mají oddělené nastavení.
+
+1.3.0
+- F3 zmrazí scénu a dá volnou kameru.
+- Jemnější aberace, silnější viněta, soudek i na širokém monitoru, záře kolem světel.
+- Na T1.3 už nemizí části obličeje a helmy.

@@ -1,0 +1,605 @@
+--- The settings panel: tabs with one short page each instead of one long menu. It stands in for the page of photo mode behind the key M
+--- and for the menu of a frozen scene. Its movie only draws and reports the mouse; rows, values and texts are decided here.
+--- The page of photo mode stays open underneath, emptied and invisible, because the game writes some of its values only for its own rows.
+do
+	local PANEL, KEYS, PAGE = "CinemaLensesPanel", "CinemaLensesKeys", "Menu"
+	local TABS = --@PANEL_TABS@
+	local SLIDER, CHOICE, SWITCH, PICKER = 0, 1, 2, 3
+	local MAPS = { base = "photomode_base", camera = "photomode_camera", menu = "photomode_menu" }
+	local ESCAPE, BACKSPACE = 27, 8
+	local ARROWS = { [37] = "less", [38] = "previous", [39] = "more", [40] = "next" }
+	local LETTERS = { q = "tabBack", e = "tabOn", r = "reset", t = "resetAll", x = "hide" }
+	--- Letters that move the camera elsewhere or belong to the editor of the windows. Every other one goes on to the game.
+	local QUIET_LETTERS = "wasdcfo0123456789+ěšč "
+	--- A held letter repeats faster than this, and the game answers a key that was passed on within PASS_SECONDS.
+	local LETTER_SECONDS, HIDE_SECONDS, PASS_SECONDS, TAKE_BACK_SECONDS, PASS_BACK_SECONDS = 0.1, 0.6, 1, 0.3, 0.15
+	--- Part of a slider around the mark of the lens that catches the mouse.
+	local CATCH = 0.015
+	--- Far more than any row holds, to find the ends of a slider of the game.
+	local FAR = 1e9
+
+	--- keyLight: intensity of the key light when the lights are switched on for the first time. own: values of the game for the rows it reads
+	--- from its page alone, isChanged: those of them the player has changed. kept: part of a slider within which photo mode has kept a value.
+	local P = { keyLight = 20, tab = 1, part = {}, chosen = {}, usual = {}, own = {}, isChanged = {}, kept = 0.001, held = {}, queue = {}, letters = {}, rows = {}, shown = {}, mode = "photo" }
+	M.panel = P
+	local PanelMenu = {}
+
+	local function draw(name, ...) return UIAction.CallFunction(PANEL, 0, name, ...) end
+	local function page(name, ...) return UIAction.CallFunction(PAGE, 0, name, ...) end
+
+	local function signed(value, format)
+		local text = string.format(format, math.abs(value))
+		if not string.find(text, "[1-9]") then return text end
+		return (value < 0 and "–" or "+") .. text
+	end
+
+	--- Texts of a slider by the unit of its row.
+	local UNITS = {
+		plain = function(v) return string.format("%.0f", v) end,
+		tenths = function(v) return string.format("%.1f", v) end,
+		hundredths = function(v) return (string.gsub(string.format("%.2f", v), "^%-", "–")) end,
+		percent = function(v) return string.format("%.0f", v) end,
+		boost = function(v) return string.format("%.0f", 100 * M.Boost(v)) end,
+		trim = function(v) return signed(20 * v * (0.35 + 0.65 * math.abs(v)), "%.0f") end,
+		signed = function(v) return signed(v, "%.0f") end,
+		degrees = function(v) return signed(v, "%.0f") .. "°" end,
+		hue = function(v) return string.format("%.0f°", 360 * v) end,
+		stops = function(v) return signed(v, "%.1f") .. " EV" end,
+		zoom = function(v) return string.format("%.1f×", 2 ^ (v / ZOOM_DOUBLES)) end,
+		clock = function(v)
+			local minutes = math.floor(v * 60 + 0.5)
+			return string.format("%d:%02d", math.floor(minutes / 60) % 24, minutes % 60)
+		end,
+	}
+
+	--- Units whose slider is filled from zero instead of from its left end.
+	local AROUND_ZERO = { trim = true, signed = true, degrees = true, stops = true, zoom = true }
+
+	local function tab() return TABS[P.tabs[P.tab]] end
+
+	--- Key of a row in a frozen scene. A row of the game has one only there.
+	local function stillKey(row) return row.key or row.still end
+
+	--- The intensities of the three lights that photo mode puts on the character.
+	function P.Lamps()
+		local found = {}
+		for _, one in ipairs(TABS) do
+			for _, row in ipairs(one.rows) do
+				if row.isLamp then found[#found + 1] = row end
+			end
+		end
+		return found
+	end
+
+	function P.IsLit(row) return (P.values[row.place] or 0) > row.min + 1e-3 end
+
+	local function read(row)
+		if row.isRig then
+			for _, lamp in ipairs(P.Lamps()) do
+				if P.IsLit(lamp) then return 1 end
+			end
+			return 0
+		end
+		if row.isPicker then return P.part[tab().name] or 0 end
+		if row.isWeather then return M.weather end
+		if P.mode == "still" then return stillStore(STILL_ROWS[STILL_ROW[stillKey(row)]])[stillKey(row)] end
+		if row.fx then return get(row.fx) end
+		if row.cvar then return cvar(P.isHdr and row.hdr and row.hdr.cvar or row.cvar) end
+		return P.values[row.place] or 0
+	end
+
+	local function ends(row)
+		local owner = P.isHdr and row.hdr or row
+		return owner.min, owner.max
+	end
+
+	--- Sets a value the script has no function for: a hidden slider with the id of the row of the game is placed so that one press of the
+	--- right arrow lands on the value, and the game takes over what its own menu tells it.
+	local function writeByGame(row, value)
+		local id = "Control_" .. (P.firstRow + row.place)
+		page("ClearAll")
+		page("PreparePage", PHOTO_PAGE.x, PHOTO_PAGE.y, PHOTO_PAGE.rows, "", PHOTO_PAGE.halfWidth)
+		page("AddValueButton", id, 0, "", value - 1, value - 1, value + 19, "", false)
+		page("SelectButton", id, 0)
+		page("SetInput", "right", 1)
+		page("ClearAll")
+	end
+
+	local function write(row, value)
+		if row.isRig then
+			P.SwitchLamps(value == 1)
+		elseif row.isPicker then
+			P.part[tab().name] = value
+			P.Fill()
+		elseif row.isWeather then
+			M.TakeWeather(value)
+		elseif P.mode == "still" then
+			M.TakeStillRow(STILL_ROW[stillKey(row)], value)
+		elseif row.fx then
+			set(row.fx, value)
+		elseif row.cvar then
+			System.SetCVar(P.isHdr and row.hdr and row.hdr.cvar or row.cvar, value)
+		else
+			P.values[row.place], P.isChanged[row] = value, true
+			writeByGame(row, value)
+		end
+	end
+
+	--- Switches the three lights together. They come back as they were, and without anything to come back to the key light shines.
+	function P.SwitchLamps(isOn)
+		local all = P.Lamps()
+		if not isOn then
+			P.lampsBefore = {}
+			for _, lamp in ipairs(all) do
+				if P.IsLit(lamp) then P.lampsBefore[lamp] = read(lamp) end
+				write(lamp, lamp.min)
+			end
+			return
+		end
+		local before = P.lampsBefore
+		if not before or not next(before) then before = { [all[1]] = P.keyLight } end
+		for lamp, value in pairs(before) do write(lamp, value) end
+	end
+
+	--- What a row returns to: the real lens, for a row of the game what it held when photo mode began or before the player changed it.
+	local function usual(row)
+		if row.isRig then
+			for _, lamp in ipairs(P.Lamps()) do
+				if (P.usual[lamp] or 0) > lamp.min + 1e-3 then return 1 end
+			end
+			return 0
+		end
+		if P.mode == "still" and row.still then return M.still.usual[row.still] end
+		if P.mode == "still" and C[row.key] then return M.Usual(row.key) end
+		return row.default or P.usual[row]
+	end
+
+	local function describe(row)
+		local value = read(row)
+		if row.options then
+			local text = row.options[value + 1] or ""
+			if row.key == "focal" and value == 0 and P.mode == "photo" and GLASS[M.last.lens] then text = "@ui_lens_by_lens " .. GLASS[M.last.lens] .. " mm" end
+			if row.key == "window" then text = value + 1 .. " @ui_lens_window_of " .. #row.options end
+			return (row.isSwitch or row.isPicker) and "" or text, value, -1, 0
+		end
+		local low, high = ends(row)
+		local function place(v) return math.max(0, math.min(1, (v - low) / (high - low))) end
+		local text = UNITS[row.unit]((row.scale or 1) * value)
+		if P.hasComma then text = string.gsub(text, "%.", ",") end
+		return text, place(value), usual(row) and place(usual(row)) or -1, AROUND_ZERO[row.unit] and place(0) or 0
+	end
+
+	--- Draws the rows whose value has changed, by the panel itself or by something else.
+	function P.Refresh()
+		for i, row in ipairs(P.rows) do
+			local text, share, mark, from = describe(row)
+			local shown = P.shown[i]
+			if not shown or shown.text ~= text or math.abs(shown.share - share) > 1e-4 or math.abs(shown.mark - mark) > 1e-4 then
+				P.shown[i] = { text = text, share = share, mark = mark }
+				draw("SetRow", i - 1, text, share, mark, from)
+			end
+		end
+	end
+
+	--- A frozen scene lacks some rows of the game, photo mode those of the camera and of the scenes.
+	local function belongs(row)
+		if row.isWeather and not M.HasWeather() then return false end
+		if P.mode == "still" then return stillKey(row) ~= nil and STILL_ROW[stillKey(row)] ~= nil end
+		return not row.isStill
+	end
+
+	function P.Choose(i)
+		P.row = i
+		P.chosen[tab().name] = P.rows[i]
+		draw("ChooseRow", i - 1)
+		if P.mode == "still" then M.stillRow = STILL_ROW[stillKey(P.rows[i])] or M.stillRow end
+	end
+
+	--- Puts the rows of the chosen tab into the movie. The row chosen there last is chosen again.
+	function P.Fill()
+		local now = tab()
+		local part = (P.part[now.name] or 0) + 1
+		local wanted, isPicked = P.chosen[now.name], false
+		P.rows, P.shown, P.row = {}, {}, 1
+		draw("ClearRows")
+		local function add(row)
+			P.rows[#P.rows + 1] = row
+			draw("AddRow", row.isPicker and PICKER or row.isSwitch and SWITCH or row.options and CHOICE or SLIDER, row.label)
+			if row.isPicker then
+				for _, option in ipairs(row.options) do draw("AddPart", option) end
+			end
+			if row == wanted then P.row = #P.rows end
+		end
+		for _, row in ipairs(now.rows) do
+			if belongs(row) then
+				if row.part and not isPicked then
+					isPicked = true
+					now.picker.isPicker = true
+					add(now.picker)
+				end
+				if not row.part or row.part == part then add(row) end
+			end
+		end
+		P.Refresh()
+		P.Choose(P.row)
+	end
+
+	local LAST_KEYS = { photo = { { "Esc", "@ui_lens_key_close" } }, still = { { "F4", "@ui_lens_key_compare" }, { "F3", "@ui_lens_key_end" } } }
+
+	local function nameKeys()
+		draw("ClearKeys")
+		draw("AddKey", "Q / E", "@ui_lens_key_tab")
+		draw("AddKey", "R", "@ui_lens_key_reset")
+		draw("AddKey", "T", "@ui_lens_key_reset_all")
+		if tab().name == "windows" then draw("AddKey", "O", "@ui_lens_key_mouse") end
+		draw("AddKey", "X", "@ui_lens_key_hide")
+		for _, key in ipairs(LAST_KEYS[P.mode]) do draw("AddKey", key[1], key[2]) end
+	end
+
+	function P.ChooseTab(i)
+		P.tab = i
+		P.tabName = tab().name
+		draw("ChooseTab", i - 1)
+		nameKeys()
+		P.Fill()
+	end
+
+	--- Whether the movie is loaded and answers. The older menus take over when it does not.
+	local function isReady()
+		UIAction.ShowElement(PANEL, 0)
+		if tonumber(draw("IsReady")) == 1 then return true end
+		UIAction.HideElement(PANEL, 0)
+		return false
+	end
+
+	--- Fills the movie with the tabs that have rows here.
+	local function start(mode)
+		P.mode, P.queue, P.held, P.letters = mode, {}, {}, {}
+		if mode == "still" then P.isHdr = M.IsHdr() end
+		P.hasComma = string.lower(tostring(System.GetCVar("g_language"))) == "czech"
+		draw("Start", mode == "still" and "@ui_lens_panel_still" or "@ui_lens_panel_photo")
+		P.tabs, P.tab = {}, 1
+		for i, one in ipairs(TABS) do
+			local hasRows = false
+			for _, row in ipairs(one.rows) do hasRows = hasRows or belongs(row) end
+			if hasRows then
+				P.tabs[#P.tabs + 1] = i
+				draw("AddTab", one.label)
+				if one.name == P.tabName then P.tab = #P.tabs end
+			end
+		end
+		P.isOpen, P.isShown = true, true
+		P.ChooseTab(P.tab)
+	end
+
+	local function show(isShown)
+		if P.isShown == isShown then return end
+		P.isShown, P.held = isShown, {}
+		UIAction[isShown and "ShowElement" or "HideElement"](PANEL, 0)
+	end
+
+	--- Rounds what the mouse points at to what the number shows and catches it near the mark.
+	local function pointed(row, share)
+		local low, high = ends(row)
+		local mark = usual(row)
+		if mark and math.abs(low + share * (high - low) - mark) < CATCH * (high - low) then return mark end
+		local fine = math.min(1, row.step)
+		return math.max(low, math.min(high, math.floor((low + share * (high - low)) / fine + 0.5) * fine))
+	end
+
+	--- Steps lie on multiples of the step, so the numbers stay round. Choices go round, sliders stop at their ends.
+	local function stepped(row, direction)
+		local value = read(row)
+		if row.options then return (value + direction) % #row.options end
+		local low, high = ends(row)
+		local place = value / row.step
+		local wanted = direction > 0 and math.floor(place + 1.001) or math.ceil(place - 1.001)
+		return math.max(low, math.min(high, wanted * row.step))
+	end
+
+	local function change(direction)
+		local row = P.rows[P.row]
+		local before, value = read(row), stepped(row, direction)
+		if value ~= before then write(row, value) end
+	end
+
+	--- Gives every row of the tabs its usual value, those of the hidden parts too. The switch of the lights forgets what it put away.
+	function P.Reset(tabs)
+		local keys = {}
+		for _, one in ipairs(tabs or { tab() }) do
+			for _, row in ipairs(one.rows) do
+				if belongs(row) then
+					if P.mode == "still" then keys[stillKey(row)] = true elseif usual(row) and read(row) ~= usual(row) then write(row, usual(row)) end
+					if row.isRig then P.lampsBefore = nil end
+				end
+			end
+		end
+		if P.mode == "still" then M.ResetStill(keys) end
+	end
+
+	local function moveTab(direction) P.ChooseTab((P.tab - 1 + direction) % #P.tabs + 1) end
+
+	--- What the player asks for, by keys and by the mouse.
+	local ACTIONS = {
+		previous = function() P.Choose((P.row - 2) % #P.rows + 1) end,
+		next = function() P.Choose(P.row % #P.rows + 1) end,
+		less = function() change(-1) end,
+		more = function() change(1) end,
+		tabBack = function() moveTab(-1) end,
+		tabOn = function() moveTab(1) end,
+		reset = function() P.Reset() end,
+		resetAll = function() P.Reset(TABS) end,
+		tab = function(i) if P.tabs[i + 1] then P.ChooseTab(i + 1) end end,
+		row = function(i) if P.rows[i + 1] then P.Choose(i + 1) end end,
+		place = function(i, share)
+			local row = P.rows[i + 1]
+			if not row or row.options then return end
+			local value = pointed(row, share)
+			if value ~= read(row) then write(row, value) end
+		end,
+		step = function(i, direction)
+			if not P.rows[i + 1] then return end
+			P.Choose(i + 1)
+			change(direction)
+		end,
+		part = function(i, part)
+			local row = P.rows[i + 1]
+			if not row or not row.isPicker or not row.options[part + 1] then return end
+			P.Choose(i + 1)
+			write(row, part)
+		end,
+		wheel = function(_, direction) if P.mode == "photo" then change(direction) end end,
+	}
+
+	--- The movies and their events wait here for the next step: a movie must not be changed while it reports.
+	local function ask(what, index, value)
+		local last = P.queue[#P.queue]
+		if what == "place" and last and last.what == what and last.index == index then
+			last.value = value
+		else
+			P.queue[#P.queue + 1] = { what = what, index = index, value = value }
+		end
+	end
+
+	local function answer()
+		local queue = P.queue
+		P.queue = {}
+		for _, one in ipairs(queue) do
+			if P.isOpen and P.isShown then ACTIONS[one.what](one.index, one.value) end
+		end
+	end
+
+	--- In photo mode the panel takes the keys, so that E changes the tab instead of taking a picture and R does not reset every row of the
+	--- game. While it is hidden the game has them back, except the ones of its emptied page.
+	local function takeKeys(isTaken)
+		ActionMapManager.EnableActionMap(MAPS.base, not isTaken)
+		ActionMapManager.EnableActionMap(MAPS.camera, false)
+		ActionMapManager.EnableActionMap(STILL_MOVE_MAP, isTaken)
+		P.hasKeys = isTaken
+	end
+
+	--- Lets the game act on the release of a key whose press the panel has seen. The panel is out of the picture meanwhile.
+	local function pass()
+		show(false)
+		takeKeys(false)
+		P.passUntil = os.clock() + PASS_SECONDS
+	end
+
+	--- The hints of the game stand where the panel is.
+	local function coverHints()
+		P.hasHints = UIAction.IsVisible("hud", 0, "Hints")
+		UIAction.SetVisible("hud", 0, "Hints", false)
+	end
+
+	--- Puts the panel away and hands over the camera, although the page underneath stays open. The keys of the game wait for the release of
+	--- the key that did it, because photo mode would end with it.
+	local function stepAside()
+		P.isAway = true
+		show(false)
+		if P.hasHints then UIAction.SetVisible("hud", 0, "Hints", true) end
+		P.hasHints = false
+	end
+
+	local function comeBack()
+		P.isAway, P.cameraAt = false, nil
+		coverHints()
+		takeKeys(true)
+	end
+
+	local function onLetter(letter)
+		local now, before = os.clock(), P.letters[letter] or -1
+		P.letters[letter] = now
+		local name = LETTERS[letter]
+		if now - before < ((name == "hide" or letter == "m") and HIDE_SECONDS or LETTER_SECONDS) then return end
+		if P.isAway then
+			if letter == "m" then comeBack() end
+			return
+		end
+		if name == "hide" then
+			P.isHidden, P.passUntil = not P.isHidden, nil
+			show(not P.isHidden)
+			if P.isHidden then takeKeys(false) else P.keysAt = now + TAKE_BACK_SECONDS end
+		elseif P.isShown and name then
+			if not P.hasKeys then takeKeys(true) end
+			ask(name)
+		elseif P.isShown and not string.find(QUIET_LETTERS, letter, 1, true) then
+			pass()
+		end
+	end
+
+	--- Keys in photo mode, where the game passes no actions to scripts: special ones with their code, letters as typed characters.
+	function P:OnKeys(element, instance, event, values)
+		if not P.isOpen or P.mode ~= "photo" or M.edit or M.handedBack then return end
+		if event == "OnText" then
+			for letter in string.gmatch(tostring(values[0]), "[%z\1-\127\194-\244][\128-\191]*") do onLetter(string.lower(letter)) end
+			return
+		end
+		local code, isDown = values[0], values[1]
+		if code == ESCAPE or code == BACKSPACE then
+			if isDown and P.isShown then
+				stepAside()
+			elseif not isDown and P.isAway and P.hasKeys then
+				P.cameraAt = os.clock() + PASS_BACK_SECONDS
+			end
+			return
+		end
+		local name = ARROWS[code]
+		if not name or not P.isShown then return end
+		if isDown and not P.held[name] then ask(name) end
+		P.held[name] = isDown and (P.held[name] or os.clock() + HOLD_SECONDS) or nil
+	end
+
+	function P:OnPanel(element, instance, event, values)
+		if P.isOpen and ACTIONS[values[0]] then ask(values[0], values[1], values[2]) end
+	end
+
+	--- The page of photo mode opens. It is taken over in the next step, when its rows are there, and hidden until then.
+	function P:OnPageShow()
+		if not M.photo or P.isBroken then return end
+		P.isAsked = true
+		UIAction.SetVisible(PAGE, 0, "_root", false)
+	end
+
+	function P:OnPageHide()
+		if P.mode == "photo" then P.Close() end
+	end
+
+	--- Photo mode shows a saturation, a grain or a colour of the lights that the player has changed again at its next visit. The value of the
+	--- game is then the one from before the change. All others follow the time of day, so they are taken anew each time. A light without
+	--- saturation shows the hue 0, although photo mode still knows the chosen one.
+	function P.FindOwn(row, before)
+		if P.isChanged[row] and row.unit == "hue" and P.values[row.place] == 0 then P.values[row.place] = before end
+		local value = P.values[row.place]
+		local isKept = P.isChanged[row] and value and before and math.abs(value - before) < P.kept * (row.max - row.min)
+		if not isKept then P.own[row], P.isChanged[row] = value, nil end
+		P.usual[row] = P.own[row]
+	end
+
+	--- Rows of the game without a function in the script are read from its page once. The contrast has one row for each kind of screen, and
+	--- only the ends of the slider tell which one is there.
+	local function takePage(first)
+		local before = P.values or {}
+		P.firstRow, P.values = first, {}
+		for _, one in ipairs(TABS) do
+			for _, row in ipairs(one.rows) do
+				if row.place then
+					P.values[row.place] = tonumber(page("GetValue", "Control_" .. (first + row.place), 0))
+					P.FindOwn(row, before[row.place])
+				end
+				if row.hdr then
+					local id = "Control_" .. (first + row.hdr.place)
+					page("SetValue", id, 0, -FAR)
+					P.isHdr = math.abs((tonumber(page("GetValue", id, 0)) or row.min) - row.hdr.min) < 0.001
+				end
+			end
+		end
+		for _, one in ipairs(TABS) do
+			for _, row in ipairs(one.rows) do
+				if belongs(row) and not row.default and not row.isRig and P.usual[row] == nil then P.usual[row] = read(row) end
+			end
+		end
+		page("ClearAll")
+	end
+
+	function P.OpenPhoto()
+		P.isAsked = false
+		P.mode = "photo"
+		local first = M.FirstMenuRow()
+		if not first or not isReady() then
+			P.isBroken = true
+			P.Close()
+			return System.LogAlways("[CinemaLenses] the panel does not answer, photo mode keeps its own page")
+		end
+		takePage(first)
+		start("photo")
+		coverHints()
+		P.isHidden = false
+		takeKeys(true)
+	end
+
+	--- Takes the panel away and shows the page of the game again, which the pause menu shares with photo mode.
+	function P.Close()
+		if P.isAsked or P.isOpen and P.mode == "photo" or P.isBroken then UIAction.SetVisible(PAGE, 0, "_root", true) end
+		if P.hasHints then UIAction.SetVisible("hud", 0, "Hints", true) end
+		if P.hasKeys then ActionMapManager.EnableActionMap(STILL_MOVE_MAP, false) end
+		UIAction.HideElement(PANEL, 0)
+		P.isAsked, P.isOpen, P.isShown, P.isHidden, P.isAway, P.hasHints, P.hasKeys, P.passUntil, P.keysAt, P.cameraAt = false, false, false, false, false, false, false, nil, nil, nil
+	end
+
+	--- Photo mode begins: rows without a value of the lens return to what they hold from now on.
+	function P.Forget() P.usual, P.isBroken, P.lampsBefore = {}, false, nil end
+
+	local function stepPhoto()
+		local now = os.clock()
+		if P.isAsked then P.OpenPhoto() end
+		if not P.isOpen then return end
+		if M.edit or M.handedBack then
+			P.hasKeys = false
+			return show(false)
+		end
+		if P.isAway then
+			if P.cameraAt and now >= P.cameraAt then
+				P.cameraAt = nil
+				takeKeys(false)
+				ActionMapManager.EnableActionMap(MAPS.camera, true)
+			end
+			ActionMapManager.EnableActionMap(MAPS.menu, false)
+			return
+		end
+		if P.passUntil and now > P.passUntil then P.passUntil = nil end
+		if P.passUntil or P.isHidden then
+			ActionMapManager.EnableActionMap(MAPS.menu, false)
+			return
+		end
+		show(true)
+		if not P.hasKeys and now >= (P.keysAt or 0) then takeKeys(true) end
+		ActionMapManager.EnableActionMap(MAPS.menu, false)
+		for name, at in pairs(P.held) do
+			if now >= at then
+				P.held[name] = now + REPEAT_SECONDS
+				ask(name)
+			end
+		end
+		answer()
+		P.Refresh()
+	end
+
+	--- Called from every step of photo mode. A fault here must not stop the lens, it brings the page of the game back.
+	function P.StepPhoto()
+		local ok, err = pcall(stepPhoto)
+		if ok then return end
+		M.Report(err)
+		P.isBroken = true
+		pcall(takeKeys, false)
+		pcall(P.Close)
+	end
+
+	function P.Listen()
+		UIAction.RegisterElementListener(P, PANEL, -1, "OnPanel", "OnPanel")
+		UIAction.RegisterElementListener(P, KEYS, -1, "OnKey", "OnKeys")
+		UIAction.RegisterElementListener(P, KEYS, -1, "OnText", "OnKeys")
+		UIAction.RegisterElementListener(P, PAGE, -1, "OnShow", "OnPageShow")
+		UIAction.RegisterElementListener(P, PAGE, -1, "OnHide", "OnPageHide")
+	end
+
+	--- The panel as a menu of a frozen scene. keys are its own answers to the keys that reach the script there.
+	function PanelMenu.Open()
+		if not isReady() then return false end
+		start("still")
+		return true
+	end
+	function PanelMenu.Show() end
+	function PanelMenu.Select() end
+	function PanelMenu.Draw()
+		answer()
+		P.Refresh()
+	end
+	function PanelMenu.Close() P.Close() end
+	PanelMenu.keys = {}
+	for _, name in pairs(ARROWS) do PanelMenu.keys[name] = function() ask(name) end end
+	function PanelMenu.Reset() ask("reset") end
+	function PanelMenu.ResetAll() ask("resetAll") end
+	function PanelMenu.Turn(direction) ask(direction > 0 and "more" or "less") end
+	function PanelMenu.MoveTab(direction) ask(direction > 0 and "tabOn" or "tabBack") end
+	M.menus.panel = PanelMenu
+end

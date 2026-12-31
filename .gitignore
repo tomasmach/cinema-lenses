@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.orig
+*.rej
+/mod/out/
+/shaders/out/
+/shaders/out_game/
+/shaders/renders/
+/shaders/harness/build/
+/shaders/harness/build_engine/
+/shaders/engine/LensCore.cfi
+/shaders/lens_pack.lua
+/shaders/presets.json
+/test/generated/
+/game/out/
