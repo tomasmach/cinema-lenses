@@ -15,7 +15,7 @@ Ověřeno 31. 12. 2026 proti pravidlům Nexusu a jeho veřejnému API. Samotný 
 | Popis | celý obsah `description.bbcode`, vložit v režimu BBCode |
 | Obsah pro dospělé | ne |
 | Požadavky | žádné. Rain Lighting Fix není požadavek, mod s ním jen funguje. |
-| Odkazy na zdrojový kód a jiné weby | prázdné, repozitář je soukromý |
+| Odkazy na zdrojový kód a jiné weby | prázdné, nebo veřejný repozitář https://github.com/tomasmach/cinema-lenses |
 
 Krátké shrnutí (Nexus dovolí nejvýš 350 znaků):
 

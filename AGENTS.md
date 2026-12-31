@@ -70,4 +70,4 @@ Mazi posílá klipy a pár vět, Mach je přepošle. Zjisti verzi a jestli po ro
 
 Nové chování hry patří do `docs/hra.md`, nové pravidlo nebo přání do `docs/chovani.md`, pokus s obrazem včetně neúspěchu do `docs/obraz.md`. Ve stejném PR a s tím, jestli jsi to viděl ve hře, nebo jen přečetl v kódu. Vyřešený otevřený bod smaž.
 
-Repozitář je soukromý a musí zůstat: `shaders/engine/` jsou upravené zdrojové soubory hry a zip nese kopii jejího seznamu počasí. Kód, komentáře a commity jsou anglicky, dokumenty a texty pro hráče česky.
+Repozitář je veřejný a má takový zůstat. `shaders/engine/` jsou upravené zdrojové soubory hry a zip nese kopii jejího seznamu počasí. Kód, komentáře a commity jsou anglicky, dokumenty a texty pro hráče česky.
