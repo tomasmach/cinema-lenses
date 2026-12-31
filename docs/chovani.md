@@ -1,6 +1,6 @@
 # Co mod dělá a proč
 
-Stav odpovídá verzi 1.8.0. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je `mod/package/CinemaLenses-NAVOD.txt`, seznam změn `mod/package/CinemaLenses-ZMENY.txt`. Když se chování změní, patří změna do obou.
+Stav odpovídá verzi 1.8.0. Dokument popisuje chování, které musí zůstat, kdo ho chtěl a čemu brání. Přesný návod pro hráče je v `mod/package/` česky v `CinemaLenses-NAVOD.txt` a anglicky v `CinemaLenses-README.txt`, seznam změn v `CinemaLenses-ZMENY.txt` a `CinemaLenses-CHANGELOG.txt`. Když se chování změní, patří změna do všech čtyř a do textu stránky v `docs/nexus/`.
 
 ## Jak číst tento dokument
 
@@ -203,7 +203,7 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 - Mazi ho používá a oba mody musí fungovat zároveň. Ten mod nahrazuje soubor celoobrazovkových efektů, a hra pak naše shadery z toho souboru zahodí. Projevilo se to tak, že soudek "jen zoomoval" a viněta nedělala nic.
 - Soudek, aberace a viněta se proto kreslí společně s rozostřením. Okna a profily potřebují `Engine/IPL_ShadersBin-part1.pak`, který si hráč zkopíruje (nebo INSTALL) jen vedle RainLightingFix.
 - Po přidání nebo odebrání RainLightingFix se musí ten soubor přidat nebo smazat a k tomu smazat cache shaderů.
-- Pak platí jen pro jednu verzi toho modu, její číslo je v `tools/rain.py`. Jiná verze by bez hlášky vypnula okna a nejspíš i profily. `[kód]`
+- Pak platí jen pro verzi 1.0.2 toho modu (soubor z 15. 12. 2025, na Nexusu v záložce Files; hlavička jeho stránky chybně ukazuje 1.0.1). Číslo jejího zdroje je v `tools/rain.py`. Jiná verze by bez hlášky vypnula okna a nejspíš i profily. `[kód]`
 - Ten soubor se musí stavět vždy z vydávaného paku shaderů. Starý kus z jiné verze rozbije všechny objektivy. `tools/release_game.py` to dělá sám.
 
 ## Známá omezení 1.8.0

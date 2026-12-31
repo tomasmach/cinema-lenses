@@ -1,4 +1,4 @@
-CINEMA LENSES pro Kingdom Come: Deliverance II (verze hry 1.5.x)
+CINEMA LENSES pro Kingdom Come: Deliverance II (pro verzi hry 1.5.6)
 Objektivy do fotomódu, filmečků a rozhovorů. Při hraní mod žádný objektiv ani rozostření
 nekreslí. Ve filmečcích a rozhovorech je objektiv zapnutý od začátku, ale rozostřuje jen ultra
 jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úplně. F4 náš objektiv zesílí.
@@ -36,8 +36,8 @@ Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 3. Smaž mezipaměť shaderů, viz níž.
    Proč: můžou v ní být obrazové efekty přeložené se starou verzí.
 
-Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš dělat nic, Steam cizí soubory nechává.
-Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi modu.
+Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš nic opakovat. Kdyby mod zmizel,
+zkopíruj obě složky znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
 
 MEZIPAMĚŤ SHADERŮ
 Složka, do které si hra ukládá přeložené obrazové efekty. Při běžné instalaci ji mazat nemusíš.
@@ -56,6 +56,8 @@ Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto pot
    Proč: bez něj hra naše okna a barevné profily zahodí. Ostatní funguje i tak.
 2. Smaž mezipaměť shaderů, viz výš.
    Proč: hra v ní může mít ten efekt přeložený bez nás.
+Sedí to na RainLightingFix 1.0.2. S jinou verzí objektivy dál rozostřují, ale okna, barevné profily
+a split tone nemusí dělat nic. Po jeho aktualizaci smaž mezipaměť shaderů a okna vyzkoušej.
 Když RainLightingFix odebereš, IPL_ShadersBin-part1.pak zase smaž a smaž i mezipaměť shaderů.
 Bez RainLightingFix ten soubor v Engine nesmí být, okna a profily by přestaly fungovat.
 
@@ -333,222 +335,3 @@ Při pohybu kamery se kreslí rychlejší náhled, plná kvalita naskočí po za
 Funguje i na širokých monitorech 21:9 a 32:9.
 
 Názvy skel jen popisují, čím se vzhled inspiruje. Mod nemá s výrobci nic společného.
-
-
-CINEMA LENSES for Kingdom Come: Deliverance II (game version 1.5.x)
-Lenses for photo mode, cutscenes and dialogues. While you play the mod draws no lens and no blur.
-In cutscenes and dialogues the lens is on from the start, but its blur is ultra subtle. F2 changes to
-the blur of the game there, a second press switches all blur off. F4 makes our lens stronger. Saves
-are not touched.
-
-INSTALL
-Copying files is all it takes. You run nothing, you edit no file of the game and none is overwritten.
-1. Close the game.
-   Why: it keeps its files open while it runs, and a change could crash it.
-2. In Steam right-click the game > Manage > Browse local files.
-   Why: this opens the game folder. You know it by the folders Bin, Data and Engine.
-3. Copy the folders Mods and Engine from the zip into it. If Windows asks to merge folders, agree.
-   Why: Mods\cinema_lenses is the mod itself, its menu, keys and texts.
-   Engine\IPL_ShadersBin-part0.pak holds the lenses. The odd name is on purpose: the game looks for
-   a file with this name in the folder Engine by itself. Do not rename it.
-4. Only if the folder Mods already has a file mod_order.txt: open it in Notepad, add cinema_lenses on
-   a new line and save. If you do not have the file, do not create it.
-   Why: once that file exists, the game loads only the mods written in it.
-5. Only if you use the mod RainLightingFix: also do the steps under RAINLIGHTINGFIX below.
-6. Start the game and press F1, then M for the menu.
-Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
-
-UPDATE
-From version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new zip over
-the old ones. Agree to overwrite. With RainLightingFix copy its file again too, see below.
-Why: the two folders belong together, the lenses do not work with parts of different versions.
-
-From version 1.8.0 or older do this once as well, before you start the game:
-1. In the folder Engine delete cinema_lenses_shaders.pak and cinema_lenses_rain.pak.
-   Why: the old lenses would win over the new ones, and the mod would report a wrong version.
-2. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
-   in Notepad. Keep all other lines. Delete Data\pak.cfg.before_cinema_lenses too.
-   Why: only to tidy up. The game skips lines without a file, and the other file is an old backup.
-3. Delete the shader cache, see below.
-   Why: it may hold picture effects compiled with the old version.
-
-After an update of the game or after verifying its files in Steam you do not have to do anything, Steam
-leaves files of others alone. If the lenses misbehave after a bigger game update, wait for a new version.
-
-SHADER CACHE
-The folder where the game keeps picture effects it has compiled. A normal installation does not need
-you to delete it. Do it only after version 1.8.0 or older, after a change of RainLightingFix, or when
-the lenses or windows do not show.
-1. Close the game, press Win+R, paste %USERPROFILE%\Saved Games\kingdomcome2\shaders and press Enter.
-   If there is no such folder, your Saved Games were moved. Find kingdomcome2\shaders in them.
-2. Delete the folder cache in it. Nothing else.
-   Why: what is in it wins over mods. The game builds it again, so the next start takes a few minutes
-   longer.
-Do NOT delete the folder kingdomcome2\saves next to it, those are your saves. profiles has your settings.
-
-RAINLIGHTINGFIX
-Both mods work together. They change the same picture effect though, so they need one more small file:
-1. Copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip to Engine.
-   Why: without it the game drops our windows and colour profiles. The rest works anyway.
-2. Delete the shader cache, see above.
-   Why: the game may have compiled that effect without us.
-When you remove RainLightingFix, delete IPL_ShadersBin-part1.pak again and the shader cache too.
-Without RainLightingFix that file must not be in Engine, windows and colour profiles would stop working.
-
-UNINSTALL
-1. Close the game.
-2. Delete the folder Mods\cinema_lenses, and in the folder Engine the files IPL_ShadersBin-part0.pak
-   and, if it is there, IPL_ShadersBin-part1.pak.
-   Why: the mod puts nothing else into the game. None of these files belongs to the game.
-3. If you have Mods\mod_order.txt, delete the line cinema_lenses in it.
-   Why: so that the list does not name a mod you no longer have.
-4. If you extracted the whole zip into the game folder, delete the files CinemaLenses-* and the folder
-   CinemaLenses-RainLightingFix too. After an older version also delete what UPDATE lists.
-Your saves go on working, the mod has written nothing into them. The shader cache can stay.
-
-THE .BAT FILES (OPTIONAL)
-CinemaLenses-INSTALL.bat and CinemaLenses-UNINSTALL.bat do the same for you. You do not need them.
-You do not have to trust them either: right-click the file > Edit (or open it in Notepad) and read it,
-every part says in plain English what it does.
-Extract the whole zip into the game folder and run CinemaLenses-INSTALL.bat. Run it again after you add
-or remove RainLightingFix.
-What INSTALL.bat does:
-- checks that it is in the game folder and that the game is not running,
-- cleans up after version 1.8.0 or older: its two lines in Data\pak.cfg, its backup and its two files
-  in Engine,
-- detects RainLightingFix and copies or deletes IPL_ShadersBin-part1.pak to match,
-- adds cinema_lenses to Mods\mod_order.txt if that file exists,
-- only after an old version or a change of RainLightingFix, deletes the shader cache. It reads from the
-  Windows registry where your Saved Games are.
-What it never does: it does not touch your saves or settings, downloads and sends nothing, installs
-nothing into Windows, writes nothing to the registry, and needs no administrator rights as long as you
-may write to the game folder.
-
-PHOTO MODE (F1): the first time it starts with the Arcana 45 at T2.1 and 21 mm, focused on the face.
-Halation is at 0, flares and the grid are off. After that it keeps your lens, flares, windows
-and colour profile until you close the game. F2 and F4 do nothing here.
-M opens the menu. It has seven tabs: Lens, Character, Flares, Windows, Picture, Light and Format.
-Q and E          Previous and next tab, a click works too.
-Arrows, mouse    Choose a row and change it. The wheel changes the chosen row.
-Golden label     In Flares, Windows and Light this row picks which settings are shown below it.
-R                Resets the open tab.
-T                Resets everything in all tabs. In photo mode that is again the Arcana 45 at
-                 21 mm, no halation, flares and grid off. Picture and Light return to the
-                 values of the game. It remembers saturation, grain and the lights on the
-                 character for the next photo until you reset them.
-X                Hides the menu.
-M or Esc         Closes the menu, M opens it again. A second Esc leaves photo mode.
-E takes the picture only while the menu is closed or hidden.
-A slider that starts at 100 is the real lens there, in Flares the chosen look. Lower is weaker,
-higher is exaggerated.
-
-Lens             Lens, focal length, aperture, focus, blur intensity and roll. Photo mode starts
-                 at 21 mm. Another lens brings its own focal length, "From lens" is the one of
-                 the real lens. After F3 that choice is called "Default" and means the angle of
-                 the shot.
-                 "Camera speed" slows moving and turning, in photo mode and after F3, with every
-                 lens: 100 is the speed of the game, 2 the slowest. Shift stays faster. After F3
-                 a slowed camera starts and stops softly and gets slower still on the last 20 cm
-                 before what is in the middle. Photo mode starts at once and does not move slower
-                 than about 3 cm a second, turning does; a change counts from the next key press.
-                 "Light on the lens" is a small lamp at the end of the lens, 0 is off.
-Character        Shape of the bokeh, barrel distortion, chromatic aberration, vignette and
-                 halation, a warm red edge around everything bright, as on film. It starts at 0.
-Flares           Switch, look, intensity, colour and light sensitivity, below them streaks,
-                 ghosts, glow and a flashlight that shines into the lens. Helios, Petzval and
-                 the probe show flares only after you pick a look or a colour or add the
-                 flashlight.
-                 Flares are off at first. Use the switch, or change any of their rows and they
-                 switch on by themselves.
-Picture          Exposure, white balance, contrast, saturation, sharpening and grain.
-Colour profile   In the tab Picture. Ready looks for the whole picture: Teal & Orange, Warm film,
-                 Golden hour, Cold winter, Nordic noir, Bleach bypass, Faded film, Candlelit
-                 night, Day for night, and Black and white.
-Profile strength 100 is the whole look, 0 none of it.
-Split tone       To the right teal shadows and orange highlights, to the left warm shadows and
-                 cool highlights. It works alone or together with a profile. Both are applied last,
-                 over the flares and the windows, and need no lens. Without one only the vignette
-                 and the chromatic aberration of the game come after them. Playing and running
-                 scenes stay without them. The looks were made on a normal screen and have not
-                 been tried in HDR.
-Light            Time, weather, sun and three lights on the character. "Weather" changes the
-                 sky, the light, fog and rain of the photo. "From the game" is the weather you
-                 have, it comes back by itself when photo mode closes. "Lights on the character"
-                 switches all three, "Torches and candles" the fires and lamps of the world.
-Format           Aspect ratio, crop, grid and logo. The grid is off at first. Once you switch it on
-                 it stays for later photos until you press T or close the game.
-"No lens" shows the picture of the game. Focal length then replaces the field of view, and above
-100 blur intensity, chromatic aberration and vignette add the effects of the game.
-
-MACRO: the DZO X-Tract 18-28 is a probe for coins, rings, eyes, the edge of a sword or an ant's
-view over a table. Choosing it sets 24 mm, T8, focus on the centre and a camera speed of about 4;
-another lens brings back the aperture, focus and speed from before, except for a row you have moved
-yourself. Every lens sets its own focal length, the row Focal length or T returns the 21 mm of the
-start. After F3 the angle of the shot stays. Outside a dialogue you can pick 25 mm there, in a
-dialogue leave it alone. You get closest after F3, where the camera stops only about a centimetre
-from things and eyes, and some centimetres before hair, hats, helmets and clothes. In a dialogue that
-needs the angle of the shot: with another focal length or zoom it stops some 30 cm away, with wide
-ones even earlier. If it is closer already it steps back, and returns with the angle of the shot
-unless you have moved it.
-In photo mode (F1) the game keeps the camera further from walls, tables and people; a longer
-focal length helps.
-Only some millimetres are sharp, T11 and T16 give more. Distances of 2 to 10 cm belong to this
-lens alone; use them for flames, which the focus on the centre looks through.
-Very close to an eye its white shows angular patches. The game itself draws them, some centimetres
-further back they almost disappear.
-In a frozen scene the blur of the probe follows only the aperture and the blur intensity, F4 does not
-change it there, F2 works as always. Closer than about half a metre to something the blur stays on,
-even when a whole body is visible behind it. A running cutscene or dialogue is almost sharp with the
-probe, so go back to another lens for those. Windows, colour profile and the lamp work together with it.
-
-WINDOWS: soft masks as in DaVinci Resolve, in the Windows tab, also without a lens. There are
-four and all apply at once. Pick a window, then a shape or a ready look, then adjust its light
-and colour or its place and size. "All windows" hides and returns all of them. The outline
-in the picture can be dragged by mouse while the tab is open: inside it moves the window, the edge
-and the dots change the size, the thin line is the end of the soft edge, the ring on the stick
-turns it. Click another window to pick it. O does the same without the menu and shows its keys on
-the screen. The outline is never in the photo. The looks for a face place themselves on it once,
-when you choose them.
-Windows stay for the next photo, R in this tab clears all four.
-
-CUTSCENES AND DIALOGUES: the Arcana 45 is on from the start, ultra subtle. Scenes have their own
-settings, photos are not changed. The focus is on the face the game itself keeps sharp, without
-one it is where the game focuses.
-F2               The first press gives the original blur of the game without our lens, the second
-                 switches all blur off. After that it goes between these two.
-F4               Strength of our lens: ultra subtle, subtle, full and round again. The game starts
-                 at ultra subtle, so the first press gives subtle. After F2 it begins at ultra
-                 subtle.
-Both keys work in a running scene, in a frozen scene and while you play, where they choose what the
-next scene will have. A message on the screen names the choice. It lasts until you close the game.
-Off also takes away the blur the game itself makes, at once and while you play too. Only menus, lock
-picking and pickpocketing keep it. Subtle blurs about half as much as full, ultra subtle about half
-as much as subtle. Full blurs the background about as much as the game does.
-WIDE SHOTS: when more than about three quarters of a body is visible, the blur in a scene goes away
-by itself and the whole picture is sharp, with our lens and with the blur of the game. Wide views
-without people are sharp too. A shot of the head and chest or down to the waist has the blur you
-chose. Dark corners and the look of the glass stay. In a frozen scene the picture you see decides,
-so zooming in brings the blur back, and so does flying right up to what is in the middle. A key
-pressed in a wide shot tells you that it stays sharp, except at off, where everything is. A face
-that something covers for a moment keeps the blur of its close shot. When a cutscene begins with a
-wide shot, its first two frames may still have the blur of the game.
-FROZEN SCENE: F3 freezes a scene with its sound and frees the camera, F1 opens the menu and a
-second F3 goes on. What you change in the menu stays for the running scene and for later ones. The
-row "Lens strength in scenes" in the Lens tab has the same five choices as the keys: off, the blur
-of the game, ultra subtle, subtle and full. R in that tab and T return it to ultra subtle.
-Choosing a lens or changing the aperture, focus, blur intensity or bokeh there while the row is at
-off or at the blur of the game sets it to ultra subtle, so that you see the change. All other rows,
-such as windows, colour profile, light or weather, never switch the blur on. Distortion, aberration,
-vignette, flares and halation belong to our lens, so they show once F4 has switched it on. The wheel
-focuses only while our lens is on.
-Lens, aperture, blur intensity, bokeh and vignette apply while a scene runs; focal length, focus,
-distortion, aberration, flares, halation, windows, colour profile and split tone only in the frozen
-picture. The frozen picture starts exactly like the running one, so distortion, aberration, flares
-and halation are off there until you change them.
-The frozen menu also has the rows of the game, the weather too, except the three lights on the
-character and the crop; all of them return with the second F3.
-F3 works while you play as well. That picture shares the look of photo mode, but keeps the angle of
-the game until you change the focal length. Only there F4 compares our lens, the blur of the game
-and no blur, and F2 does nothing. Only the blur changes: vignette, aberration, distortion, windows
-and colour profile stay in all three. If flares or halation are on, the first F4 only takes them
-away, the next ones compare without them and the last one brings them back.
