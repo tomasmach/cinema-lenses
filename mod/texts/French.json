@@ -188,6 +188,8 @@
 "key_tab": ["tab", "onglet"],
 "key_reset": ["reset tab", "onglet à zéro"],
 "key_reset_all": ["reset all", "tout à zéro"],
+"key_hold_reset_all": ["hold: reset all", "maintenir : tout à zéro"],
+"key_shoot": ["take photo", "photographier"],
 "key_hide": ["hide", "masquer"],
 "key_mouse": ["no menu", "sans menu"],
 "cap_mouse": ["Mouse", "Souris"],

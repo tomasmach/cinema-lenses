@@ -258,6 +258,34 @@ Helios, Petzval a makro sonda skoro nemají soudek a nemají anamorfní flares a
 Soudek a eliptičnost u nich začnou něco dělat až nad 100. Flares se u nich rozsvítí, až když
 vybereš jejich vzhled nebo barvu nebo přidáš baterku.
 
+OVLADAČ
+Tlačítka jsou podle Xboxu, v závorce je PlayStation. Nápověda v menu ukazuje ta tvoje.
+Fotomód
+View + Menu      Otevře fotomód, jako ve hře bez modu. (touchpad + Options)
+Menu             Otevře a zavře nastavení. (Options)
+Kříž             Nahoru a dolů vybírá řádek, doleva a doprava ho mění, držení opakuje.
+LB a RB          Předchozí a další záložka. (L1 a R1)
+Y                Vrátí otevřenou záložku, podržené vrátí všechno. (trojúhelník)
+X                Skryje a ukáže menu. (čtverec)
+A                Vyfotí, i když je menu otevřené. Na fotce menu není. (křížek)
+B                Zavře menu, podruhé ukončí fotomód. (kolečko)
+Běžící filmeček nebo rozhovor
+View             Zastaví scénu ve chvíli, kdy tlačítko pustíš. (touchpad)
+LB               Totéž co F2: rozostření hry, úplně vypnuto. (L1)
+RB               Totéž co F4: síla našeho objektivu. (R1)
+Zastavená scéna
+Levá páčka       Let kamerou. Stisk páčky zrychlí, dokud ji nepustíš.
+Pravá páčka      Otáčení. Obrácené osy bere z nastavení hry.
+LT a RT          Nahoru a dolů, jako ve fotomódu hry. (L2 a R2)
+Kříž nahoru, dolů   Ostří dál a blíž.
+LB a RB          Jako F2 a F4. V otevřeném menu přepínají záložky.
+Menu             Otevře a zavře menu, v něm platí stejná tlačítka jako ve fotomódu, jen se tu
+                 nefotí. Kamera létá i s otevřeným menu.
+View nebo B      Pustí scénu dál. B nejdřív zavře menu.
+Při hraní mod žádné tlačítko nebere. Obraz přímo při hraní proto zastaví jen klávesa F3, na
+ovladači je tam fotomód. Okna se táhnou jen myší, na ovladači mají stejné nastavení řádky
+v záložce Okna, část "Místo a velikost".
+
 MAKRO (DZO X-TRACT 18-28)
 Sonda na mince, prsteny, oči, ostří meče nebo pohled mravence přes stůl. Když ji vybereš,
 nastaví se ohnisko 24 mm, clona T8, ostření na střed a rychlost kamery asi na 4. Jiný objektiv

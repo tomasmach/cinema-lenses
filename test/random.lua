@@ -25,6 +25,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 	COMMANDS = commands
 	local M = CinemaLenses
 	local keys = { "q", "e", "r", "t", "t", "x", "m", "o", "w", "n", "Left", "Right", "Up", "Down", "Left", "Right", "Escape", "Control" }
+	local buttons = { "up", "down", "left", "right", "a", "b", "x", "y", "lb", "rb", "lb", "rb", "lt", "rt", "l3", "start", "start", "view" }
 	local events = { "tab", "row", "place", "step", "wheel", "place", "row", "part" }
 	local function check(ok, what) if not ok then error(what .. " | seed " .. SEED .. " step " .. STEP .. " | photo " .. tostring(game.photo) .. " page " .. tostring(game.menu) .. " shown " .. tostring(visible.CinemaLensesPanel) .. " hidden " .. tostring(M.panel.isHidden) .. " edit " .. tostring(M.edit ~= nil) .. " done: " .. table.concat(DONE, " ", math.max(1, #DONE - 25)), 0) end end
 	local opened, photos, away = 0, 0, 0
@@ -41,6 +42,9 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 			local dice = math.random()
 			if not game.photo and not M.still then
 				if dice < 0.5 then act("frame", 3) act("frame", 60) commands.snapshot() if dice < 0.3 then act("enter") act("frame", 3) else act("down", "F3") end else act("frame", 2) end
+			elseif dice < 0.2 then
+				local button, code = pick(buttons), pick({ "2", "4" })
+				act("pad", button, "true", code) act("frame", pick({ 1, 1, 2, 3, 30, 70 })) act("pad", button, "false", code)
 			elseif dice < 0.55 then
 				local k = M.still and math.random() < 0.3 and pick({ "F1", "F1", "x", "WheelUp", "WheelDown" }) or pick(keys)
 				act("down", k) act("frame", pick({ 1, 1, 2, 3, 30, 70 })) act("up", k)
@@ -92,7 +96,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 		for n, t in pairs({ c = cv, f = fx, e = engine }) do
 			for k, v in pairs(t) do
 				local before = SNAP[n .. k]
-				if type(v) == "number" and before then check(math.abs(v - before) < 1e-6 or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
+				if type(v) == "number" and before and k ~= "wh_ui_InputDevice" then check(math.abs(v - before) < 1e-6 or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
 			end
 		end
 	end

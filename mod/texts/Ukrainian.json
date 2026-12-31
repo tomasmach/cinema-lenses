@@ -188,6 +188,8 @@
 "key_tab": ["tab", "вкладка"],
 "key_reset": ["reset tab", "скинути вкладку"],
 "key_reset_all": ["reset all", "скинути все"],
+"key_hold_reset_all": ["hold: reset all", "утримувати: скинути все"],
+"key_shoot": ["take photo", "зробити фото"],
 "key_hide": ["hide", "сховати"],
 "key_mouse": ["no menu", "без меню"],
 "cap_mouse": ["Mouse", "Миша"],

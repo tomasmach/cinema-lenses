@@ -1,6 +1,12 @@
 CINEMA LENSES - CHANGELOG
 
 1.8.1
+- The mod works with a gamepad, Xbox and PlayStation. View and Menu together open photo mode as
+  before and Menu opens the settings. In a running cutscene or dialogue View freezes the scene, LB
+  switches between the blur of the game and no blur, and RB changes the strength of our lens. In a
+  frozen scene the sticks move the camera and the D-pad focuses. The hints at the bottom of the menu
+  show the buttons of whatever you are using. The keyboard and the mouse work as before. All
+  buttons are in the guide, section GAMEPAD.
 - Installing by hand is simpler: you copy the folders Mods and Engine and delete the shader cache once.
   There is no line to add to Data\pak.cfg any more. You do not have to run any file.
 - After you verify the game files in Steam there is no line of this mod to put back. With Rain

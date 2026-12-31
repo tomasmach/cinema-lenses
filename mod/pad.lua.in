@@ -1,0 +1,143 @@
+M.pad = (function()
+	local DEVICE_BUTTONS = { [2] = "xi", [4] = "pad", [16] = "pad" }
+	local SCENE_MAPS = { talk = "cinema_lenses_pad_talk", film = "cinema_lenses_pad_film" }
+	local AXES = { movex = true, movey = true, lookx = true, looky = true }
+	local HELD = { lt = "up", rt = "down" }
+	local MENU_NAMES = { up = "previous", down = "next", left = "less", right = "more" }
+	local FOCUS_NAMES = { up = "further", down = "nearer" }
+	local STICK_REST, TURN_SPEED, FULL_VIEW, RESET_ALL_SECONDS = 0.12, 1.9, 60, 0.7
+
+	local Pad = { down = {}, axis = {}, isOn = {} }
+
+	function Pad.Device() return DEVICE_BUTTONS[cvar("wh_ui_InputDevice")] end
+
+	function Pad.LetGo() Pad.down, Pad.axis, Pad.resetAll, Pad.resetAllAt = {}, {}, nil, nil end
+
+	function Pad.LeaveScene()
+		for scene, map in pairs(SCENE_MAPS) do
+			Pad.isOn[scene] = false
+			ActionMapManager.EnableActionMap(map, false)
+		end
+	end
+
+	function Pad.FollowScene()
+		local wanted
+		if M.shot then wanted = (M.shot.isCutscene or not player.human:IsInDialog()) and "film" or "talk" end
+		for scene, map in pairs(SCENE_MAPS) do
+			local isOn = scene == wanted
+			if Pad.isOn[scene] ~= isOn then
+				Pad.isOn[scene] = isOn
+				ActionMapManager.EnableActionMap(map, isOn)
+			end
+		end
+	end
+
+	function Pad.HoldToResetAll(resetAll)
+		Pad.resetAll, Pad.resetAllAt = resetAll, resetAll and os.clock() + RESET_ALL_SECONDS
+	end
+
+	function Pad.Step()
+		if not Pad.resetAll or os.clock() < Pad.resetAllAt then return end
+		local resetAll = Pad.resetAll
+		Pad.HoldToResetAll(nil)
+		resetAll()
+	end
+
+	local function deflection(name)
+		local value = math.max(-1, math.min(1, Pad.axis[name] or 0))
+		local size = math.max(0, math.abs(value) - STICK_REST) / (1 - STICK_REST)
+		return value < 0 and -size or size
+	end
+
+	function Pad.Steer(still, seconds)
+		if M.edit or M.handedBack then
+			still.stick = nil
+			return
+		end
+		local ahead, aside = deflection("movey"), deflection("movex")
+		still.stick = (ahead ~= 0 or aside ~= 0) and { ahead = ahead, aside = aside } or nil
+		if not still.stick then still.isSprinting = nil end
+		local yaw, pitch = deflection("lookx"), deflection("looky")
+		if yaw == 0 and pitch == 0 then return end
+		if cvar("wh_cl_invertControllerHorizontal") > 0 then yaw = -yaw end
+		if cvar("wh_cl_invertControllerVertical") > 0 then pitch = -pitch end
+		local turn = TURN_SPEED * seconds * M.RigFactor() * math.min(1, math.deg(System.GetViewCameraFov()) / FULL_VIEW)
+		still.hasTurned, still.turnedAt = true, os.clock()
+		still.turning.yaw = still.turning.yaw - yaw * math.abs(yaw) * turn
+		still.turning.pitch = still.turning.pitch + pitch * math.abs(pitch) * turn
+	end
+
+	local function pressDirection(still, button)
+		if still.menu then
+			M.OnStillMenuKey(MENU_NAMES[button], true)
+		elseif FOCUS_NAMES[button] then
+			local function focus() M.OnStillKey("cinema_lenses_still_" .. FOCUS_NAMES[button], "press") end
+			still.pressed = { act = focus, at = os.clock() + HOLD_SECONDS }
+			focus()
+		end
+		if still.pressed then still.pressed.button = button end
+	end
+
+	local STILL_PRESSES = {
+		start = function() M.OnStillMenuKey("menu", true) end,
+		x = function() M.OnStillMenuKey("hide", true) end,
+		b = function(still)
+			if not still.menu then return end
+			M.OnStillMenuKey("leave", true)
+			Pad.down.b = nil
+		end,
+		y = function(still)
+			if not still.menu then return end
+			M.OnStillMenuKey("reset", true)
+			Pad.HoldToResetAll(function() if M.still and M.still.menu then M.OnStillMenuKey("reset_all", true) end end)
+		end,
+		lb = function(still) if still.menu then M.OnStillMenuKey("tab_back", true) else M.SwitchGameBlur() end end,
+		rb = function(still) if still.menu then M.OnStillMenuKey("tab_on", true) else M.SwitchLens() end end,
+		l3 = function(still) still.isSprinting = still.stick ~= nil and not still.isSprinting or nil end,
+	}
+	local STILL_RELEASES = {
+		view = function() M.SwitchStill() end,
+		b = function(still) if not still.menu then M.SwitchStill() end end,
+		y = function() Pad.HoldToResetAll(nil) end,
+	}
+
+	local function onStill(button, isPress)
+		local still = M.still
+		if M.edit or M.handedBack then
+			still.held = {}
+			if button == "view" and not isPress then M.SwitchStill() end
+			return
+		end
+		if HELD[button] then
+			still.held[HELD[button]] = isPress or nil
+		elseif MENU_NAMES[button] then
+			if isPress then return pressDirection(still, button) end
+			if still.pressed and still.pressed.button == button then still.pressed = nil end
+		else
+			local act = (isPress and STILL_PRESSES or STILL_RELEASES)[button]
+			if act then act(still) end
+		end
+	end
+
+	local function onScene(button, isPress)
+		if not M.shot or M.photo then return end
+		if button == "view" and not isPress then M.SwitchStill() end
+		if button == "lb" and isPress then M.SwitchGameBlur() end
+		if button == "rb" and isPress then M.SwitchLens() end
+	end
+
+	function Pad.OnAction(action, activation, value)
+		local button = string.match(action, "^cinema_lenses_pad_(.+)$")
+		if not button then return false end
+		if AXES[button] then
+			Pad.axis[button] = M.still and tonumber(value) or 0
+			return true
+		end
+		if activation ~= "press" and activation ~= "release" then return true end
+		local isPress, wasDown = activation == "press", Pad.down[button]
+		Pad.down[button] = isPress or nil
+		if isPress or wasDown then (M.still and onStill or onScene)(button, isPress) end
+		return true
+	end
+	return Pad
+end)()

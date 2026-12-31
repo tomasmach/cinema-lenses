@@ -188,6 +188,8 @@
 "key_tab": ["tab", "タブ"],
 "key_reset": ["reset tab", "タブをリセット"],
 "key_reset_all": ["reset all", "全リセット"],
+"key_hold_reset_all": ["hold: reset all", "長押し：全リセット"],
+"key_shoot": ["take photo", "撮影"],
 "key_hide": ["hide", "隠す"],
 "key_mouse": ["no menu", "メニューなし"],
 "cap_mouse": ["Mouse", "マウス"],

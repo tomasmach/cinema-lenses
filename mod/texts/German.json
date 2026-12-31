@@ -188,6 +188,8 @@
 "key_tab": ["tab", "Reiter"],
 "key_reset": ["reset tab", "Reiter zurücksetzen"],
 "key_reset_all": ["reset all", "alles zurücksetzen"],
+"key_hold_reset_all": ["hold: reset all", "halten: alles zurücksetzen"],
+"key_shoot": ["take photo", "Foto aufnehmen"],
 "key_hide": ["hide", "ausblenden"],
 "key_mouse": ["no menu", "ohne Menü"],
 "cap_mouse": ["Mouse", "Maus"],

@@ -188,6 +188,8 @@
 "key_tab": ["tab", "aba"],
 "key_reset": ["reset tab", "redefinir aba"],
 "key_reset_all": ["reset all", "redefinir tudo"],
+"key_hold_reset_all": ["hold: reset all", "segurar: redefinir tudo"],
+"key_shoot": ["take photo", "tirar foto"],
 "key_hide": ["hide", "ocultar"],
 "key_mouse": ["no menu", "sem menu"],
 "cap_mouse": ["Mouse", "Mouse"],
