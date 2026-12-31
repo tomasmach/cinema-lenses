@@ -1,8 +1,8 @@
 CINEMA LENSES - CHANGELOG
 
 1.8.1
-- The English guide and the list of changes have their own files now: CinemaLenses-README.txt
-  and CinemaLenses-CHANGELOG.txt.
+- The English guide has its own file now, CinemaLenses-README.txt, and there is an English list of
+  changes, CinemaLenses-CHANGELOG.txt.
 
 1.8.0
 - Windows by mouse, right in the picture. In the Windows tab you see the shape of the window next
@@ -54,7 +54,7 @@ CINEMA LENSES - CHANGELOG
 - Windows and other rows that have nothing to do with blur do not switch the blur on in a frozen
   scene. Before, every change of a window did.
 - A cutscene with the blur of the game does not flash sharp for a moment after the second F3.
-- The flare look "Arcana subtle" is now called "Gentle Arcana", so that it is not mistaken for the
+- The flare look "Subtle Arcana" is now called "Gentle Arcana", so that it is not mistaken for the
   strength of the lens.
 - Comparing three pictures with F4 stays only in a picture you froze with F3 while playing.
 - F3 pressed at the end of a dialogue, right before the game fades out (for example after a paid

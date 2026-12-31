@@ -32,7 +32,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `probe`, `macro` | makro sonda, zpomalená kamera, tvary lidí, souběh s okny a profilem |
 | `photo`, `keep`, `keyt`, `rows` | první otevření fotomodu, paměť řádků, R a T, obsah záložek |
 | `hands`, `grade`, `together` | okna myší, barevný profil, obojí najednou |
-| `package` | návod a seznam změn jsou v zipu česky i anglicky, mají stejné verze a končí verzí modu |
+| `package` | návod a seznam změn jsou v zipu česky i anglicky, mají stejné verze a začínají verzí modu |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.
@@ -57,7 +57,7 @@ Vždy zkontroluj češtinu i angličtinu na 3440x1440 a 1920x1080, nejdelší te
 ### 4. Skutečná hra (`game/rig.sh`)
 
 ```sh
-game/rig.sh install ~/.local/share/cinema-lenses/releases/CinemaLenses-1.7.0.zip mod/out/CinemaLenses-1.8.0.zip --rain
+game/rig.sh install ~/.local/share/cinema-lenses/releases/CinemaLenses-1.7.0.zip mod/out/CinemaLenses-<verze>.zip --rain
 game/rig.sh take "zkouška sondy"
 game/rig.sh run photo
 game/rig.sh free

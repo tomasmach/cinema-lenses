@@ -1,4 +1,4 @@
-CINEMA LENSES pro Kingdom Come: Deliverance II (verze hry 1.5.x)
+CINEMA LENSES pro Kingdom Come: Deliverance II (pro verzi hry 1.5.6)
 Objektivy do fotomódu, filmečků a rozhovorů. Při hraní mod žádný objektiv ani rozostření
 nekreslí. Ve filmečcích a rozhovorech je objektiv zapnutý od začátku, ale rozostřuje jen ultra
 jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úplně. F4 náš objektiv zesílí.

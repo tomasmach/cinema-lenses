@@ -20,14 +20,14 @@ Ověřeno 31. 12. 2026 proti pravidlům Nexusu a jeho veřejnému API. Samotný 
 Krátké shrnutí (Nexus dovolí nejvýš 350 znaků):
 
 ```text
-Film lenses for photo mode, cutscenes and dialogues: anamorphic and vintage bokeh, flares, distortion, power windows, colour profiles and a macro probe. Freeze a dialogue with F3 and fly the camera around it. Draws nothing while you play. Not official. The code was written by AI.
+Film lenses for photo mode, cutscenes and dialogues: anamorphic and vintage bokeh, flares, distortion, power windows, colour profiles and a macro probe. Freeze a dialogue with F3 and fly the camera around it. Draws no lens and no blur while you play. Not official. The code was written by AI.
 ```
 
 ## Štítky
 
 - **AI-Generated Content**: povinný. Pravidla ho chtějí, když AI napsala většinu kódu, menu nebo překladů. Tady napsala všechen kód.
 - **AI Media**: taky povinný. Pravidla do něj výslovně počítají popis stránky ("mod page descriptions"). Je to samostatný štítek, dávají se oba.
-- **AI Assisted** nedávat. Je pro mody vedené člověkem s malou pomocí AI, chce důkazy o vývoji a moderátoři by ho přepsali.
+- **AI Assisted** nedávat. Je pro mody vedené člověkem s malou pomocí AI, chce důkazy o vývoji a moderátoři ho můžou přepsat.
 - V nabídce hry je i štítek "Generative AI Usage". Pravidla ho nezmiňují, stačí dva povinné.
 - Další: Camera, Visual Effects/Particles, Lighting, English, Czech, Tested in Version 1.5.
 
@@ -44,7 +44,7 @@ Prohlášení o AI je v popisu v části "AI disclosure". Když přibude něco d
 | Použití částí v jiných modech | jen s mým svolením |
 | Použití v placených modech | nepovolit |
 | Použití v modech, které sbírají Donation Points | nepovolit |
-| AI Modification & Training | Ask me |
+| AI Modification & Training (v pravidlech "AI Training/Tool Usage") | Ask me |
 | Forks / Parallel versions | Ask me |
 
 Poslední dvě pole jsou nová a u nového modu se musí vyplnit hned. Poznámka k oprávněním:

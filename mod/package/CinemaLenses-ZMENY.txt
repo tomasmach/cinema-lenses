@@ -1,8 +1,8 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
 1.8.1
-- Anglický návod a seznam změn mají vlastní soubory: CinemaLenses-README.txt
-  a CinemaLenses-CHANGELOG.txt.
+- Anglický návod má vlastní soubor CinemaLenses-README.txt a přibyl anglický seznam změn
+  CinemaLenses-CHANGELOG.txt.
 
 1.8.0
 - Okna myší přímo v obraze. V záložce Okna je tvar okna vidět v obraze vedle menu a chytíš ho
