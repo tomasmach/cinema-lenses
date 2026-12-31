@@ -78,9 +78,14 @@ M.pad = (function()
 		if still.pressed then still.pressed.button = button end
 	end
 
+	local function switchMenu(still)
+		still.pressed = nil
+		M.OnStillMenuKey("menu", true)
+	end
+
 	local STILL_PRESSES = {
-		start = function() M.OnStillMenuKey("menu", true) end,
-		x = function() M.OnStillMenuKey("hide", true) end,
+		start = switchMenu,
+		x = switchMenu,
 		b = function(still)
 			if not still.menu then return end
 			M.OnStillMenuKey("leave", true)

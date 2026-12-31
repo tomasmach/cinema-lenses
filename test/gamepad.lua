@@ -26,6 +26,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 		for _, list in pairs(GAME_MAPS) do for _, map in ipairs(list) do maps[map] = nil end end
 		for _, map in ipairs(GAME_MAPS[name]) do maps[map] = true end
 		X.next(name)
+		P.tabName, P.chosen, P.part = "lens", {}, {}
 		if name == "talk" then X.blurred, X.metres, X.shotFov = true, 3, 25 fx.Dof_User_Active, fx.Dof_User_FocusDistance, fx.Dof_User_FocusRange, fx.Dof_User_BlurAmount = 1, 3, 3, 0.8 end
 		if name == "film" then X.blurred, X.metres = true, 3 end
 		X.people, X.planes = {}, { { x = 0, y = 2990, z = 0, n = { x = 0, y = -1, z = 0 } } }
@@ -114,7 +115,8 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				local z = M.still.p.z down("lt") c.frame(20) up("lt") c.frame(3) assert(M.still.p.z > z, "LT does not rise") z = M.still.p.z down("rt") c.frame(20) up("rt") c.frame(3) assert(M.still.p.z < z, "RT does not sink")
 				local x = M.still.p.x push("movex", 1) c.frame(10) local slow = M.still.p.x - x tap("l3", 1) x = M.still.p.x c.frame(10) local fast = M.still.p.x - x push("movex", 0) c.frame(3) assert(math.abs(fast) > 2 * math.abs(slow) and not M.still.isSprinting, "L3 does not speed up")
 				local focus = M.last.focus tap("up") assert(M.last.focus ~= focus, "the cross does not focus") tap("down") assert(M.last.focus == focus, "the cross does not focus back")
-				down("up") c.frame(3) tap("start") c.frame(3) focus = M.last.focus c.frame(60) up("up") c.frame(60)
+				down("up") c.frame(3) tap("start") c.frame(3) local lens = M.last.lens c.frame(60) up("up") c.frame(60) assert(M.last.lens == lens, "a held cross changes a row of the menu that opens")
+				down("right") c.frame(60) up("right") c.frame(3) assert(not M.still.pressed, "the cross stays held in the menu") lens = M.last.lens c.frame(60) assert(M.last.lens == lens, "the row runs on") tap("y")
 				assert(M.still.menu == M.menus.panel and visible.CinemaLensesPanel, name .. ": no menu") focus = M.last.focus c.frame(60) assert(M.last.focus == focus, "the focus runs on under the menu")
 				assert(shown() == (code == 2 and "xi_shoulderl xi_shoulderr | xi_y | xi_y | xi_x | xi_back_btn" or "pad_l1 pad_r1 | pad_triangle | pad_triangle | pad_square | pad_touch"), "hints: " .. shown())
 				local strength = M.strength.scene tap("rb") assert(P.tabName == "drawing" and M.strength.scene == strength, "RB in the menu") tap("lb") assert(P.tabName == "lens")
