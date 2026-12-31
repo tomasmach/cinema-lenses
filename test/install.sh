@@ -1,6 +1,6 @@
 #!/bin/bash
 # install.sh [CASE...]: installs mod/out/CinemaLenses-<version>.zip into small copies of the game folder, once with INSTALL.bat in wine and once by hand with the steps of
-# CinemaLenses-NAVOD.txt. Both have to end the same, and after the removal the folder has to be as before. Older versions come from releases/ with their own installer.
+# way B in CinemaLenses-NAVOD.txt. Both have to end the same, and after the removal the folder has to be as before. Older versions come from releases/ with their own installer.
 cd "$(dirname "$0")/.." || exit 1; ROOT=$PWD; DATA=${CINEMA_LENSES_DATA:-$HOME/.local/share/cinema-lenses}; export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" DISPLAY= ROOT DATA
 NEW=$ROOT/mod/out/CinemaLenses-$(grep -oP "VERSION='\K[^']+" tools/buildgame.py).zip; T=$(mktemp -d /tmp/clinstall.XXXXXX) && [ -d "$T" ] && [ -f "$NEW" ] || exit 1; export NEW T
 trap 'rm -rf "$T"' EXIT
@@ -33,7 +33,7 @@ by_hand(){ # the steps of the manual in its order
   unzip -qo "$NEW" 'Mods/*' 'Engine/*' -d "$2"
   [ -f "$2/Mods/mod_order.txt" ] && ! grep -q cinema_lenses "$2/Mods/mod_order.txt" && { chmod u+w "$2/Mods/mod_order.txt"; printf '\r\ncinema_lenses\r\n' >> "$2/Mods/mod_order.txt"; }
   rm -rf "$3/shaders/cache"; [ -f "$2/Engine/RainLightingFix.pak" ] && rain_by_hand "$2" "$3"
-  [ -n "$4" ] && { chmod u+w "$2/Data/pak.cfg"; rm -f "$2"/Engine/cinema_lenses_{shaders,rain}.pak "$2/Data/pak.cfg.before_cinema_lenses"; sed -i '/^engine.cinema_lenses_\(shaders\|rain\).pak\r\?$/d' "$2/Data/pak.cfg"; }; true; }
+  [ -n "$4" ] && { chmod u+w "$2/Data/pak.cfg"; rm -f "$2"/Engine/cinema_lenses_{shaders,rain}.pak "$2/Data/pak.cfg.before_cinema_lenses" "$2"/CinemaLenses-*; sed -i '/^engine.cinema_lenses_\(shaders\|rain\).pak\r\?$/d' "$2/Data/pak.cfg"; }; true; }
 files(){ # the two text files without line ends and blank lines, the installer may unify them
   (cd "$1" && find . -type f ! -name 'CinemaLenses-*' ! -path './CinemaLenses-*' ! -name pak.cfg ! -name mod_order.txt -print0 | sort -z | xargs -0 sha1sum; for f in Data/pak.cfg Mods/mod_order.txt; do [ -f "$f" ] && { echo "$f"; tr -d '\r' < "$f" | sed '/^$/d'; }; done; true); }
 same(){ diff <(files "$2") <(files "$3") > "$2.diff" && diff <(cd "$4" && find . | sort) <(cd "$5" && find . | sort) >> "$2.diff" || { echo "$1: by hand (<) and INSTALL.bat (>) differ"; cat "$2.diff"; return 1; }; }

@@ -8,6 +8,25 @@ The menu of the mod is in all 16 languages of the game and follows the language 
 Czech guide: CinemaLenses-NAVOD.txt. What changed: CinemaLenses-CHANGELOG.txt.
 
 INSTALL
+There are two ways and both end the same. Pick the one you like:
+A is the simple one, a small file does most of the work for you.
+B is by hand, for everyone who does not want to run a file from somebody they do not know.
+
+A. SIMPLE, WITH INSTALL.BAT
+1. Close the game.
+2. In Steam right-click the game > Manage > Browse local files. This opens the game folder. You know it
+   by the folders Bin, Data and Engine.
+3. Extract the whole zip right into that folder, not into a new folder of its own.
+   CinemaLenses-INSTALL.bat has to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
+4. In the same folder double-click CinemaLenses-INSTALL.bat and wait until it says "installed".
+5. Start the game and press F1, then M for the menu. The first start takes a few minutes longer.
+What the file does: it deletes the shader cache, so that the game takes our lenses and not its own stored
+effects. If you have Mods\mod_order.txt, it adds the mod to it. If you use Rain Lighting Fix, it copies
+the one file both mods need. After an older version it cleans up. It does not touch your saves.
+It is a plain text file. You can open it in Notepad first and read what every part does, and there is
+more under INSTALL.BAT IN DETAIL below. If you do not trust it, that is fine, take way B.
+
+B. BY HAND
 You copy two folders and delete one. You run nothing, and no file of the game is edited or overwritten.
 1. Close the game.
    Why: it keeps its files open while it runs, and a change could crash it.
@@ -33,12 +52,15 @@ delete, or your Saved Games were moved. Then find kingdomcome2\shaders in them.
 Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
 
 UPDATE
-From version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new zip over
-the old ones. Agree to overwrite. With Rain Lighting Fix copy its file again too, see below.
+A. With INSTALL.bat, from any older version: close the game, extract the whole new zip over the old one,
+agree to overwrite and run CinemaLenses-INSTALL.bat again. It also cleans up after version 1.8.0 or older.
+
+B. By hand from version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new
+zip over the old ones. Agree to overwrite. With Rain Lighting Fix copy its file again too, see below.
 Why: these files belong together, the lenses do not work with parts of different versions.
 The shader cache can stay. Delete it only if the lenses or windows do not show.
 
-From version 1.8.0 or older do this once as well, before you start the game:
+By hand from version 1.8.0 or older do this once as well, before you start the game:
 1. In the folder Engine delete cinema_lenses_shaders.pak and cinema_lenses_rain.pak.
    Why: the old lenses would win over the new ones, and the mod would report a wrong version.
 2. Delete the old files CinemaLenses-* in the game folder, or replace them with those from the new zip.
@@ -46,21 +68,23 @@ From version 1.8.0 or older do this once as well, before you start the game:
 3. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
    in Notepad. Keep all other lines. Delete Data\pak.cfg.before_cinema_lenses too.
    Why: only to tidy up. The game skips lines without a file, and the other file is an old backup.
-4. Delete the shader cache as in step 5 of INSTALL.
+4. Delete the shader cache as in step 5 of way B.
    Why: it may hold picture effects compiled with the old version.
 
 After an update of the game or after verifying its files in Steam there is nothing to repeat. If the
-mod is gone, copy both folders again. If the lenses misbehave after a bigger game update, wait for a
+mod is gone, install it again. If the lenses misbehave after a bigger game update, wait for a
 new version of the mod.
 Only with Rain Lighting Fix: Steam puts the original Data\pak.cfg back, so the line of that mod is gone
 and our windows would stop working. Add its line again as its own guide says and delete the shader
 cache. INSTALL.bat does not add that line. If you use it, run it after you have added the line.
 
 RAIN LIGHTING FIX
-Both mods work together. They change the same picture effect though, so they need one more small file:
+Both mods work together. They change the same picture effect though, so they need one more small file.
+A. With INSTALL.bat: run it again after you add, update or remove Rain Lighting Fix. It does the rest.
+B. By hand:
 1. Copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip to Engine.
    Why: without it the game drops our windows and colour profiles. The rest works anyway.
-2. Delete the shader cache as in step 5 of INSTALL.
+2. Delete the shader cache as in step 5 of way B.
    Why: the game may have compiled that effect without us.
 The match is made for version 1.0.2 of Rain Lighting Fix. With another version of it the lenses still
 blur, but the windows, the colour profiles and the split tone may do nothing. After you update it,
@@ -69,6 +93,9 @@ When you remove Rain Lighting Fix, delete IPL_ShadersBin-part1.pak again and the
 Without Rain Lighting Fix that file must not be in Engine, windows and colour profiles would stop working.
 
 UNINSTALL
+A. With the file: close the game and double-click CinemaLenses-UNINSTALL.bat in the game folder. Then
+delete the files CinemaLenses-* that are left there.
+B. By hand:
 1. Close the game.
 2. Delete the folder Mods\cinema_lenses, and in the folder Engine the files IPL_ShadersBin-part0.pak
    and, if it is there, IPL_ShadersBin-part1.pak.
@@ -79,12 +106,7 @@ UNINSTALL
    CinemaLenses-RainLightingFix too. After an older version also delete what UPDATE lists.
 Your saves go on working, the mod has written nothing into them. The shader cache can stay.
 
-THE .BAT FILES (OPTIONAL)
-CinemaLenses-INSTALL.bat and CinemaLenses-UNINSTALL.bat do the same for you. You do not need them.
-You do not have to trust them either: right-click the file > Edit (or open it in Notepad) and read it,
-every part says in plain English what it does.
-Extract the whole zip into the game folder and run CinemaLenses-INSTALL.bat. Run it again after you add
-or remove Rain Lighting Fix.
+INSTALL.BAT IN DETAIL
 What INSTALL.bat does:
 - checks that it is in the game folder and that the game is not running,
 - cleans up after version 1.8.0 or older: its two lines in Data\pak.cfg, its backup and its two files

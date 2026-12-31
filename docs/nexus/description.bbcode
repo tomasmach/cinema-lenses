@@ -31,7 +31,19 @@ Cinema Lenses puts film lenses into the photo mode, cutscenes and dialogues of K
 [/list]
 
 [size=4][b]Installation[/b][/size]
-You copy two folders and delete one. You run nothing and you edit no game file. Install it by hand, a mod manager may not handle the Engine folder.
+There are two ways and both end the same. Do not use a mod manager, it may not handle the Engine folder.
+
+[b]A. Simple, with INSTALL.bat[/b]
+[list=1]
+[*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
+[*]Extract the whole zip right into that folder, not into a new folder of its own. CinemaLenses-INSTALL.bat has to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
+[*]Double-click CinemaLenses-INSTALL.bat in the same folder and wait until it says "installed".
+[*]Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
+[/list]
+The file deletes the shader cache, so that the game takes our lenses and not its own stored effects. It also adds the mod to Mods\mod_order.txt if you have that file, copies one more file if you use Rain Lighting Fix, and cleans up after an older version. It does not touch your saves. It is a plain text file, so you can open it in Notepad first and read what every part does. If you do not trust it, that is fine, use way B.
+
+[b]B. By hand[/b]
+For everyone who does not want to run a file from somebody they do not know. You copy two folders and delete one. You run nothing and you edit no game file.
 [list=1]
 [*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
 [*]Copy the folders Mods and Engine from the zip into it, next to Bin and Data. If Windows asks to merge folders, agree.
@@ -40,15 +52,13 @@ You copy two folders and delete one. You run nothing and you edit no game file. 
 [*]Only if you use Rain Lighting Fix: copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip into Engine.
 [*]Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 [/list]
-[b]Prefer a shortcut?[/b] The zip also has CinemaLenses-INSTALL.bat. Extract the whole zip into the game folder and it does the rest for you. You do not need it. It is a plain text file with comments, so you can open it in Notepad and read it first.
+[b]Update:[/b] close the game. With INSTALL.bat: extract the new zip over the old one, agree to overwrite and run the file again, from any older version. By hand: copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. You do not have to delete the shaders\cache folder again. After a game update or after verifying the files in Steam there is nothing to repeat for this mod. If it is gone, install it again. Only with Rain Lighting Fix: Steam removes the line of that mod from Data\pak.cfg. Add it again as its own guide says and delete the shaders\cache folder, or our windows stop working. By hand from version 1.8.0 or older, read UPDATE in CinemaLenses-README.txt first, two old files have to go.
 
-[b]Update:[/b] close the game and copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. You do not have to delete the shaders\cache folder again. After a game update or after verifying the files in Steam there is nothing to repeat for this mod. If it is gone, copy the folders again. Only with Rain Lighting Fix: Steam removes the line of that mod from Data\pak.cfg. Add it again as its own guide says and delete the shaders\cache folder, or our windows stop working. If you have version 1.8.0 or older, read UPDATE in CinemaLenses-README.txt first, two old files have to go.
-
-[b]Rain Lighting Fix later:[/b] if you add it after this mod, copy its file (step 5) and delete the shaders\cache folder again. If you update it, delete the shaders\cache folder and try a window in photo mode. If you remove it, delete Engine\IPL_ShadersBin-part1.pak and the shaders\cache folder.
+[b]Rain Lighting Fix later:[/b] with INSTALL.bat, run the file again after you add, update or remove that mod. By hand: if you add it after this mod, copy its file (step 5 of way B) and delete the shaders\cache folder again. If you update it, delete the shaders\cache folder and try a window in photo mode. If you remove it, delete Engine\IPL_ShadersBin-part1.pak and the shaders\cache folder.
 
 [b]Lenses or windows do not show?[/b] Close the game and delete the shaders\cache folder again.
 
-[b]Uninstall:[/b] close the game, then delete the folder Mods\cinema_lenses and the files Engine\IPL_ShadersBin-part0.pak and Engine\IPL_ShadersBin-part1.pak. If you added the line to Mods\mod_order.txt, remove it. CinemaLenses-UNINSTALL.bat does this for you.
+[b]Uninstall:[/b] close the game and run CinemaLenses-UNINSTALL.bat, then delete the files CinemaLenses-* that are left. By hand: delete the folder Mods\cinema_lenses and the files Engine\IPL_ShadersBin-part0.pak and Engine\IPL_ShadersBin-part1.pak. If you added the line to Mods\mod_order.txt, remove it.
 
 [size=4][b]Keys[/b][/size]
 [list]
@@ -81,7 +91,7 @@ E takes the photo, but only while the menu is closed or hidden. Everything else 
 [/list]
 
 [size=4][b]What has been tested[/b][/size]
-Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test. Version 1.8.1 has the same lenses, menu and controls and a simpler installation. I tried that one in photo mode on the same PC, installed by hand, with and without Rain Lighting Fix. Earlier versions have been used on Windows with an NVIDIA card. I do not have a confirmed result from Windows for this version yet, and some things are not tested at all: long story cutscenes and skipping them, HDR, and loading a save or quitting to the main menu while a scene is frozen. If something looks wrong, tell me your version of the mod, your graphics card and what you did.
+Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test. Version 1.8.1 has the same lenses, menu and controls and a simpler installation. I tried that one in photo mode on the same PC, installed by hand, with and without Rain Lighting Fix. INSTALL.bat gives the same files, but I ran it only in Wine on Linux, not on Windows. Earlier versions have been used on Windows with an NVIDIA card. I do not have a confirmed result from Windows for this version yet, and some things are not tested at all: long story cutscenes and skipping them, HDR, and loading a save or quitting to the main menu while a scene is frozen. If something looks wrong, tell me your version of the mod, your graphics card and what you did.
 
 [size=4][b]AI disclosure[/b][/size]
 All of the code in this mod was written by AI: the shaders, the scripts, the menu and the texts in it. The guide and this page were written with AI too. People decided what the mod should do and how it should look. The pictures on this page are real screenshots from the game, none of them are generated by AI.
