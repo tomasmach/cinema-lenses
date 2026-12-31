@@ -83,7 +83,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 		local row = P.row
 		PAD.fire("CinemaLensesPanel", "OnPanel", { [0] = "row", [1] = row + 2, [2] = 0 }) c.frame(3)
 		assert(P.row == row, "the cursor that the left stick moves chooses a row")
-		c.event("CinemaLensesPanel", "OnPanel", "row", row + 2, 0) c.frame(3) assert(P.row == row + 3, "the mouse does not choose a row")
+		c.event("CinemaLensesPanel", "OnPanel", "row", row + 2, 0) c.frame(3) assert(P.row == row + 3, "the mouse does not choose a row") c.frame(20)
 		tap("start") c.frame(5) tap("b") c.frame(5) assert(not game.photo)
 	end
 

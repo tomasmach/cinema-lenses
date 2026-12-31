@@ -7,11 +7,24 @@ M.pad = (function()
 	local FOCUS_NAMES = { up = "further", down = "nearer" }
 	local STICK_REST, TURN_SPEED, FULL_VIEW, RESET_ALL_SECONDS = 0.12, 1.9, 60, 0.7
 
-	local Pad = { down = {}, axis = {}, isOn = {} }
+	local REPEATED_SECONDS, ECHO_SECONDS, SWITCH_SECONDS = 0.25, 0.04, 0.03
+
+	local Pad = { down = {}, axis = {}, isOn = {}, last = {} }
 
 	function Pad.Device() return DEVICE_BUTTONS[cvar("wh_ui_InputDevice")] end
 
-	function Pad.LetGo() Pad.down, Pad.axis, Pad.resetAll, Pad.resetAllAt = {}, {}, nil, nil end
+	--- When maps change while a button is held, the game reports its press once more, also right after the release.
+	function Pad.IsEcho(button, isPress)
+		local now, last = os.clock(), Pad.last[button]
+		if isPress and last and now - last.at < (last.isPress and REPEATED_SECONDS or ECHO_SECONDS) then return true end
+		Pad.last[button] = { at = now, isPress = isPress }
+		return false
+	end
+
+	--- A pause begins and ends only when the game is done with the button, or the maps that come on would get its press once more.
+	function Pad.AskForSwitch() Pad.switchesAt = os.clock() + SWITCH_SECONDS end
+
+	function Pad.LetGo() Pad.down, Pad.axis, Pad.resetAll, Pad.resetAllAt, Pad.switchesAt = {}, {}, nil, nil, nil end
 
 	function Pad.LeaveScene()
 		for scene, map in pairs(SCENE_MAPS) do
@@ -37,6 +50,10 @@ M.pad = (function()
 	end
 
 	function Pad.Step()
+		if Pad.switchesAt and os.clock() >= Pad.switchesAt then
+			Pad.switchesAt = nil
+			if M.still or M.shot then M.SwitchStill() end
+		end
 		if not Pad.resetAll or os.clock() < Pad.resetAllAt then return end
 		local resetAll = Pad.resetAll
 		Pad.HoldToResetAll(nil)
@@ -101,8 +118,8 @@ M.pad = (function()
 		l3 = function(still) still.isSprinting = still.stick ~= nil and not still.isSprinting or nil end,
 	}
 	local STILL_RELEASES = {
-		view = function() M.SwitchStill() end,
-		b = function(still) if not still.menu then M.SwitchStill() end end,
+		view = function() Pad.AskForSwitch() end,
+		b = function(still) if not still.menu then Pad.AskForSwitch() end end,
 		y = function() Pad.HoldToResetAll(nil) end,
 	}
 
@@ -110,7 +127,7 @@ M.pad = (function()
 		local still = M.still
 		if M.edit or M.handedBack then
 			still.held = {}
-			if button == "view" and not isPress then M.SwitchStill() end
+			if button == "view" and not isPress then Pad.AskForSwitch() end
 			return
 		end
 		if HELD[button] then
@@ -126,7 +143,7 @@ M.pad = (function()
 
 	local function onScene(button, isPress)
 		if not M.shot or M.photo then return end
-		if button == "view" and not isPress then M.SwitchStill() end
+		if button == "view" and not isPress then Pad.AskForSwitch() end
 		if button == "lb" and isPress then M.SwitchGameBlur() end
 		if button == "rb" and isPress then M.SwitchLens() end
 	end
@@ -140,6 +157,7 @@ M.pad = (function()
 		end
 		if activation ~= "press" and activation ~= "release" then return true end
 		local isPress, wasDown = activation == "press", Pad.down[button]
+		if Pad.IsEcho(button, isPress) then return true end
 		Pad.down[button] = isPress or nil
 		if isPress or wasDown then (M.still and onStill or onScene)(button, isPress) end
 		return true

@@ -2718,7 +2718,6 @@ function M.HoldStill()
 		still.pressed.at = now + REPEAT_SECONDS
 		still.pressed.act()
 	end
-	M.pad.Step()
 	if still.menu then still.menu.Draw() end
 	M.SettleWeather()
 	M.DriveRig("still")
@@ -3123,6 +3122,7 @@ function M.Step()
 	local now = os.clock()
 	M.isReturning = false
 	M.SettleOwed()
+	M.pad.Step()
 	M.WatchFilm(now)
 	M.ClearStuckText(M.still ~= nil or M.photo)
 	if now >= (M.hushAt or now + 1) then M.Hush() end

@@ -9,6 +9,7 @@ do
 	local ESCAPE, BACKSPACE = 27, 8
 	local ARROWS = { [37] = "less", [38] = "previous", [39] = "more", [40] = "next" }
 	local PAD = {
+		graph = "CinemaLensesPad", openingSeconds = 0.25,
 		letters = { lb = "q", rb = "e", y = "r", x = "x", start = "m" },
 		codes = { left = 37, up = 38, right = 39, down = 40, b = ESCAPE },
 		icons = {
@@ -484,7 +485,7 @@ do
 		local now, before = os.clock(), P.letters[letter] or -1
 		P.letters[letter] = now
 		local name = LETTERS[letter]
-		if P.isShown and not P.hasKeys and name and name ~= "hide" then takeKeys(true) end
+		if P.isShown and not P.hasKeys and not P.device and name and name ~= "hide" then takeKeys(true) end
 		if now - before < ((name == "hide" or letter == "m") and HIDE_SECONDS or LETTER_SECONDS) then return end
 		if P.isAway then
 			if letter == "m" then comeBack() end
@@ -529,6 +530,13 @@ do
 	function P:OnPad(element, instance, event, values)
 		if not P.isOpen or P.mode ~= "photo" or M.edit or M.handedBack then return end
 		local button, isDown = values[0], values[1]
+		if M.pad.IsEcho(button, isDown) or button == "start" and isDown and os.clock() - P.openedAt < PAD.openingSeconds then return end
+		if P.isBorrowing ~= button and isDown and (button == "b" and P.isShown or button == "start" and P.isAway) then
+			P.isBorrowing = button
+			takeKeys(true)
+		elseif P.isBorrowing == button and not isDown then
+			P.isBorrowing, P.keysAt = nil, os.clock() + PASS_BACK_SECONDS
+		end
 		if PAD.codes[button] then return P.OnCode(PAD.codes[button], isDown) end
 		if button == "y" then M.pad.HoldToResetAll(isDown and P.isShown and function() ask("resetAll") end or nil) end
 		if not isDown then return end
@@ -612,8 +620,8 @@ do
 		takePage(first)
 		start("photo")
 		coverHints()
-		P.isHidden = false
-		takeKeys(true)
+		P.isHidden, P.isBorrowing, P.openedAt = false, nil, os.clock()
+		takeKeys(not P.device)
 	end
 
 	--- Takes the panel away and shows the page of the game again, which the pause menu shares with photo mode.
@@ -628,7 +636,10 @@ do
 	end
 
 	--- Photo mode begins: rows without a value of the lens return to what they hold from now on.
-	function P.Forget() P.usual, P.isBroken, P.lampsBefore, P.isCameraResting = {}, false, nil, false end
+	function P.Forget()
+		pcall(UIAction.StartAction, PAD.graph, {})
+		P.usual, P.isBroken, P.lampsBefore, P.isCameraResting = {}, false, nil, false
+	end
 
 	--- The menu or the editor has closed in the middle of a drag: the game turns the camera again only after a moment.
 	function P.RestCamera()
@@ -641,7 +652,6 @@ do
 
 	local function stepPhoto()
 		local now = os.clock()
-		M.pad.Step()
 		if P.isAsked then P.OpenPhoto() end
 		P.RestCamera()
 		if not P.isOpen then return end
@@ -664,7 +674,8 @@ do
 			return
 		end
 		show(true)
-		if not P.hasKeys and now >= (P.keysAt or 0) then takeKeys(true) end
+		local wantsKeys = not P.device or P.isBorrowing ~= nil
+		if P.hasKeys ~= wantsKeys and now >= (P.keysAt or 0) then takeKeys(wantsKeys) end
 		ActionMapManager.EnableActionMap(MAPS.menu, false)
 		for name, at in pairs(P.held) do
 			if now >= at then

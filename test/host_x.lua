@@ -19,7 +19,7 @@ local visible, clips, listeners = { hud = true }, { ["Menu._root"] = true, ["hud
 local function fire(element, event, values)
 	for _, l in ipairs(listeners[element .. event] or {}) do l[1][l[2]](l[1], element, 0, event, values or {}) end
 end
-UIAction = { StartAction = function(name, a) X.action(name, a) end, EndAction = function() end,
+UIAction = { StartAction = function(name, a) if name == "CinemaLensesPad" then PAD.isListening = true end X.action(name, a) end, EndAction = function() end,
 	CallFunction = function(element, instance, name, ...)
 		if element == "CinemaLensesMessage" then (...):gsub("@[%w_]+", function(l) assert(texts[l], "no text for " .. l) end) return end
 		if element == "hud" or element == "CinemaLensesWindows" or element == "Overlay" then return end
