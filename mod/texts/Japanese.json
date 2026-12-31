@@ -199,7 +199,7 @@
 "key_strength": ["strength", "強度"],
 "key_end": ["end", "終了"],
 "no_shaders": ["Cinema Lenses: the lenses are not loaded. Close the game and copy the folders Mods and Engine from the zip again.", "Cinema Lenses：レンズが読み込まれていません。ゲームを閉じ、zip の Mods と Engine フォルダをもう一度コピーしてください。"],
-"old_shaders": ["Cinema Lenses: the lenses are from another version. Close the game, delete the cinema_lenses files in Engine and copy the mod again.", "Cinema Lenses：レンズのバージョンが違います。ゲームを閉じ、Engine 内の cinema_lenses を削除し、Mod を再度コピーしてください。"],
+"old_shaders": ["Cinema Lenses: the lenses are from another version. Close the game, delete the cinema_lenses files in Engine and copy the mod again.", "Cinema Lenses：レンズのバージョンが違います。ゲームを閉じ、Engine 内の cinema_lenses を削除し、MOD を再コピーしてください。"],
 "off": ["No lens", "レンズなし"],
 "af0": ["Centre", "中央"],
 "af1": ["Top", "上"],
