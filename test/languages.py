@@ -87,7 +87,7 @@ def check_places(lang,texts,found):
         if ROOM<widest*.8: widest=min(max(row(sizes[:i]),row(sizes[i:])) for i in range(1,len(sizes)))
         yield from narrowed(f'keys, {mode}',ROOM/widest,.8)
     buttons=[(2,'key_tab'),(1,'key_reset'),(1,'key_hold_reset_all'),(1,'key_hide')]
-    for mode,last in (('photo',[(1,'key_shoot'),(1,'key_close')]),('still',[(1.5,'key_end')])):
+    for mode,last in (('photo',[(1,'key_shoot'),(1,'key_close')]),('still',[(1,'key_close')])):
         sizes=[42*n+10+regular.width(texts['ui_lens_'+k],25) for n,k in buttons+last]; row=lambda part: sum(part)+30*(len(part)-1)
         widest=row(sizes)
         if ROOM<widest*.8: widest=min(max(row(sizes[:i]),row(sizes[i:])) for i in range(1,len(sizes)))

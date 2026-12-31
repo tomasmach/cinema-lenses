@@ -2,7 +2,7 @@ CINEMA LENSES - CHANGELOG
 
 1.8.1
 - The mod works with a gamepad, Xbox and PlayStation. View and Menu together open photo mode as
-  before and Menu opens the settings. In a running cutscene or dialogue View freezes the scene, LB
+  before and Menu opens the settings. In a running cutscene or dialogue X freezes the scene, LB
   switches between the blur of the game and no blur, and RB changes the strength of our lens. In a
   frozen scene the sticks move the camera and the D-pad focuses. The hints at the bottom of the menu
   show the buttons of whatever you are using. The keyboard and the mouse work as before. All

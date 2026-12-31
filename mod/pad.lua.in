@@ -118,7 +118,6 @@ M.pad = (function()
 		l3 = function(still) still.isSprinting = still.stick ~= nil and not still.isSprinting or nil end,
 	}
 	local STILL_RELEASES = {
-		view = function() Pad.AskForSwitch() end,
 		b = function(still) if not still.menu then Pad.AskForSwitch() end end,
 		y = function() Pad.HoldToResetAll(nil) end,
 	}
@@ -127,7 +126,6 @@ M.pad = (function()
 		local still = M.still
 		if M.edit or M.handedBack then
 			still.held = {}
-			if button == "view" and not isPress then Pad.AskForSwitch() end
 			return
 		end
 		if HELD[button] then
@@ -143,7 +141,7 @@ M.pad = (function()
 
 	local function onScene(button, isPress)
 		if not M.shot or M.photo then return end
-		if button == "view" and not isPress then Pad.AskForSwitch() end
+		if button == "x" and not isPress then Pad.AskForSwitch() end
 		if button == "lb" and isPress then M.SwitchGameBlur() end
 		if button == "rb" and isPress then M.SwitchLens() end
 	end

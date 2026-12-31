@@ -29,24 +29,26 @@ Chtěl Mach. Klávesy a myš se kvůli němu nezměnily. Celé rozložení je vy
 
 | Tlačítko (Xbox / PlayStation) | Fotomód, menu | Běžící scéna | Zmrazená scéna bez menu | Zmrazená scéna, menu |
 |---|---|---|---|---|
-| View / touchpad | s Menu otevře fotomód (hra) | zmrazí | pustí dál | pustí dál |
+| View / touchpad | s Menu otevře fotomód (hra) | hra | nic | nic |
 | Menu / Options | zavře menu | hra | otevře menu | zavře menu |
 | kříž | řádky a hodnoty | hra | nahoru a dolů ostří | řádky a hodnoty |
 | LB, RB / L1, R1 | záložky | F2, F4 | F2, F4 | záložky |
 | Y / trojúhelník | stisk R, podržení T | hra | nic | stisk R, podržení T |
-| X / čtverec | skrýt | nic | otevře menu | zavře menu |
+| X / čtverec | skrýt | zmrazí | otevře menu | zavře menu |
 | A / křížek | vyfotí (hra) | hra | nic | nic |
 | B / kolečko | zavře menu, pak fotomód | hra | pustí dál | zavře menu |
 | páčky, LT a RT | hra | hra | let, otáčení, nahoru a dolů | totéž |
+| stisk levé páčky | nic | hra | rychlejší let, dokud ji nepustíš | totéž |
 
 - Rozložení kopíruje fotomód hry: Menu, X, Y, A, B i LT a RT tam dělají totéž. Mod přidal jen tlačítka, která hra v daném stavu nemá.
 - **Při hraní mod nebere žádné tlačítko.** Volné tam není ani jedno, a tak zmrazení při hraní zůstává jen na F3. Stisk obou páček by hráče přikrčil, View otevře čekání.
-- Scéna se zmrazí i pustí při **puštění** View, a B ji pustí také až při puštění. Hra tak vždy dostane stisk i puštění, nebo nic, a rozhovor se nepřeskočí.
-- Tlačítka scén jsou v mapách se stejnou prioritou jako rozhovor a filmeček. Obchod, menu hry, nápověda i stmívačka proto dostanou View, LB a RB samy.
+- X scénu zmrazí a B ji pustí až při **puštění** tlačítka. Hra tak vždy dostane stisk i puštění, nebo nic, a rozhovor se nepřeskočí.
+- Tlačítka scén jsou v mapách se stejnou prioritou jako rozhovor a filmeček. Přes rozhovor proto obchod, menu hry i stmívačka dostanou X, LB a RB samy. Mapa filmečku stojí nad obchodem a minihrami, ty se při filmečku neotvírají.
+- **View scénu nezastavuje schválně.** V rozhovorech se zkouškou dovedností jím hra otevírá svou nápovědu a jindy zavírá vyskakovací rady, zastavila by se zároveň.
 - Nápovědu v menu řídí `wh_ui_InputDevice`, podle které přepíná i hra sama. Přes Steam Input se ovladač PlayStation může hlásit jako Xbox, pak má tlačítka Xboxu i hra.
 - Okna se na ovladači netáhnou, mají řádky v části "Místo a velikost". Úprava bez menu (O) je jen na myš a klávesnici.
 - Po klávesnici první stisk A nebo Menu v otevřeném fotomódu jen přepne na ovladač, zabere až druhý. Hra tlačítko nepřijme, když ho začala držet pod mapou modu.
-- Nezkoušené: příběhový filmeček, kostky a smlouvání, kde View otevírá nápovědu hry.
+- Nezkoušené: příběhový filmeček a kostky, kde X zapisuje body. Jestli mod kostky považuje za scénu, nevíme.
 
 ## Fotomód (F1)
 

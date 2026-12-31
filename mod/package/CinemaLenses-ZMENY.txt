@@ -2,7 +2,7 @@ CINEMA LENSES - SEZNAM ZMĚN
 
 1.8.1
 - Mod jde ovládat ovladačem, Xbox i PlayStation. View a Menu zároveň otevřou fotomód jako dosud
-  a Menu otevře nastavení. V běžícím filmečku nebo rozhovoru View zastaví scénu, LB přepíná
+  a Menu otevře nastavení. V běžícím filmečku nebo rozhovoru X zastaví scénu, LB přepíná
   rozostření hry a úplně vypnuto a RB sílu našeho objektivu. V zastavené scéně páčky řídí kameru
   a kříž ostří. Nápověda dole v menu ukazuje tlačítka podle toho, co zrovna držíš v ruce. Klávesy
   a myš fungují stejně jako dřív. Celý přehled je v návodu, část OVLADAČ.

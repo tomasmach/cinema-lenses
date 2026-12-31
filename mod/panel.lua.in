@@ -13,13 +13,13 @@ do
 		letters = { lb = "q", rb = "e", y = "r", x = "x", start = "m" },
 		codes = { left = 37, up = 38, right = 39, down = 40, b = ESCAPE },
 		icons = {
-			xi = { lb = "xi_shoulderl", rb = "xi_shoulderr", a = "xi_a", b = "xi_b", x = "xi_x", y = "xi_y", view = "xi_back_btn" },
-			pad = { lb = "pad_l1", rb = "pad_r1", a = "pad_cross", b = "pad_circle", x = "pad_square", y = "pad_triangle", view = "pad_touch" },
+			xi = { lb = "xi_shoulderl", rb = "xi_shoulderr", a = "xi_a", b = "xi_b", x = "xi_x", y = "xi_y" },
+			pad = { lb = "pad_l1", rb = "pad_r1", a = "pad_cross", b = "pad_circle", x = "pad_square", y = "pad_triangle" },
 		},
 		hints = {
 			{ "@ui_lens_key_tab", "lb", "rb" }, { "@ui_lens_key_reset", "y" }, { "@ui_lens_key_hold_reset_all", "y" }, { "@ui_lens_key_hide", "x" },
 			photo = { { "@ui_lens_key_shoot", "a" }, { "@ui_lens_key_close", "b" } },
-			still = { { "@ui_lens_key_end", "view" } },
+			still = { { "@ui_lens_key_close", "b" } },
 		},
 	}
 	local LETTERS = { q = "tabBack", e = "tabOn", r = "reset", t = "resetAll", x = "hide" }

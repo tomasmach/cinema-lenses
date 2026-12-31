@@ -98,11 +98,17 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				for _, step in ipairs({ { "rb", 3 }, { "rb", 4 }, { "rb", 2 }, { "lb", 1 }, { "lb", 0 }, { "lb", 1 }, { "rb", 2 } }) do tap(step[1]) assert(M.strength.scene == step[2], name .. ": " .. step[1] .. " gives " .. M.strength.scene) end
 				for _, cover in ipairs({ "shop", "menu", "loading", "fader" }) do
 					maps[cover] = true
-					if name == "talk" or cover ~= "shop" then tap("rb") tap("view") assert(M.strength.scene == 2 and not M.still, name .. ": the mod takes the buttons of " .. cover) end
+					if name == "talk" or cover ~= "shop" then tap("rb") tap("x") assert(M.strength.scene == 2 and not M.still, name .. ": the mod takes the buttons of " .. cover) end
 					maps[cover] = nil
 				end
+				for _, help in ipairs({ "help_dialog", "close_tutorial" }) do
+					maps[help] = true
+					for _, button in ipairs({ "x", "lb", "rb" }) do local list = PAD.given(maps, PAD.raw[code][button]) assert(#list == 1 and list[1] == "cinema_lenses_pad_" .. button, button .. " belongs to " .. help .. " too") end
+					PAD.got = {} tap("view") assert(not M.still and (name == "film" or #PAD.got == 2), name .. ": the help of the game loses its button")
+					maps[help] = nil
+				end
 				PAD.got, PAD.orphans, PAD.down = {}, {}, {}
-				down("view") c.frame(5) assert(not M.still, "frozen before the button is released") up("view") c.frame(3) assert(M.still and cv.t_Scale == 0, name .. ": View does not freeze")
+				down("x") c.frame(5) assert(not M.still, "frozen before the button is released") up("x") c.frame(3) assert(M.still and cv.t_Scale == 0, name .. ": X does not freeze")
 				c.frame(20) assert(M.still, "the same press ends it")
 				local got = #PAD.got
 				tap("rb") assert(M.strength.scene == 3) tap("lb") assert(M.strength.scene == 1) tap("rb") assert(M.strength.scene == 2)
@@ -120,7 +126,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				down("up") c.frame(3) tap("start") c.frame(3) local lens = M.last.lens c.frame(60) up("up") c.frame(60) assert(M.last.lens == lens, "a held cross changes a row of the menu that opens")
 				down("right") c.frame(60) up("right") c.frame(3) assert(not M.still.pressed, "the cross stays held in the menu") lens = M.last.lens c.frame(60) assert(M.last.lens == lens, "the row runs on") tap("y")
 				assert(M.still.menu == M.menus.panel and visible.CinemaLensesPanel, name .. ": no menu") focus = M.last.focus c.frame(60) assert(M.last.focus == focus, "the focus runs on under the menu")
-				assert(shown() == (code == 2 and "xi_shoulderl xi_shoulderr | xi_y | xi_y | xi_x | xi_back_btn" or "pad_l1 pad_r1 | pad_triangle | pad_triangle | pad_square | pad_touch"), "hints: " .. shown())
+				assert(shown() == (code == 2 and "xi_shoulderl xi_shoulderr | xi_y | xi_y | xi_x | xi_b" or "pad_l1 pad_r1 | pad_triangle | pad_triangle | pad_square | pad_circle"), "hints: " .. shown())
 				local strength = M.strength.scene tap("rb") assert(P.tabName == "drawing" and M.strength.scene == strength, "RB in the menu") tap("lb") assert(P.tabName == "lens")
 				choose("tstop") local stop = M.last.tstop tap("right") assert(M.last.tstop ~= stop) tap("y") assert(M.last.tstop == M.sceneUsual.tstop, "Y")
 				tap("right") tap("rb") down("y") c.frame(60) up("y") c.frame(3) assert(M.last.tstop == M.sceneUsual.tstop, "a held Y") tap("lb")
@@ -130,11 +136,11 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				down("b") c.frame(3) up("b") c.frame(10) assert(M.still and not M.still.menu, "B does not only close the menu")
 				maps.fader = true tap("start") assert(M.still.menu, "a fade takes the buttons") tap("b") maps.fader = nil
 				assert(#PAD.got == got, name .. ": the game hears a button in a frozen scene: " .. tostring(PAD.got[#PAD.got]))
-				if code == 2 then tap("b") else tap("view") end
+				tap("b")
 				assert(not M.still, name .. ": the scene does not go on") asBefore(name)
 				assert(maps["cinema_lenses_pad_" .. name], "the map of the scene is lost")
-				tap("view") push("movey", 1) down("lt") c.frame(5) c.down("F3") c.frame(5) up("lt") push("movey", 0) assert(not M.still) PAD.orphans = {} c.frame(30)
-				tap("view") c.frame(5) assert(not next(M.still.held) and not M.still.stick, "held from the last pause") tap("view") asBefore(name .. " with held buttons")
+				tap("x") push("movey", 1) down("lt") c.frame(5) c.down("F3") c.frame(5) up("lt") push("movey", 0) assert(not M.still) PAD.orphans = {} c.frame(30)
+				tap("x") c.frame(5) assert(not next(M.still.held) and not M.still.stick, "held from the last pause") tap("b") asBefore(name .. " with held buttons")
 			end
 		end
 		device = 2 world("play") assert(not maps.cinema_lenses_pad_talk and not maps.cinema_lenses_pad_film, "the maps of the scenes stay on")
@@ -149,7 +155,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 				tap(button)
 			end
 			assert(not M.still and M.strength.scene == strength and #PAD.got > 10) asBefore("playing")
-			for _, how in ipairs({ "view", "b", "F3" }) do
+			for _, how in ipairs({ "b", "F3" }) do
 				c.down("F3") c.frame(5) assert(M.still and not M.still.shot) PAD.got, PAD.orphans = {}, {}
 				tap("rb") assert(M.compared ~= 0, "RB does not compare") tap("rb") tap("rb")
 				push("movex", 1) c.frame(20) push("movex", 0) c.frame(3) tap("start") tap("rb") tap("start") assert(#PAD.got == 0)
@@ -161,7 +167,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 	end
 
 	function tests.windows()
-		world("talk") tap("view") tap("start") for _ = 1, 3 do tap("rb") end
+		world("talk") tap("x") tap("start") for _ = 1, 3 do tap("rb") end
 		assert(P.tabName == "windows")
 		local wanted = { window_x = true, window_y = true, window_width = true, window_height = true, window_rotation = true, window_feather = true }
 		for _ = 1, 12 do if P.rows[P.row].isPicker then break end tap("down") end
@@ -169,11 +175,11 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine, X)
 		for _, row in ipairs(P.rows) do wanted[row.key or ""] = nil end
 		assert(next(wanted) == nil, "without a mouse there is no row for " .. tostring(next(wanted)))
 		choose("window_width") local width = M.windows[M.window].width tap("right") assert(M.windows[M.window].width ~= width, "the window does not grow")
-		tap("start") tap("view") asBefore("windows")
+		tap("start") tap("b") asBefore("windows")
 	end
 
 	function tests.load()
-		world("film") tap("view") down("lt") c.frame(3) c.load() up("lt") PAD.orphans = {} c.frame(30) assert(not M.still) asBefore("a loaded game") assert(maps.cinema_lenses_pad_film, "no buttons after loading") world("play")
+		world("film") tap("x") down("lt") c.frame(3) c.load() up("lt") PAD.orphans = {} c.frame(30) assert(not M.still) asBefore("a loaded game") assert(maps.cinema_lenses_pad_film, "no buttons after loading") world("play")
 	end
 
 	c.frame(5)

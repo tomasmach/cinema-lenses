@@ -185,7 +185,7 @@ X                Hides and shows the menu. (square)
 A                Takes the photo, with the menu open too. The menu is not in the photo. (cross)
 B                Closes the menu, a second press leaves photo mode. (circle)
 Running cutscene or dialogue
-View             Freezes the scene when you release the button. (touchpad)
+X                Freezes the scene when you release the button. (square)
 LB               The same as F2: blur of the game, all blur off. (L1)
 RB               The same as F4: strength of our lens. (R1)
 Frozen scene
@@ -194,9 +194,9 @@ Right stick      Turns. Inverted axes follow the settings of the game.
 LT and RT        Up and down, as in photo mode of the game. (L2 and R2)
 D-pad up, down   Focuses further and nearer.
 LB and RB        The same as F2 and F4. In the open menu they change the tab.
-Menu             Opens and closes the menu with the same buttons as in photo mode, except that
+Menu or X        Opens and closes the menu with the same buttons as in photo mode, except that
                  there is no photo here. The camera flies with the menu open too.
-View or B        Goes on. B closes the menu first.
+B                Closes the menu, a second press lets the scene go on. (circle)
 When you go from the keyboard to the gamepad in the menu of photo mode, the first press of A or Menu
 only switches over, the second one works.
 While you play the mod takes no button. So only the F3 key freezes the picture there, on a gamepad

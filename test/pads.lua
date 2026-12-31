@@ -5,6 +5,7 @@ return function(HERE, player, cv, maps, visible, game, fire, release)
 	local _, given = dofile(HERE .. "/keymaps.lua")(keys, read("profile.xml"))
 	local raw, sent = { [2] = {}, [4] = {} }, {}
 	for name, xbox, playstation in keys:gmatch('<action name="cinema_lenses_pad_(%w+)"[^>]-xboxpad="([%w_]+)" pspad="([%w_]+)"') do raw[2][name], raw[4][name] = xbox, playstation end
+	raw[2].view, raw[4].view = "xi_back", "pad_touch"
 	do
 		local nodes, isEnabled = {}, {}
 		for id, class, inputs in graph:gmatch('<Node Id="(%d+)" Class="([^"]+)"[^>]*>%s*<Inputs ([^>]*)/>') do nodes[id] = { class = class, action = inputs:match('Action="([%w_:]+)"'), button = inputs:match('Button="(%w+)"'), isDown = inputs:match('IsDown="1"') ~= nil } end

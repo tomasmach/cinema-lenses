@@ -6,9 +6,9 @@ ACTION,STILL_MAP='CinemaLensesPad','cinema_lenses_still_move'
 #: Button of the mod: its key on a controller of Xbox and of PlayStation.
 BUTTONS={'up':('xi_dpad_up','pad_up'),'down':('xi_dpad_down','pad_down'),'left':('xi_dpad_left','pad_left'),'right':('xi_dpad_right','pad_right'),
  'a':('xi_a','pad_cross'),'b':('xi_b','pad_circle'),'x':('xi_x','pad_square'),'y':('xi_y','pad_triangle'),'lb':('xi_shoulderl','pad_l1'),'rb':('xi_shoulderr','pad_r1'),
- 'lt':('xi_triggerl_btn','pad_l2'),'rt':('xi_triggerr_btn','pad_r2'),'l3':('xi_thumbl','pad_l3'),'start':('xi_start','pad_start'),'view':('xi_back','pad_touch')}
+ 'lt':('xi_triggerl_btn','pad_l2'),'rt':('xi_triggerr_btn','pad_r2'),'l3':('xi_thumbl','pad_l3'),'start':('xi_start','pad_start')}
 STICKS={'movex':('xi_thumblx','pad_sticklx'),'movey':('xi_thumbly','pad_stickly'),'lookx':('xi_thumbrx','pad_stickrx'),'looky':('xi_thumbry','pad_stickry')}
-SCENE=('view','lb','rb'); STILL=tuple(BUTTONS); PHOTO=('up','down','left','right','a','b','x','y','lb','rb','start')
+SCENE=('x','lb','rb'); STILL=tuple(BUTTONS); PHOTO=('up','down','left','right','a','b','x','y','lb','rb','start')
 
 def button(name): xbox,playstation=BUTTONS[name]; return f'<action name="cinema_lenses_pad_{name}" onPress="1" onRelease="1" xboxpad="{xbox}" pspad="{playstation}" />'
 def stick(name): xbox,playstation=STICKS[name]; return f'<action name="cinema_lenses_pad_{name}" retriggerable="1" xboxpad="{xbox}" pspad="{playstation}" />'
