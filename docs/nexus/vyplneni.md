@@ -20,7 +20,7 @@ Ověřeno 31. 12. 2026 proti pravidlům Nexusu a jeho veřejnému API. Samotný 
 Krátké shrnutí (Nexus dovolí nejvýš 350 znaků):
 
 ```text
-Film lenses for photo mode, cutscenes and dialogues: anamorphic and vintage bokeh, flares, distortion, power windows, colour profiles and a macro probe. Freeze a dialogue with F3 and fly the camera around it. Draws no lens and no blur while you play. Not official. The code was written by AI.
+Film lenses for photo mode, cutscenes and dialogues: anamorphic and vintage bokeh, flares, distortion, power windows, colour profiles and a macro probe. Freeze a dialogue with F3 and fly the camera around it. Keyboard, mouse or gamepad. Draws no lens and no blur while you play. Not official. The code was written by AI.
 ```
 
 ## Štítky
@@ -67,7 +67,7 @@ The zip contains modified versions of a few shader and photo mode files of the g
 ## Než se stránka zveřejní
 
 1. V popisu nahradit tři řádky `[IMAGE ...]` obrázky, nebo je smazat. Jen skutečné snímky ze hry.
-2. Verze v části "What has been tested" musí sedět s nahrávaným zipem. Když ho mezitím někdo vyzkouší na Windows, upravit větu o Windows.
+2. Verze v části "What has been tested" musí sedět s nahrávaným zipem. Stránka popisuje 1.8.1, se zipem 1.8.0 ji nezveřejňovat. Když ho mezitím někdo vyzkouší na Windows nebo se skutečným ovladačem Xbox či PlayStation, upravit věty o tom.
 3. Na Nexusu ověřit, že Rain Lighting Fix má pořád hlavní soubor 1.0.2. Hlavička jeho stránky ukazuje 1.0.1, rozhoduje záložka Files.
 4. Instalace na stránce musí být stejná jako v `CinemaLenses-README.txt`.
 
