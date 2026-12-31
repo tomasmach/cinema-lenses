@@ -51,7 +51,7 @@ Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš nic opakovat. 
 zkopíruj obě složky znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
 Jen s RainLightingFix: Steam vrátí původní Data\pak.cfg, takže v něm zmizí řádek toho modu a naše
 okna by přestala fungovat. Připiš jeho řádek znovu podle jeho návodu a smaž mezipaměť shaderů.
-INSTALL.bat ten řádek nepřidá.
+INSTALL.bat ten řádek nepřidá. Když ho používáš, spusť ho až potom, co řádek vrátíš.
 
 RAINLIGHTINGFIX
 Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc:

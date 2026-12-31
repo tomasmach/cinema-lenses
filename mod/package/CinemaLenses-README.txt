@@ -54,7 +54,7 @@ mod is gone, copy both folders again. If the lenses misbehave after a bigger gam
 new version of the mod.
 Only with Rain Lighting Fix: Steam puts the original Data\pak.cfg back, so the line of that mod is gone
 and our windows would stop working. Add its line again as its own guide says and delete the shader
-cache. INSTALL.bat does not add that line.
+cache. INSTALL.bat does not add that line. If you use it, run it after you have added the line.
 
 RAIN LIGHTING FIX
 Both mods work together. They change the same picture effect though, so they need one more small file:
