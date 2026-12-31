@@ -2,7 +2,7 @@
 import { open } from './stage.mjs'; import { spawn } from 'node:child_process'; import readline from 'node:readline'; import fs from 'node:fs'
 const HERE = new URL('.', import.meta.url).pathname, REL = HERE + '../../test/'
 export async function play({ language = 'Czech', width = 1920, height = 1080, hdr = '', photo = null, quiet = false } = {}) {
-  const panel = await open('panel.swf', ['onPanel', 'onPointer'], width, height), hands = await open('hands.swf', [], width, height), menu = await open('menu.swf', ['onInteractiveValue', 'onInteractiveChoice', 'onBasicButton', 'onPlayAudio', 'onGamaButtonFocus', 'getButtonId', 'onStopAudio', 'onSetVolumeAudio'], 640, 360)
+  const panel = await open('panel.swf', ['onPanel', 'onPointer'], width, height, language), hands = await open('hands.swf', [], width, height, language), menu = await open('menu.swf', ['onInteractiveValue', 'onInteractiveChoice', 'onBasicButton', 'onPlayAudio', 'onGamaButtonFocus', 'getButtonId', 'onStopAudio', 'onSetVolumeAudio'], 640, 360, language)
   if (photo) await panel.page.evaluate(b => { document.body.style.background = `url(data:image/png;base64,${b}) center/cover` }, fs.readFileSync(photo).toString('base64'))
   await panel.call('cry_onResize', width, height, width, height)
   const lua = spawn('luajit', [REL + 'host.lua', REL, language, hdr]), lines = readline.createInterface({ input: lua.stdout })[Symbol.asyncIterator](), log = []

@@ -4,12 +4,14 @@ const HERE = path.dirname(new URL(import.meta.url).pathname), DATA = (process.en
 const { chromium } = createRequire(DATA + '/node/')('playwright-core')
 const OWN = HERE + '/../out/site', TYPES = { '.js': 'text/javascript', '.wasm': 'application/wasm', '.html': 'text/html' }
 const BROWSERS = process.env.HOME + '/.cache/ms-playwright', EXE = `${BROWSERS}/${fs.readdirSync(BROWSERS).filter(n => /^chromium_headless_shell-/.test(n)).sort().at(-1)}/chrome-headless-shell-linux64/chrome-headless-shell`
-export async function open(movie, events, width = 1920, height = 1080) {
+/// The fonts are those the game takes for the language.
+export async function open(movie, events, width = 1920, height = 1080, language = 'English') {
+  const own = `/fonts/${language.toLowerCase()}.gfx`, font = fs.existsSync(OWN + own) ? own : '/fonts/default.gfx'
   const page_html = `<body style="margin:0;background:#4a5a48"><div id=c style="width:${width}px;height:${height}px"></div><script>
 window.RufflePlayer={config:{publicPath:'/',allowScriptAccess:true,autoplay:'on',unmuteOverlay:'hidden',splashScreen:false,scale:'exactFit',letterbox:'off',wmode:'transparent',warnOnUnsupportedContent:false,logLevel:'warn',preferredRenderer:'canvas'}};
 window.events=[];for(const n of ${JSON.stringify(events)})window[n]=(...a)=>{window.events.push([n,...a])};</script><script src=/ruffle.js></script><script>
 onload=()=>{window.p=RufflePlayer.newest().createPlayer();p.style.width='${width}px';p.style.height='${height}px';c.appendChild(p);p.ruffle().load({url:'/${movie}'})}</script>`
-  const server = http.createServer((q, r) => { const f = q.url.split('?')[0]; if (f === '/') { r.setHeader('content-type', 'text/html'); return r.end(page_html) }
+  const server = http.createServer((q, r) => { const asked = q.url.split('?')[0], f = asked === '/gfxfontlib.gfx' ? font : asked; if (f === '/') { r.setHeader('content-type', 'text/html'); return r.end(page_html) }
     const at = [OWN, DATA + '/site'].map(d => d + path.normalize(f)).find(p => fs.existsSync(p)); if (!at) { r.statusCode = 404; return r.end() } r.setHeader('content-type', TYPES[path.extname(at)] || 'application/octet-stream'); r.end(fs.readFileSync(at)) }).listen(0, '127.0.0.1')
   await new Promise(ok => server.on('listening', ok))
   const browser = await chromium.launch({ executablePath: EXE, args: ['--use-gl=swiftshader'] }), page = await browser.newPage({ viewport: { width, height } })
