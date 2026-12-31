@@ -3,7 +3,7 @@ import os,sys,re,shutil,zipfile,xml.dom.minidom
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from movie import FILES as MOVIES
 from view import FILES as VIEWS
-import hands,panel,panelrows,place,weather
+import hands,languages,panel,panelrows,place,weather
 W=place.ROOT
 ID='cinema_lenses'; VERSION='1.8.1'; OUT=f'{W}/mod/out/{ID}'
 T={ # key: (cs, en)
@@ -34,7 +34,7 @@ T={ # key: (cs, en)
 'tab_lens':('Objektiv','Lens'),'tab_drawing':('Kresba','Character'),'tab_flares':('Flares','Flares'),'tab_windows':('Okna','Windows'),'tab_picture':('Obraz','Picture'),'tab_light':('Světlo','Light'),'tab_format':('Formát','Format'),
 'part_flare':('Nastavit','Adjust'),'part_streaks':('Pruhy','Streaks'),'part_ghosts':('Odlesky','Ghosts'),'part_glow':('Záři a posun','Glow and place'),'part_torch':('Baterku','Flashlight'),'part_window':('Nastavit','Adjust'),'part_colour':('Světlo a barvu','Light and colour'),'part_place':('Místo a velikost','Place and size'),'part_light':('Světlo','Light'),'part_key':('Hlavní','Key'),'part_fill':('Doplňkové','Fill'),'part_rim':('Okrajové','Rim'),
 'key_tab':('záložka','tab'),'key_reset':('záložku zpět','reset tab'),'key_reset_all':('vše zpět','reset all'),'key_hide':('skrýt','hide'),'key_mouse':('bez menu','no menu'),'cap_mouse':('Myš','Mouse'),'key_drag':('táhni v obraze','drag in picture'),'window_of':('ze','of'),'key_close':('zavřít','close'),'key_compare':('porovnat','compare'),'key_game':('hra / vypnuto','game / off'),'key_strength':('síla','strength'),'key_end':('konec','end'),
-'no_shaders':('Cinema Lenses: objektivy se nenačetly. Vypni hru a rozbal celý zip znovu do složky hry.','Cinema Lenses: the lenses are not loaded. Close the game and extract the whole zip into the game folder again.'),'old_shaders':('Cinema Lenses: objektivy jsou z jiné verze. Vypni hru, smaž ve složce Engine soubory cinema_lenses a rozbal celý zip znovu.','Cinema Lenses: the lenses are from another version. Close the game, delete the cinema_lenses files in the folder Engine and extract the whole zip again.'),
+'no_shaders':('Cinema Lenses: objektivy se nenačetly. Vypni hru a zkopíruj ze zipu znovu složky Mods a Engine.','Cinema Lenses: the lenses are not loaded. Close the game and copy the folders Mods and Engine from the zip again.'),'old_shaders':('Cinema Lenses: objektivy jsou z jiné verze. Vypni hru, smaž v Engine soubory cinema_lenses a zkopíruj mod znovu.','Cinema Lenses: the lenses are from another version. Close the game, delete the cinema_lenses files in Engine and copy the mod again.'),
 'off':('Bez objektivu','No lens'),'af0':('Střed','Centre'),'af1':('Nahoře','Top'),'af2':('Dole','Bottom'),'af3':('Vlevo','Left'),'af4':('Vpravo','Right'),'af5':('Vlevo nahoře','Top left'),'af6':('Vpravo nahoře','Top right'),'af7':('Vlevo dole','Bottom left'),'af8':('Vpravo dole','Bottom right'),'inf':('Nekonečno','Infinity'),'by_lens':('Podle objektivu','From lens'),'default':('Výchozí','Default'),
 'round':('Kruh','Circle'),'b5':('5 lamel','5 blades'),'b6':('6 lamel','6 blades'),'b8':('8 lamel','8 blades'),'star':('Hvězda','Star'),'heart':('Srdce','Heart'),
 'blue':('Modrá','Blue'),'amber':('Jantarová','Amber'),'source':('Podle světla','Source colour'),'red':('Červená','Red'),'orange':('Oranžová','Orange'),'green':('Zelená','Green'),'violet':('Fialová','Violet'),
@@ -43,6 +43,8 @@ T={ # key: (cs, en)
 GRADES={'teal':('Teal & Orange','Teal & Orange'),'print':('Teplý film','Warm film'),'gold':('Zlatá hodina','Golden hour'),'winter':('Studená zima','Cold winter'),'nordic':('Severská krimi','Nordic noir'),'bleach':('Bleach bypass','Bleach bypass'),'faded':('Vybledlý film','Faded film'),'candle':('Noc při svíčkách','Candlelit night'),'night':('Americká noc','Day for night'),'mono':('Černobílá','Black and white')}
 T|={f'grade_{k}':v for k,v in GRADES.items()}
 STOCK_CZECH={'ui_photomode_Frame':('Formát a mřížka','Frame'),'ui_photomode_CameraRoll':('Náklon kamery','Roll'),'ui_photomode_Display_Sharpening':('Digitální ostrost','Sharpening')}
+#: English names of the rows of the game, the source of the better names in mod/texts.
+STOCK_ENGLISH=dict(re.findall(r'<Row><Cell>(ui_photomode_\w+)</Cell><Cell>.*?</Cell><Cell>(.*?)</Cell>',place.from_game('Localization/English_xml.pak','text_ui_menus.xml')))
 PACK=open(f'{W}/shaders/out_game/lens_pack.lua').read()
 GRADE_IDS=re.findall(r'"(\w+)"',re.search(r'Lens\.colourLooks = \{(.*?)\}',PACK)[1]); assert set(GRADE_IDS)==set(GRADES)
 NAMES={'arcana32':'DZO Arcana 32','arcana45':'DZO Arcana 45','arcana75':'DZO Arcana 75','helios44':'Helios 44-2 58','petzval85':'Petzval 85','xtract24':'DZO X-Tract 18-28'}
@@ -50,17 +52,23 @@ GLASS={'arcana32':32,'arcana45':45,'arcana75':75,'helios44':58,'petzval85':85,'x
 IDS=re.findall(r'\{ id = "(\w+)"',PACK); LENSES=[NAMES[i] for i in IDS]
 TSTOPS=['T1.3','T1.5','T1.8','T2.1','T2.4','T2.8','T3.4','T4','T4.8','T5.6','T8','T11','T16']; FOCALS=[8,12,15,18,21,25,28,32,35,40,45,50,65,75,85,100,135]; DISTANCES=['0.02','0.03','0.05','0.1','0.2','0.3','0.5','0.7','1','1.5','2','3','4','6','10','20']
 for i,n in enumerate(LENSES): T[f'lens{i+1}']=(n,n)
-#: States of the scenes: what the keys F2 and F4 write on the screen. Those with the lens name the chosen one, and each has a form for a wide shot, which stays sharp.
-def state_texts():
-    said={'scene0':('Rozostření: úplně vypnuto','Blur: completely off'),'scene1':('Rozostření ve scénách: podle hry','Blur in scenes: as in the game')}
-    for i,(cs,en) in enumerate([('ultra jemně','ultra subtle'),('jemně','subtle'),('naplno','full')],2):
-        said[f'scene{i}_0']=(f'Rozostření ve scénách: {cs}, ale bez objektivu rozostřuje hra',f'Blur in scenes: {en}, but without a lens the game blurs')
+#: States of the scenes: what the keys F2 and F4 write on the screen, put together by state_texts.
+STATES={'scene0':('Rozostření: úplně vypnuto','Blur: completely off'),'scene1':('Rozostření ve scénách: podle hry','Blur in scenes: as in the game'),
+'strength2':('ultra jemně','ultra subtle'),'strength3':('jemně','subtle'),'strength4':('naplno','full'),
+'scene_lens':('Rozostření ve scénách: {lens} {strength}','Blur in scenes: {lens} {strength}'),'scene_no_lens':('Rozostření ve scénách: {strength}, ale bez objektivu rozostřuje hra','Blur in scenes: {strength}, but without a lens the game blurs'),
+'scene_probe':('{text}. Zmrazený obraz řídí clona.','{text}. The aperture rules a frozen picture.'),'scene_wide':('{text}. Široký záběr zůstává ostrý.','{text}. A wide shot stays sharp.')}
+def state_texts(t):
+    """The messages of one language from its STATES. Those with the lens name the chosen one, and each has a form for a wide shot, which stays sharp."""
+    said={k:t[k] for k in ('scene0','scene1')}
+    for i in (2,3,4):
+        said[f'scene{i}_0']=t['scene_no_lens'].format(strength=t[f'strength{i}'])
         for j,name in enumerate(LENSES,1):
             short='Arcana' if 'Arcana' in name else 'DZO X-Tract' if 'X-Tract' in name else name.split()[0]
-            said[f'scene{i}_{j}']=(f'Rozostření ve scénách: {short} {cs}',f'Blur in scenes: {short} {en}')
-            if 'X-Tract' in name: said[f'scene{i}_probe']=(f'Rozostření ve scénách: {short} {cs}. Zmrazený obraz řídí clona.',f'Blur in scenes: {short} {en}. The aperture rules a frozen picture.')
-    return said|{f'{k}_wide':(f'{cs}. Široký záběr zůstává ostrý.',f'{en}. A wide shot stays sharp.') for k,(cs,en) in said.items() if k!='scene0' and not k.endswith('_probe')}
-T|=state_texts()
+            said[f'scene{i}_{j}']=t['scene_lens'].format(lens=short,strength=t[f'strength{i}'])
+            if 'X-Tract' in name: said[f'scene{i}_probe']=t['scene_probe'].format(text=said[f'scene{i}_{j}'])
+    return said|{f'{k}_wide':t['scene_wide'].format(text=v) for k,v in said.items() if k!='scene0' and not k.endswith('_probe')}
+#: What a translation needs. Names of lenses and numbers with their units are the same everywhere.
+TRANSLATED={k:en for k,(_,en) in (T|STATES).items() if not re.fullmatch(r'lens\d+',k)}
 for i,n in enumerate(TSTOPS): T[f't{i}']=(n,n)
 for n in DISTANCES: T['d'+n.replace('.','_')]=(n.replace('.',',')+' m',n+' m') if float(n)>=.5 else (f'{100*float(n):g} cm',)*2
 for n in FOCALS: T[f'f{n}']=(f'{n} mm',f'{n} mm')
@@ -202,11 +210,18 @@ with zipfile.ZipFile(f'{OUT}/Data/{ID}.pak','w',zipfile.ZIP_STORED) as z:
     for name,data in weather.files().items(): z.writestr(name,data,zipfile.ZIP_DEFLATED,9)
 open(f'{W}/mod/out/{ID}.lua','w').write(lua)
 from xml.sax.saxutils import escape
-#: Texts as the game shows them. In the help of the editor the names of keys stand in <> and get the yellow of the menu.
-TEXTS={k:tuple(re.sub('<(.*?)>',r'<font color="#F6E890">\1</font>',t) for t in v) for k,v in T.items()}
-for lang in ['Chineses','Chineset','Czech','English','French','German','Italian','Japanese','Korean','Polish','Portuguese','Russian','Spanish','Turkish','Ukrainian','Vietnamese']:
-    rows=''.join(f'<Row><Cell>{L(k)}</Cell><Cell>{escape(en)}</Cell><Cell>{escape(cs if lang=="Czech" else en)}</Cell></Row>\n' for k,(cs,en) in TEXTS.items())+''.join(f'<Row><Cell>{k}</Cell><Cell>{escape(en)}</Cell><Cell>{escape(cs if lang=="Czech" else en)}</Cell></Row>\n' for k,(cs,en) in (STOCK_CZECH if lang=="Czech" else {}).items())
+def texts_of(lang):
+    """The texts of the mod in one language and those of the game that the panel names better, both as (key, English, text)."""
+    column=1 if lang!='Czech' else 0; states={k:v[column] for k,v in STATES.items()}; own={k:v[column] for k,v in T.items()}; stock={k:cs for k,(cs,en) in STOCK_CZECH.items()} if lang=='Czech' else {}
+    if lang in languages.TRANSLATIONS: found,stock=languages.read(lang,TRANSLATED); own|={k:v for k,v in found.items() if k in T}; states|={k:v for k,v in found.items() if k in STATES}
+    english=[{k:v[1] for k,v in T.items()}|state_texts({k:v[1] for k,v in STATES.items()}),STOCK_ENGLISH]
+    return [(L(k),english[0][k],text) for k,text in (own|state_texts(states)).items()]+[(k,english[1][k],text) for k,text in stock.items()]
+#: In the help of the editor the names of keys stand in <> and get the yellow of the menu.
+yellow=lambda text: escape(re.sub('<(.*?)>',r'<font color="#F6E890">\1</font>',text))
+for lang in languages.ALL:
+    rows=''.join(f'<Row><Cell>{k}</Cell><Cell>{yellow(en)}</Cell><Cell>{yellow(text)}</Cell></Row>\n' for k,en,text in texts_of(lang))
     with zipfile.ZipFile(f'{OUT}/Localization/{lang}_xml.pak','w',zipfile.ZIP_STORED) as z: z.writestr(f'text_ui_menus__{ID}.xml',f'<Table>\n{rows}</Table>')
 import json
+json.dump(TRANSLATED,open(f'{W}/mod/out/texts.json','w'),ensure_ascii=False,indent=0)
 json.dump({'ids':IDS,'names':LENSES,'tstops':TSTOPS,'focals':FOCALS,'distances':DISTANCES,'cvars':CV,'fx':FX},open(f'{W}/mod/out/menu.json','w'))
 print('built',OUT,'entries',len(out))

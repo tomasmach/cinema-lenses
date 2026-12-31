@@ -4,7 +4,7 @@ blur. In cutscenes and dialogues the lens is on from the start, but its blur is 
 changes to the blur of the game there, a second press switches all blur off. F4 makes our lens
 stronger. Saves are not touched.
 
-The menu of the mod is in English and Czech. In every other language of the game it is in English.
+The menu of the mod is in all 16 languages of the game and follows the language set there.
 Czech guide: CinemaLenses-NAVOD.txt. What changed: CinemaLenses-CHANGELOG.txt.
 
 INSTALL
