@@ -75,7 +75,7 @@ XML=f'''<UIElements name="{PANEL}">
 	<UIElement name="{PANEL}" mouseevents="1" cursor="1">
 		<GFx file="cinema_lenses_panel.gfx" layer="58"><Constraints><Align mode="fullscreen" scale="1" /></Constraints></GFx>
 		<functions>{''.join(FUNCTIONS)}</functions>
-		<events><event name="OnPanel" fscommand="onPanel"><param name="What" type="string" /><param name="Index" type="int" /><param name="Value" type="float" /></event></events>
+		<events><event name="OnPanel" fscommand="onPanel"><param name="What" type="string" /><param name="Index" type="int" /><param name="Value" type="float" /></event><event name="OnPointer" fscommand="onPointer"><param name="What" type="string" /><param name="X" type="float" /><param name="Y" type="float" /><param name="IsOver" type="bool" /></event></events>
 	</UIElement>
 </UIElements>
 '''

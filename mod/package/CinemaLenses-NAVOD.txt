@@ -1,6 +1,7 @@
 CINEMA LENSES pro Kingdom Come: Deliverance II (verze hry 1.5.x)
-Objektivy do fotomódu, filmečků a rozhovorů a na přání i do hraní. Hraní se nemění, dokud
-objektiv nezapneš. Ve filmečcích a rozhovorech je zapnutý od začátku, vypneš ho tam přes F2.
+Objektivy do fotomódu, filmečků a rozhovorů. Při hraní mod žádný objektiv ani rozostření
+nekreslí. Ve filmečcích a rozhovorech je objektiv zapnutý od začátku, ale rozostřuje jen ultra
+jemně. F2 tam přepne na rozostření hry, druhý stisk vypne rozostření úplně. F4 náš objektiv zesílí.
 Savy zůstávají beze změny.
 
 INSTALACE
@@ -24,77 +25,74 @@ MOD RAINLIGHTINGFIX
 Funguje zároveň s tímhle modem, INSTALL ho sám pozná. Když RainLightingFix přidáš,
 aktualizuješ nebo odebereš, spusť INSTALL znovu. Jinak nemusí fungovat okna.
 
-HRANÍ S OBJEKTIVEM
-Hraní má vlastní nastavení, oddělené od fotek. Fotku můžeš přehnat, jak chceš, hraní
-se tím nezmění. A nastavení hraní nemění fotku.
-F2               Přepíná sílu: vypnuto, jemně, naplno. Po spuštění hry je vždy vypnuto.
-Ve fotomódu pod M jsou v záložce Hraní dva řádky. Platí od zavření fotomódu:
-Síla při hraní   Totéž co F2.
-Vzhled při hraní Vyber objektiv a hraje se s ním tak, jak je: T2.1 a výchozí hodnoty.
-                 Na začátku je to Arcana 45.
-  Převzít tuhle fotku   Po zavření fotomódu uloží vzhled fotky pro hraní, i přehnaný.
-                 Bere objektiv, ohnisko, clonu, intenzitu, bokeh, chromatickou aberaci
-                 a vinětu. Nebere ostření, soudek, halation, flares a okna.
-  Uložený z fotky       Naposledy převzatý vzhled. Můžeš od něj přejít na čistý
-                 objektiv a zase zpátky. Dokud nic nepřevezmeš, je to Arcana 45.
-Pamatuje se jeden vzhled z fotky, další převzetí ho přepíše.
-R v záložce Hraní i T vrátí oba řádky na výchozí: vypnuto a Arcana 45. Uložený vzhled
-z fotky při tom nezmizí.
-Nastavení fotky i hraní vydrží i po nahrání pozice. Po vypnutí hry se obojí ztratí a
-začíná se zase s Arcanou 45. Mod nikam na disk nezapisuje.
-Ostří se samo na to, na co se díváš. U lidí na obličej.
-Blízké okolí, ruce a zbraň zůstávají ostré. V boji se rozostření samo vypne a pár
-vteřin po něm vrátí. Menu, mapu a inventář nechává mod být. Flares, halation a okna se
-kreslí jen ve fotomódu a ve zmrazené scéně.
-
 FILMEČKY A ROZHOVORY
-Objektiv je v nich od začátku hry zapnutý naplno (Arcana 45) a má vlastní nastavení. Fotek
-ani hraní se nedotkne. Zaostřuje se tam, kam míří sama hra. V záběru, kde hra nerozostřuje
-nic, se ostří na obličej nebo na střed a rozostření je jen jemné.
-F2               Během filmečku nebo rozhovoru přepíná sílu ve scénách: vypnuto, jemně,
-                 naplno. Zpráva na obrazovce to napíše. Při hraní mění F2 jen hraní.
+Jakmile filmeček nebo rozhovor začne, zapne se v něm sama Arcana 45, ultra jemně. Scény mají
+vlastní nastavení, fotek se nedotkne. Ostří se na obličej, který má ostrý i sama hra. Když žádný
+takový v záběru není, ostří se tam, kam míří hra. V záběru, kde hra nerozostřuje nic, se ostří na
+obličej nebo na střed a rozostření je slabší.
+F2               První stisk zapne původní rozostření hry bez našeho objektivu. Druhý vypne
+                 rozostření úplně. Další stisky přepínají mezi těmi dvěma.
+F4               Přepíná sílu našeho objektivu: ultra jemně, jemně, naplno a zase ultra jemně.
+                 Hra začíná na ultra jemně, první stisk proto přidá na jemně. Když máš
+                 z F2 rozostření hry nebo vypnuto, F4 zapne ultra jemně.
 F3 a pak F1      Zastaví scénu a otevře menu. Co v něm změníš, platí i po druhém F3 pro běžící
-                 scénu a pro všechny další. Je tam i řádek "Síla objektivu ve scénách".
-F4               Porovná náš objektiv, rozostření hry a obraz bez rozostření. Když záběr
-                 rozostření od hry nemá, zpráva to řekne.
-                 V zastavené scéně srovnání skončí, jakmile v menu změníš objektiv
-                 nebo zmáčkneš R, T či F2.
-Naplno rozostří pozadí zhruba stejně jako hra v tom samém záběru, jen s kresbou našeho skla:
-daleké asi o desetinu víc, zeď hned za postavou o něco míň. Jemně je asi na 40 % toho. Kde hra
-rozostřuje jen málo nebo vůbec, je naplno o něco silnější než hra, aby byl objektiv vidět. Náš
-objektiv rozostření hry nahrazuje, nesčítají se. Obličej a ramena drží ostré. V záběru
-zaostřeném dál než asi 40 m ubíráme, aby se nerozpily věci vepředu.
-Silnější rozostření nastavíš clonou nebo řádkem "Intenzita rozostření".
+                 scénu a pro všechny další.
+F2 a F4 fungují v běžící scéně, v zastavené scéně i při hraní. Při hraní jimi vybíráš, co
+bude v dalším filmečku nebo rozhovoru, jen úplně vypnuto platí hned i při hraní. Zpráva na
+obrazovce napíše, co je zapnuté.
+Totéž nastavíš v menu zastavené scény, v záložce Objektiv, řádkem "Síla objektivu ve scénách":
+Úplně vypnuto        Všechno je ostré. Zmizí i rozostření, které dělá sama hra, a to i při hraní.
+                     Jen v menu, při páčení zámků a při kapsářství si ho hra nechá.
+Podle hry            Původní rozostření hry, bez našeho objektivu.
+Arcana ultra jemně   Rozostří asi o polovinu míň než jemně. Takhle začíná každé spuštění hry.
+Arcana jemně         Rozostří asi o polovinu míň než naplno.
+Arcana naplno        Pozadí rozostří zhruba stejně jako hra v tom samém záběru, jen s kresbou
+                     našeho skla: daleké asi o desetinu víc, zeď hned za postavou o něco míň.
+Volby se jmenují Arcana, i když pro scény vybereš jiný objektiv. Zpráva po F4 napíše ten vybraný.
+Když máš úplně vypnuto nebo rozostření podle hry a v zastavené scéně vybereš objektiv nebo změníš
+clonu, ostření, doostření, intenzitu rozostření nebo bokeh, zapne se ultra jemně, aby byla změna
+vidět. Ostatní řádky, třeba okna, barevný profil, světlo nebo počasí, rozostření nikdy nezapnou.
+Soudek, aberace, viněta, flares a halation patří k našemu objektivu, takže se ukážou, až ho
+zapneš přes F4.
+Kde hra rozostřuje jen málo nebo vůbec, je naplno o něco silnější než hra, aby byl objektiv
+vidět. Náš objektiv rozostření hry nahrazuje, nesčítají se. Obličej a ramena drží ostré.
+V záběru zaostřeném dál než asi 40 m ubíráme, aby se nerozpily věci vepředu.
+Rozostření doladíš clonou nebo řádkem "Intenzita rozostření".
 V běžící scéně platí objektiv, clona, intenzita, bokeh a viněta. Ohnisko, ostření, soudek,
-aberace, flares, halation a okna platí jen ve zmrazeném obrazu: úhel i ostrost si v běžící
-scéně určuje hra a zbytek se v pohybu nekreslí.
+aberace, flares, halation, okna, barevný profil a split tone platí jen ve zmrazeném obrazu:
+úhel i ostrost si v běžící scéně určuje hra a zbytek se v pohybu nekreslí.
 Po F3 zůstane obraz stejný jako v běžící scéně a síla se mění i v pauze. Soudek, aberace,
 flares a halation tam proto začínají vypnuté. Když pohneš řádkem flares, zapnou se samy. Když
-v pauze odletíš kamerou, ostří se na obličej nejblíž středu, jinak na střed. R a T vrátí
-vzhled scén včetně síly naplno.
+v pauze odletíš kamerou, ostří se na obličej nejblíž středu, jinak na střed. T vrátí celý
+vzhled scén včetně síly ultra jemně. R vrátí jen otevřenou záložku, sílu tedy v Objektivu.
 Filmečky, které jsou hotové video, mod nemění.
-Po vypnutí hry se nastavení scén ztratí a začíná se zase Arcanou 45 naplno.
+Po vypnutí hry se nastavení scén ztratí a začíná se zase Arcanou 45 ultra jemně.
 
-POROVNÁNÍ
-F4               Přepíná dokola tři obrazy: náš objektiv, rozostření hry na stejné místo a
-                 obraz bez rozostření. Funguje při hraní, ve scénách a ve zmrazené scéně
-                 (F3). Ve fotomódu ne, tam vyber "Bez objektivu".
-                 Mění se jen rozostření. Viněta, aberace, soudek a okna zůstávají ve všech
-                 třech, aby obraz neproblikl. Když máš ve zmrazené scéně zapnuté flares nebo
-                 halation, první F4 je jen vypne, druhé a třetí ukáže další dva
-                 obrazy bez nich a čtvrté je vrátí.
-                 Obraz úplně bez objektivu ukáže F2 na vypnuto.
+ŠIROKÉ ZÁBĚRY
+Když je z postavy vidět víc než asi tři čtvrtiny, rozostření se ve filmečku i rozhovoru samo
+vypne a celý obraz je ostrý. Platí to pro náš objektiv i pro rozostření hry. Ostré jsou
+i široké pohledy bez lidí. Záběr na hlavu a hrudník nebo po pás má rozostření, jaké sis vybral.
+Tmavé rohy a kresba skla zůstávají i v širokém záběru, mizí jen rozostření.
+V zastavené scéně rozhoduje, co je zrovna v obraze: když přiblížíš, rozostření se vrátí. Vrátí se
+i tehdy, když kamerou přiletíš těsně k tomu, co je uprostřed.
+Když v širokém záběru zmáčkneš F2 nebo F4, zpráva připomene, že široké záběry zůstávají ostré.
+U úplně vypnuto to nepíše, tam je ostré všechno.
+Když obličej v blízkém záběru něco na chvilku zakryje, třeba sloup nebo dveře, rozostření zůstane.
+Když filmeček začne rovnou širokým záběrem, první dva snímky může být ještě vidět rozostření hry.
 
 ZMRAZENÍ SCÉNY (ROZHOVORY A FILMEČKY)
 F3               Zastaví čas i zvuk a dá ti volnou kameru a menu jako ve fotomódu. Hra sama
-                 v rozhovorech a filmečcích fotomód nepovolí, tohle je náhrada.
+                 v rozhovorech a filmečcích fotomód nepovolí, tohle je náhrada. Funguje
+                 i při hraní.
                  WASD pohyb, mezerník a C nahoru a dolů, Shift rychleji, myš otáčí, kolečko ostří.
+                 Kamera se zastaví těsně před věcmi a klouže podél nich. Dál než 5 m neodletí.
+                 Když máš ve scéně úplně vypnuto nebo rozostření podle hry, kolečko nic nedělá.
 F1               Ve zmrazené scéně otevře a zavře stejné menu jako ve fotomódu, se záložkami
                  Objektiv, Kresba, Flares, Okna, Obraz, Světlo a Formát. V Objektivu je navíc
-                 zoom, skrytí textů hry a síla objektivu ve scénách. Záložka Hraní tu není.
+                 zoom, skrytí textů hry a síla objektivu ve scénách.
                  Dokud je menu otevřené, myš neotáčí kamerou.
                  Obraz začíná vzhledem scén. Mimo filmeček a rozhovor je vzhled společný
-                 s fotomódem.
+                 s fotomódem, jen úhel záběru zůstane ze hry, dokud nepohneš řádkem Ohnisko.
                  Fungují tu i řádky hry: expozice, kontrast, sytost, ostrost, vyvážení
                  bílé, zrno, denní doba, počasí, slunce, louče a svíčky, poměr stran,
                  mřížka a logo. Druhé F3 je vrátí, jak byly, hodiny hry se neposunou.
@@ -103,18 +101,28 @@ F1               Ve zmrazené scéně otevře a zavře stejné menu jako ve foto
                  a na prostředku, dokud jimi nepohneš, platí hodnoty hry.
                  Druhé F3 vrátí i kameru a zvuk, vzhled objektivu zůstane. Před důležitou
                  scénou si radši ulož hru.
+F4               Mimo filmeček a rozhovor porovnává. V obraze zastaveném při hraní přepíná
+                 dokola náš objektiv, rozostření hry na stejné místo a obraz bez rozostření.
+                 Viněta, aberace, soudek, okna a barevný profil zůstávají ve všech třech, aby obraz
+                 neproblikl.
+                 Když máš zapnuté flares nebo halation, první F4 je jen vypne, druhé a třetí
+                 ukáže další dva obrazy bez nich a čtvrté je vrátí. Srovnání skončí, jakmile
+                 v menu změníš objektiv nebo zmáčkneš R či T. F2 tady nic nedělá.
 
 FOTOMÓD
-Napoprvé je po F1 nasazená Arcana 45 na T2.1 a ostří na obličej. Objektiv, flares a okna si
-pak fotomód pamatuje až do vypnutí hry. Klávesa M otevře menu.
-Menu má osm záložek: Objektiv, Kresba, Flares, Okna, Obraz, Světlo, Formát a Hraní.
+Napoprvé je po F1 nasazená Arcana 45 na T2.1 s ohniskem 21 mm a ostří na obličej. Halation je
+na nule, flares a mřížka jsou vypnuté. Klávesa M otevře menu. F2 a F4 tu nic nedělají.
+Objektiv, flares, okna a barevný profil si fotomód pamatuje pro další fotku, i po nahrání pozice.
+Po vypnutí hry se to ztratí a začíná se zase od začátku. Mod nikam na disk nezapisuje.
+Menu má sedm záložek: Objektiv, Kresba, Flares, Okna, Obraz, Světlo a Formát.
 Q a E            Předchozí a další záložka. Jde na ni i kliknout.
 Šipky, myš       Nahoru a dolů vybírají řádek, doleva a doprava ho mění, držení opakuje.
                  Kolečko mění vybraný řádek.
 Zlatý nápis      Řádek se zlatým nápisem ve Flares, Oknech a Světle přepíná, která část
                  nastavení je pod ním vidět.
 R                Vrátí na výchozí jen otevřenou záložku.
-T                Vrátí na výchozí úplně všechno, ve všech záložkách.
+T                Vrátí na výchozí úplně všechno, ve všech záložkách. Ve fotomódu je to zase
+                 Arcana 45 na 21 mm, halation na nule, flares a mřížka vypnuté.
                  Obraz a Světlo se vrátí na to, co platí ve hře. Sytost, zrno a světla na
                  postavu si hra pamatuje i pro další fotku, dokud je takhle nevrátíš.
 X                Skryje menu, aby byl obraz čistý.
@@ -128,24 +136,46 @@ Původní obraz hry ukáže "Bez objektivu".
 Objektiv         Anamorfické: DZO Arcana 32, 45 a 75.
                  Kulové: Helios 44-2 58 (swirl) a Petzval 85 (ještě silnější swirl,
                  ostrý střed a měkké okraje).
-Ohnisko          Výchozí je ohnisko objektivu, nebo si vyber jiné od 8 do 135 mm. Nahrazuje
-                 zorné pole hry. Po změně objektivu se vrátí na výchozí.
+                 Makro: DZO X-Tract 18-28, sonda na záběry z pár centimetrů. Víc níž.
+Rychlost kamery  100 je rychlost hry, 2 nejpomalejší. Platí pro pohyb i otáčení myší, ve fotomódu
+                 i po F3, s každým objektivem. Shift zůstává rychlejší. Po F3 se zpomalená
+                 kamera rozjíždí i zastavuje měkce a na posledních 20 cm před tím, co je
+                 uprostřed obrazu, ještě zpomalí. Ve fotomódu se rozjede hned a posouvá se
+                 nejmíň asi 3 cm za vteřinu, otáčení zpomalí až na 2. Změna platí od dalšího
+                 stisku klávesy. Na nejpomalejší jízdu použij F3.
+Světlo na objektivu   Malá lampička na konci objektivu, 0 je vypnutá. Svítí asi na metr.
+Ohnisko          Fotomód začíná na 21 mm. Vybrat můžeš 8 až 135 mm, volba "Podle objektivu" je
+                 ohnisko skutečného objektivu. Nahrazuje zorné pole hry. Když vybereš jiný
+                 objektiv, nastaví se jeho vlastní ohnisko. Po F3 se ta volba jmenuje "Výchozí"
+                 a znamená úhel záběru.
 Clona            T1.3 až T16. Nižší číslo rozostří víc. Jde nastavit i clona, kterou
                  skutečný objektiv nemá, třeba Arcana začíná na T2.1.
 Ostření          Obličej / střed ostří na obličej nejblíž středu, a když tam nikdo není, na
-                 střed. Dál je na výběr devět míst podle mřížky, vzdálenosti v metrech a nekonečno.
+                 střed. Dál je na výběr devět míst podle mřížky, vzdálenosti a nekonečno.
+                 2 až 10 cm umí jen DZO X-Tract.
 Doostření        Jemný posun ostrosti blíž nebo dál.
 Intenzita rozostření   Rozostření navíc nad to, co by udělalo skutečné sklo, nebo pod to.
 Náklon kamery    Nakloní obraz do strany.
 Kresba           Bokeh: tvar clony, eliptičnost, swirly bokeh, okraj disku a světla
                  v bokehu. Pod tím soudkové zkreslení, chromatická aberace, viněta a halation.
 Halation         Teplý červenooranžový lem kolem všeho světlého jako na filmu. 0 nic,
-                 100 jemně, 200 výrazně.
+                 100 jemně, 200 výrazně. Začíná na nule.
 Flares           Vypínač, vzhled, intenzita, barva a citlivost na světla. Pod nimi je volba,
                  co dál nastavuješ: pruhy, odlesky uvnitř objektivu, záři kolem světel
                  a posun, nebo baterku, která svítí do objektivu zpoza kraje obrazu. Vzhled mění
                  všechno najednou, posuvníky ho pak jen zesilují nebo zeslabují (100 = podle vzhledu).
+                 Na začátku jsou flares vypnuté. Zapneš je vypínačem, nebo se zapnou samy,
+                 když pohneš kterýmkoli jejich řádkem.
 Obraz            Expozice, vyvážení bílé, kontrast, sytost, digitální ostrost a zrno.
+Barevný profil   V záložce Obraz. Hotové vzhledy celého obrazu: Teal & Orange, Teplý film,
+                 Zlatá hodina, Studená zima, Severská krimi, Bleach bypass, Vybledlý film,
+                 Noc při svíčkách, Americká noc (z dne udělá noc) a Černobílá.
+Síla profilu     100 celý vzhled, 0 nic.
+Split tone       Doprava modrozelené stíny a oranžová světla, doleva teplé stíny a studená
+                 světla. Funguje samotný i s profilem. Profil i split tone jdou na hotový
+                 obraz jako poslední, i přes flares a okna, a nepotřebují objektiv. Bez něj po
+                 nich přijde už jen viněta a chromatická aberace ze hry. Při hraní a v běžících
+                 scénách se nepoužijí. Vzhledy jsou laděné na běžném obrazu, na HDR vyzkoušené nejsou.
 Světlo           Čas, slunce a tři světla na postavu: hlavní, doplňkové a okrajové.
                  "Počasí" změní na fotce oblohu, světlo, mlhu a déšť. "Podle hry" je počasí,
                  které máš ve hře, a po zavření fotomódu se vrátí samo. Po dešti nezůstane
@@ -155,11 +185,38 @@ Světlo           Čas, slunce a tři světla na postavu: hlavní, doplňkové a
                  "Světla na postavu" vypne tři světla fotomódu najednou a zase je vrátí,
                  jak byla. Po R nebo T už staré intenzity nevrátí. Jen ve fotomódu,
                  ve zmrazené scéně ne.
-Formát           Poměr stran, ořez, mřížka a logo.
+Formát           Poměr stran, ořez, mřížka a logo. Mřížka je na začátku vypnutá. Když si ji zapneš,
+                 zůstane i pro další fotky, dokud nezmáčkneš T nebo nevypneš hru.
 
-Helios a Petzval skoro nemají soudek a nemají anamorfní flares ani ovály.
+Helios, Petzval a makro sonda skoro nemají soudek a nemají anamorfní flares ani ovály.
 Soudek a eliptičnost u nich začnou něco dělat až nad 100. Flares se u nich rozsvítí, až když
 vybereš jejich vzhled nebo barvu nebo přidáš baterku.
+
+MAKRO (DZO X-TRACT 18-28)
+Sonda na mince, prsteny, oči, ostří meče nebo pohled mravence přes stůl. Když ji vybereš,
+nastaví se ohnisko 24 mm, clona T8, ostření na střed a rychlost kamery asi na 4. Jiný objektiv
+vrátí clonu, ostření a rychlost, jaké byly předtím. Řádek, kterým mezitím pohneš sám, zůstane.
+Ohnisko si každý objektiv nastaví svoje, na začátečních 21 mm se vrátíš řádkem Ohnisko nebo přes T.
+Po F3 zůstane úhel záběru. Mimo rozhovor si tam můžeš řádkem Ohnisko vybrat třeba 25 mm,
+v rozhovoru ho nech být.
+Nejblíž se dostaneš přes F3, tam kamera dojede asi na centimetr od věcí i od očí. Zpomalená
+zůstane stát tam, kam míříš, jen podél ploch klouže. Před vlasy, čepicí, helmou a oblečením se
+zastaví o pár centimetrů dřív, aby nevlétla dovnitř.
+V rozhovoru to platí jen s ohniskem záběru: když ho změníš nebo přiblížíš, zastaví se kamera
+asi 30 cm před věcmi, u širokých ohnisek i dřív. Když už jsi blíž, sama couvne a po návratu
+k ohnisku záběru se zase vrátí, pokud s ní mezitím nepohneš.
+Na místo doleť radši vyšší rychlostí a zpomal až tam.
+Ve fotomódu (F1) hra drží kameru dál od zdí, stolů a lidí. Pomůže delší ohnisko.
+Plamenem ostření na střed projde až na zeď za ním, tam vyber vzdálenost v centimetrech.
+Ostré je jen pár milimetrů. Víc jich dostaneš clonou T11 a T16 nebo když kousek odjedeš.
+Hodně zblízka je vidět, kde hře dochází detaily. Nejlíp vychází zbraně, zbroj, látky a tváře.
+Na bělmu oka jsou úplně zblízka vidět hranaté plošky, ty kreslí sama hra. Když o pár centimetrů
+odjedeš, skoro zmizí.
+Sonda má ve zmrazené scéně rozostření jen podle clony a řádku Intenzita rozostření, F4 ho tam
+nemění. Když přiletíš k něčemu blíž než asi na půl metru, zůstane rozostření zapnuté, i kdyby za
+tím bylo vidět celou postavu. F2 funguje jako jindy. V běžícím filmečku nebo rozhovoru je obraz se
+sondou skoro celý ostrý, na ty se vrať k jinému objektivu.
+Okna, barevný profil i lampička se sondou fungují dohromady.
 
 BEZ OBJEKTIVU
 Stejné řádky ovládají obyčejnou kameru hry. Dokud se jich nedotkneš, je to původní obraz.
@@ -182,9 +239,17 @@ Vzhled           Světlo na obličej, Tmavší pozadí, Teplá lampa, Chladná o
                  světlo. Nastaví celé okno a dál ho můžeš ladit.
 Nastavit         Přepíná řádky pod sebou: světlo a barva, nebo místo a velikost.
 
-Okna myší: klávesa O ve fotomódu i ve zmrazené scéně (F3).
+Okna myší: v záložce Okna je tvar vidět přímo v obraze a chytíš ho vedle menu myší. Platí to
+ve fotomódu i ve zmrazené scéně (F3). Co se pod kurzorem rozsvítí, to se stiskem chytí.
+Uvnitř okna      Posun. U přechodu táhni za jeho čáru.
+Okraj a body     Bod na straně nebo okraj mění šířku či výšku, bod v rohu obojí najednou.
+Tenká čára       Ukazuje, kde končí měkký okraj. Tažením ho roztáhneš nebo zúžíš.
+Kroužek          Kroužek na tyčce okno natočí.
+Klik             Klik do jiného zapnutého okna ho vybere. Leží-li okna přes sebe, klikni znovu.
+Čáry na fotce nebudou: zmizí s menu, v jiné záložce i po X.
+
+Klávesa O menu schová a nechá v obraze jen okno. Myš funguje stejně a k ní:
 1 až 4           Vybere okno a vypnuté zapne.
-Myš              Posouvá okno. Levé tlačítko ho posadí pod kurzor.
 Kolečko          Velikost, se Shiftem šířka, s Ctrl výška, s F měkkost okraje.
 Q a E            Natočení, jde i pravým tlačítkem a myší.
 Nahoru a dolů    Expozice.
@@ -201,7 +266,7 @@ Velký oválný bokeh: Arcana 75, T2.1, postava 1,5 až 2 m od kamery, světla d
 Swirly bokeh:       Helios 44-2, T2.1, postava uprostřed, za ní listí proti nebi.
 Portrét ve víru:    Petzval 85, T2.4, obličej uprostřed, za ním listí nebo světla.
 Soudek:             Arcana 32 s ohniskem 25 mm, T5.6, rovné trámy nebo ulice.
-Flares:             Arcana 32, silné světlo proti tmavému pozadí.
+Flares:             Arcana 32, zapnuté flares, silné světlo proti tmavému pozadí.
 Při pohybu kamery se kreslí rychlejší náhled, plná kvalita naskočí po zastavení.
 Funguje i na širokých monitorech 21:9 a 32:9.
 
@@ -209,72 +274,142 @@ Názvy skel jen popisují, čím se vzhled inspiruje. Mod nemá s výrobci nic s
 
 
 CINEMA LENSES for Kingdom Come: Deliverance II (game version 1.5.x)
-Lenses for photo mode, cutscenes and dialogues and, if you want, for playing. In cutscenes and
-dialogues the lens is on from the start, F2 there switches it off. Saves are not touched.
+Lenses for photo mode, cutscenes and dialogues. While you play the mod draws no lens and no blur.
+In cutscenes and dialogues the lens is on from the start, but its blur is ultra subtle. F2 changes to
+the blur of the game there, a second press switches all blur off. F4 makes our lens stronger. Saves
+are not touched.
 
 INSTALL: close the game, extract the zip into the game folder (next to Bin, Data and
 Engine), run CinemaLenses-INSTALL.bat. In game press F1, then M.
 UPDATE: extract the new zip over the old version and run INSTALL again. Run INSTALL also after a
 game update, after verifying files in Steam and after any change of the mod RainLightingFix.
 
-PHOTO MODE (F1): the first time it starts with the Arcana 45 at T2.1, focused on the face. After
-that it keeps your lens, flares and windows until you close the game.
-M opens the menu. It has eight tabs: Lens, Character, Flares, Windows, Picture, Light, Format and
-Playing.
+PHOTO MODE (F1): the first time it starts with the Arcana 45 at T2.1 and 21 mm, focused on the face.
+Halation is at 0, flares and the grid are off. After that it keeps your lens, flares, windows
+and colour profile until you close the game. F2 and F4 do nothing here.
+M opens the menu. It has seven tabs: Lens, Character, Flares, Windows, Picture, Light and Format.
 Q and E          Previous and next tab, a click works too.
 Arrows, mouse    Choose a row and change it. The wheel changes the chosen row.
 Golden label     In Flares, Windows and Light this row picks which settings are shown below it.
 R                Resets the open tab.
-T                Resets everything in all tabs. Picture and Light return to the values of the
-                 game. It remembers saturation, grain and the lights on the character for the
-                 next photo until you reset them.
+T                Resets everything in all tabs. In photo mode that is again the Arcana 45 at
+                 21 mm, no halation, flares and grid off. Picture and Light return to the
+                 values of the game. It remembers saturation, grain and the lights on the
+                 character for the next photo until you reset them.
 X                Hides the menu.
 M or Esc         Closes the menu, M opens it again. A second Esc leaves photo mode.
 E takes the picture only while the menu is closed or hidden.
 A slider that starts at 100 is the real lens there, in Flares the chosen look. Lower is weaker,
 higher is exaggerated.
 
-Lens             Lens, focal length, aperture, focus, blur intensity and roll.
+Lens             Lens, focal length, aperture, focus, blur intensity and roll. Photo mode starts
+                 at 21 mm. Another lens brings its own focal length, "From lens" is the one of
+                 the real lens. After F3 that choice is called "Default" and means the angle of
+                 the shot.
+                 "Camera speed" slows moving and turning, in photo mode and after F3, with every
+                 lens: 100 is the speed of the game, 2 the slowest. Shift stays faster. After F3
+                 a slowed camera starts and stops softly and gets slower still on the last 20 cm
+                 before what is in the middle. Photo mode starts at once and does not move slower
+                 than about 3 cm a second, turning does; a change counts from the next key press.
+                 "Light on the lens" is a small lamp at the end of the lens, 0 is off.
 Character        Shape of the bokeh, barrel distortion, chromatic aberration, vignette and
-                 halation, a warm red edge around everything bright, as on film.
+                 halation, a warm red edge around everything bright, as on film. It starts at 0.
 Flares           Switch, look, intensity, colour and light sensitivity, below them streaks,
-                 ghosts, glow and a flashlight that shines into the lens. Helios and Petzval
-                 show flares only after you pick a look or a colour or add the flashlight.
+                 ghosts, glow and a flashlight that shines into the lens. Helios, Petzval and
+                 the probe show flares only after you pick a look or a colour or add the
+                 flashlight.
+                 Flares are off at first. Use the switch, or change any of their rows and they
+                 switch on by themselves.
 Picture          Exposure, white balance, contrast, saturation, sharpening and grain.
+Colour profile   In the tab Picture. Ready looks for the whole picture: Teal & Orange, Warm film,
+                 Golden hour, Cold winter, Nordic noir, Bleach bypass, Faded film, Candlelit
+                 night, Day for night, and Black and white.
+Profile strength 100 is the whole look, 0 none of it.
+Split tone       To the right teal shadows and orange highlights, to the left warm shadows and
+                 cool highlights. It works alone or together with a profile. Both are applied last,
+                 over the flares and the windows, and need no lens. Without one only the vignette
+                 and the chromatic aberration of the game come after them. Playing and running
+                 scenes stay without them. The looks were made on a normal screen and have not
+                 been tried in HDR.
 Light            Time, weather, sun and three lights on the character. "Weather" changes the
                  sky, the light, fog and rain of the photo. "From the game" is the weather you
                  have, it comes back by itself when photo mode closes. "Lights on the character"
                  switches all three, "Torches and candles" the fires and lamps of the world.
-Format           Aspect ratio, crop, grid and logo.
+Format           Aspect ratio, crop, grid and logo. The grid is off at first. Once you switch it on
+                 it stays for later photos until you press T or close the game.
 "No lens" shows the picture of the game. Focal length then replaces the field of view, and above
 100 blur intensity, chromatic aberration and vignette add the effects of the game.
 
+MACRO: the DZO X-Tract 18-28 is a probe for coins, rings, eyes, the edge of a sword or an ant's
+view over a table. Choosing it sets 24 mm, T8, focus on the centre and a camera speed of about 4;
+another lens brings back the aperture, focus and speed from before, except for a row you have moved
+yourself. Every lens sets its own focal length, the row Focal length or T returns the 21 mm of the
+start. After F3 the angle of the shot stays. Outside a dialogue you can pick 25 mm there, in a
+dialogue leave it alone. You get closest after F3, where the camera stops only about a centimetre
+from things and eyes, and some centimetres before hair, hats, helmets and clothes. In a dialogue that
+needs the angle of the shot: with another focal length or zoom it stops some 30 cm away, with wide
+ones even earlier. If it is closer already it steps back, and returns with the angle of the shot
+unless you have moved it.
+In photo mode (F1) the game keeps the camera further from walls, tables and people; a longer
+focal length helps.
+Only some millimetres are sharp, T11 and T16 give more. Distances of 2 to 10 cm belong to this
+lens alone; use them for flames, which the focus on the centre looks through.
+Very close to an eye its white shows angular patches. The game itself draws them, some centimetres
+further back they almost disappear.
+In a frozen scene the blur of the probe follows only the aperture and the blur intensity, F4 does not
+change it there, F2 works as always. Closer than about half a metre to something the blur stays on,
+even when a whole body is visible behind it. A running cutscene or dialogue is almost sharp with the
+probe, so go back to another lens for those. Windows, colour profile and the lamp work together with it.
+
 WINDOWS: soft masks as in DaVinci Resolve, in the Windows tab, also without a lens. There are
 four and all apply at once. Pick a window, then a shape or a ready look, then adjust its light
-and colour or its place and size. "All windows" hides and returns all of them. O edits them by
-mouse, the keys are shown on the screen. The looks for a face place themselves on it once, when
-you choose them. The outline goes after 2 seconds, so wait for that before you take the picture.
+and colour or its place and size. "All windows" hides and returns all of them. The outline
+in the picture can be dragged by mouse while the tab is open: inside it moves the window, the edge
+and the dots change the size, the thin line is the end of the soft edge, the ring on the stick
+turns it. Click another window to pick it. O does the same without the menu and shows its keys on
+the screen. The outline is never in the photo. The looks for a face place themselves on it once,
+when you choose them.
 Windows stay for the next photo, R in this tab clears all four.
 
-PLAYING WITH THE LENS: F2 goes round off, subtle, full. It is off when the game starts. Playing
-has its own settings, so an exaggerated photo does not change it. The Playing tab in photo mode
-has the strength and "Look while playing". Pick a lens as it is, or "Take over this photo" to
-save the look of the photo for playing once you close photo mode. "Saved from photo" brings that
-look back later. One look is kept. R in this tab and T return to off and the Arcana 45, the saved
-look stays. Everything is forgotten when the game is closed.
-The blur leaves by itself in a fight and in menus. Flares, halation and windows are drawn only in
-photo mode and in the frozen picture.
-
-COMPARE: F4 goes round our lens, the blur of the game and no blur, while playing and in scenes.
-Only the blur changes: vignette, aberration, distortion and windows stay in all three. If flares or
-halation are on in the frozen picture, the first F4 only takes them away, the next ones compare
-without them and the last one brings them back. F2 set to off shows the picture without the lens.
-CUTSCENES AND DIALOGUES: the lens is on at full strength and has its own settings. F2 during a scene
-goes round off, subtle, full for scenes only. F3 freezes the scene, F1 opens the menu, and what
-you change there stays for the running scene and for later ones. Lens, aperture, blur intensity,
-bokeh and vignette apply while a scene runs; focal length, focus, distortion, aberration, flares,
-halation and windows only in the frozen picture. The frozen picture starts exactly like the
-running one, so distortion, aberration, flares and halation are off there until you change them.
+CUTSCENES AND DIALOGUES: the Arcana 45 is on from the start, ultra subtle. Scenes have their own
+settings, photos are not changed. The focus is on the face the game itself keeps sharp, without
+one it is where the game focuses.
+F2               The first press gives the original blur of the game without our lens, the second
+                 switches all blur off. After that it goes between these two.
+F4               Strength of our lens: ultra subtle, subtle, full and round again. The game starts
+                 at ultra subtle, so the first press gives subtle. After F2 it begins at ultra
+                 subtle.
+Both keys work in a running scene, in a frozen scene and while you play, where they choose what the
+next scene will have. A message on the screen names the choice. It lasts until you close the game.
+Off also takes away the blur the game itself makes, at once and while you play too. Only menus, lock
+picking and pickpocketing keep it. Subtle blurs about half as much as full, ultra subtle about half
+as much as subtle. Full blurs the background about as much as the game does.
+WIDE SHOTS: when more than about three quarters of a body is visible, the blur in a scene goes away
+by itself and the whole picture is sharp, with our lens and with the blur of the game. Wide views
+without people are sharp too. A shot of the head and chest or down to the waist has the blur you
+chose. Dark corners and the look of the glass stay. In a frozen scene the picture you see decides,
+so zooming in brings the blur back, and so does flying right up to what is in the middle. A key
+pressed in a wide shot tells you that it stays sharp, except at off, where everything is. A face
+that something covers for a moment keeps the blur of its close shot. When a cutscene begins with a
+wide shot, its first two frames may still have the blur of the game.
+FROZEN SCENE: F3 freezes a scene with its sound and frees the camera, F1 opens the menu and a
+second F3 goes on. What you change in the menu stays for the running scene and for later ones. The
+row "Lens strength in scenes" in the Lens tab has the same five choices as the keys: off, the blur
+of the game, ultra subtle, subtle and full. R in that tab and T return it to ultra subtle.
+Choosing a lens or changing the aperture, focus, blur intensity or bokeh there while the row is at
+off or at the blur of the game sets it to ultra subtle, so that you see the change. All other rows,
+such as windows, colour profile, light or weather, never switch the blur on. Distortion, aberration,
+vignette, flares and halation belong to our lens, so they show once F4 has switched it on. The wheel
+focuses only while our lens is on.
+Lens, aperture, blur intensity, bokeh and vignette apply while a scene runs; focal length, focus,
+distortion, aberration, flares, halation, windows, colour profile and split tone only in the frozen
+picture. The frozen picture starts exactly like the running one, so distortion, aberration, flares
+and halation are off there until you change them.
 The frozen menu also has the rows of the game, the weather too, except the three lights on the
 character and the crop; all of them return with the second F3.
+F3 works while you play as well. That picture shares the look of photo mode, but keeps the angle of
+the game until you change the focal length. Only there F4 compares our lens, the blur of the game
+and no blur, and F2 does nothing. Only the blur changes: vignette, aberration, distortion, windows
+and colour profile stay in all three. If flares or halation are on, the first F4 only takes them
+away, the next ones compare without them and the last one brings them back.
 UNINSTALL: CinemaLenses-UNINSTALL.bat.

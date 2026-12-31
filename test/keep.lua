@@ -1,7 +1,7 @@
 -- keep.lua HERE LANGUAGE sdr|hdr x : photo mode keeps the rows of the engine that were changed. A later visit shows them, R and T return the values of the game
 local items, selected = {}, nil
 ALONE = function(element, name, a, b, c, d, e, f)
-	if element == "CinemaLensesPanel" then return name == "IsReady" and "1" or nil end
+	if element == "CinemaLensesPanel" or element == "CinemaLensesHands" then return name == "IsReady" and "1" or nil end
 	if name == "ClearAll" then items = {} elseif name == "AddValueButton" then items[a] = { v = d, min = e, max = f }
 	elseif name == "AddChoicesButton" then items[a] = { v = 0 } elseif name == "SetGroup" then items[a] = {} elseif name == "SelectButton" then selected = a
 	elseif name == "SetChoice" and items[a] then items[a].v = c elseif name == "SetValue" and items[a] then items[a].v = math.max(items[a].min, math.min(items[a].max, c))

@@ -1,5 +1,57 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
+1.8.0
+- Okna myší přímo v obraze. V záložce Okna je tvar okna vidět v obraze vedle menu a chytíš ho
+  myší: uvnitř ho posuneš, za okraj a body změníš velikost, za tenkou čáru měkkost okraje a za
+  kroužek ho natočíš. Kliknutím vybereš jiné okno. Funguje ve fotomódu i ve scéně zastavené
+  přes F3. Klávesa O nechá v obraze jen okno, bez menu. Samotný pohyb myši už oknem nehýbe.
+- Barevné profily. V záložce Obraz vybereš jeden z deseti hotových vzhledů, třeba Teal & Orange,
+  Teplý film nebo Americkou noc, a nastavíš jeho sílu. Pod ním je Split tone, který barví zvlášť
+  stíny a zvlášť světla. Obojí funguje i bez objektivu a ve scéně zastavené přes F3. Při hraní
+  a v běžících scénách se nepoužijí. Vzhledy jsou laděné na běžném obrazu, na HDR vyzkoušené
+  nejsou.
+- Nový objektiv DZO X-Tract 18-28: makro sonda na mince, prsteny, oči nebo ostří meče. Ostří na
+  pár centimetrů. Nejblíž, asi na centimetr, se s ní dostaneš po F3. V rozhovoru jen s ohniskem
+  záběru, s jiným se kamera zastaví asi 30 cm před věcmi. Ve fotomódu drží hra kameru dál od zdí
+  a lidí sama.
+- Ve zmrazené scéně (F3) se věci zblízka už nerozřezávají, s žádným objektivem. Kamera do nich
+  ani nevletí: zastaví se před nimi nebo po nich klouže. Platí to i pro lidi, jejich vlasy,
+  čepice a oblečení.
+- Rychlost kamery: nový řádek v záložce Objektiv zpomalí pohyb i otáčení až na 2 procenta,
+  ve fotomódu i po F3. Po F3 kamera těsně před věcmi ještě zpomalí. Makro sonda ji zpomalí
+  sama, jiný objektiv ji zase vrátí.
+- Světlo na objektivu: malá lampička na konci objektivu, když je zblízka tma.
+- Ostření má nově i 20 a 30 cm, makro sonda 2 až 10 cm.
+- Menu už neztrácí rychlá kliknutí. Dřív z šesti rychlých kliknutí na vypínač platila jen tři.
+- Nápověda kláves dole v menu je větší, a když se nevejde na jeden řádek, má dva.
+- Ve filmečcích a rozhovorech je rozostření od začátku ultra jemné a zapne se samo, jakmile
+  scéna začne. Dřív začínalo naplno. Ultra jemně rozostří asi o polovinu míň než dosavadní jemně.
+- Široké záběry jsou celé ostré. Když je z postavy vidět víc než asi tři čtvrtiny, rozostření
+  se samo vypne, naše i to od hry. Ostré jsou i široké pohledy bez lidí. Tmavé rohy zůstávají.
+- Obličej v rozhovoru a filmečku už nezůstane rozmazaný. Hra v některých záběrech ostří vedle
+  obličeje a schová to, náš objektiv teď ostří přímo na něj.
+- F2 přepíná rozostření hry a úplně vypnuto. První stisk zapne rozostření hry, druhý vypne
+  všechno.
+- F4 přepíná sílu našeho objektivu: ultra jemně, jemně, naplno. Po spuštění hry je ultra
+  jemně, první stisk proto přidá na jemně.
+- F2 a F4 fungují v běžící i zastavené scéně. Při hraní vybírají, co bude v další scéně, jen
+  úplně vypnuto platí hned i při hraní. Menu, páčení zámků a kapsářství si rozostření hry
+  nechají. Volba platí do vypnutí hry.
+- Při hraní už mod žádný objektiv ani rozostření nekreslí. Záložka Hraní zmizela, menu má
+  sedm záložek.
+- Fotomód začíná čistý: Arcana 45 na 21 mm, halation na nule, flares a mřížka vypnuté.
+  Vrátí se k tomu i přes T.
+- Vypnuté flares se ve fotomódu zapnou samy, když pohneš kterýmkoli jejich řádkem.
+- "Síla objektivu ve scénách" v menu zastavené scény má pět možností, stejných jako na
+  klávesách: úplně vypnuto, podle hry, ultra jemně, jemně a naplno. R a T vrátí ultra jemně.
+- Okna a další řádky, které se netýkají rozostření, v zastavené scéně vypnuté rozostření
+  nezapnou. Dřív ho zapnula každá změna okna.
+- Filmeček s rozostřením hry už po druhém F3 na okamžik nepřeblikne do ostra.
+- Vzhled flares "Arcana jemně" se jmenuje "Decentní Arcana", aby se nepletl se silou objektivu.
+- Srovnání tří obrazů přes F4 zůstalo jen v obraze, který zastavíš přes F3 při hraní.
+- F3 stisknuté na konci rozhovoru, těsně než hra zatmí obraz (třeba po placené lekci), už hru
+  nezasekne. Dřív pak nezabrala žádná klávesa, ani druhé F3.
+
 1.7.0
 - Počasí: v záložce Světlo přepneš ve fotomódu i po F3 na jasno, polojasno, oblačno, zataženo,
   mlhu, déšť nebo bouřku. "Podle hry", R nebo konec fotomódu vrátí počasí, jaké bylo.

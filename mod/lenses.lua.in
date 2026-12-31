@@ -3,14 +3,17 @@ local Lens = (function()
 end)()
 
 local DEFAULTS = --@DEFAULTS@
-CinemaLenses = { photo = false, compared = 0, fovScale = 1, idle = {}, last = {}, taken = {} }
+CinemaLenses = { photo = false, compared = 0, fovScale = 1, idle = {}, last = {} }
 local M = CinemaLenses
-for key, value in pairs(DEFAULTS) do M.last[key] = value end
+--- What a photo begins with and returns to: the lens as it is, but wide and without flares and halation. DEFAULTS stay the lens as it is.
+M.photoUsual = setmetatable(--@PHOTO@, { __index = DEFAULTS })
+--- The same for a picture frozen while playing, whose angle stays the one of the view.
+M.stillUsual = setmetatable({ focal = 0 }, { __index = M.photoUsual })
+for key in pairs(DEFAULTS) do M.last[key] = M.photoUsual[key] end
 M.look = DEFAULTS.look
 local C = --@CARRIERS@
 --- Places of the rows of the lens in the photo menu, headings included, from 0.
 local MENU_PLACES = --@MENU_PLACES@
-local PLAY_ROWS = --@PLAY_ROWS@
 --- Variables of the game that have no row of their own in the menu, because a row of the lens drives them.
 local GAME = { view = { cvar = "wh_photomode_CameraFoV" }, chroma = { cvar = "r_ChromaticAberration" }, vignette = { cvar = "wh_ui_photomodeVignetteIntensity" } }
 local GAME_CHROMA_STRONGEST, WIDEST_VIEW = 30, 120
@@ -23,6 +26,19 @@ local FOCALS = --@FOCALS@
 local GLASS = --@GLASS@
 local DISTANCES = --@DISTANCES@
 local AF_POINTS, AF_MARK_SECONDS, STILL_SECONDS = 9, 1.5, 0.15
+--- Whether the camera may be right in front of things: with the probe and whenever a frozen camera flies.
+function M.IsClose(lens)
+	return M.still ~= nil and M.still.hasFlown == true or (M.photo or M.still ~= nil) and M.IsProbe(lens)
+end
+
+--- The probe lens, the only one that focuses closer than 20 cm by its rows.
+function M.IsProbe(lens)
+	local preset = Lens.presets[lens]
+	return preset ~= nil and preset.values.nearest < 0.2
+end
+--- Close to things. face: one closer than this fills the picture, so the focus goes to the point in the middle, an eye for example.
+--- sight: where a ray of a close camera begins.
+M.probe = { face = 0.6, sight = 0.005 }
 local MARKER, MARKER_VALUE = "Dof_CenterWeight", 7
 local SENSOR_HEIGHT = 0.024
 local SHAPES = { [1] = { shape = 0, curvature = 1 }, [2] = { shape = 0, blades = 5, curvature = 0.25 }, [3] = { shape = 0, blades = 6, curvature = 0.25 }, [4] = { shape = 0, blades = 8, curvature = 0.5 }, [5] = { shape = 1 }, [6] = { shape = 3 } }
@@ -54,27 +70,28 @@ function M.Focal(s)
 	return FOCALS[s.focal] or GLASS[s.lens]
 end
 
---- The lens needs the depth of field of the game. Whoever switched it off in the settings gets it back that way afterwards.
-function M.UseBlur(isNeeded)
-	if isNeeded and cvar("r_DepthOfField") < 1 then
-		M.blurBefore = cvar("r_DepthOfField")
-		System.SetCVar("r_DepthOfField", 2)
-	elseif not isNeeded and M.blurBefore then
-		System.SetCVar("r_DepthOfField", M.blurBefore)
-		M.blurBefore = nil
-	end
+--- r_DepthOfField is a setting of the player. The game keeps no setting of that name in its profile, so what the mod holds there ends with the
+--- game at the latest. The value of the player comes back as soon as nobody holds it.
+local function holdBlur()
+	local own = M.blurBefore or cvar("r_DepthOfField")
+	local wanted = M.isSharp and 0 or M.isBlurNeeded and own < 1 and 2 or own
+	M.blurBefore = (M.isSharp or wanted ~= own) and own or nil
+	if cvar("r_DepthOfField") ~= wanted then System.SetCVar("r_DepthOfField", wanted) end
 end
 
---- The picture without any blur when no lens is chosen. A dialogue writes the depth of field of the game in every frame, so it is
+--- The lens needs the depth of field of the game, also of a player who has switched it off.
+function M.UseBlur(isNeeded)
+	if (M.isBlurNeeded or false) == isNeeded then return end
+	M.isBlurNeeded = isNeeded
+	holdBlur()
+end
+
+--- The picture without any blur when no lens is drawn. A dialogue writes the depth of field of the game in every frame, so it is
 --- switched off as a whole.
 function M.ShowSharp(isSharp)
-	if isSharp and not M.sharpBefore then
-		M.sharpBefore = cvar("r_DepthOfField")
-		System.SetCVar("r_DepthOfField", 0)
-	elseif not isSharp and M.sharpBefore then
-		System.SetCVar("r_DepthOfField", M.sharpBefore)
-		M.sharpBefore = nil
-	end
+	if (M.isSharp or false) == isSharp then return end
+	M.isSharp = isSharp
+	holdBlur()
 end
 
 --- Vertical angle on a 24 mm high sensor, the one the camera of the game takes. An anamorphic lens widens only the horizontal
@@ -112,15 +129,21 @@ function M.TellMenu(first, key, value)
 	pcall(UIAction.CallFunction, "Menu", -1, M.CHOICES[key] and "SetChoice" or "SetValue", "Control_" .. (first + MENU_PLACES[key]), 0, value)
 end
 
---- Another lens starts at its own focal length, even when the menu held a different one for the lens before.
+--- Reads the rows and adds what follows from a change: another lens starts at its own focal length, even when the menu held a different one
+--- for the lens before, and a row that shapes the flares switches them on. A reset brings values of its own.
 function M.ReadLens(before)
 	local s = M.ReadMenu()
-	if s.lens ~= before and s.focal ~= 0 then
-		s.focal = 0
-		System.SetCVar(C.focal.cvar, 0)
+	local isReset = M.hasReset or s.window_x == 0 and s.window_y == 0
+	M.hasReset = false
+	if isReset then return s end
+	local function follow(key, value)
+		s[key] = value
+		System.SetCVar(C[key].cvar, value)
 		local first = M.FirstMenuRow()
-		if first then M.TellMenu(first, "focal", 0) end
+		if first then M.TellMenu(first, key, value) end
 	end
+	if s.lens ~= before.lens and s.focal ~= 0 then follow("focal", 0) end
+	if s.flareOn < 1 and before.flareOn < 1 and M.HasNewFlares(s, before) then follow("flareOn", 1) end
 	return s
 end
 
@@ -148,10 +171,9 @@ function M.Moving(fov)
 end
 
 --- Faces: how far people are looked for, how far a face reaches in front of the bone in the head, and how much closer than
---- the head something has to be to hide it.
-local FACE_METRES, FACE_DEPTH, FACE_COVER = 30, 0.09, 0.4
+--- the head something has to be to hide it. The cameras of the game show nothing nearer than NEAR_PLANE, some stand behind a post.
+local FACE_METRES, FACE_DEPTH, FACE_COVER, NEAR_PLANE = 30, 0.09, 0.4, 0.25
 local FACES_SECONDS, PEOPLE_SECONDS = 0.12, 1
-local GLANCES = { { 0, 0 }, { 0.06, 0 }, { -0.06, 0 }, { 0, -0.08 }, { 0.12, -0.05 }, { -0.12, -0.05 }, { 0, 0.07 } }
 local cover = {}
 
 local function headOf(entity)
@@ -159,14 +181,15 @@ local function headOf(entity)
 end
 
 local function isVisible(entity, p, x, y, z, far)
-	local count = Physics.RayWorldIntersection(p, { x = x, y = y, z = z }, 1, ent_static + ent_terrain + ent_rigid + ent_sleeping_rigid, entity.id, player.id, cover)
-	return not count or count == 0 or cover[1].dist > far - FACE_COVER
+	local skip = NEAR_PLANE / far
+	local from, rest = { x = p.x + x * skip, y = p.y + y * skip, z = p.z + z * skip }, 1 - skip
+	local count = Physics.RayWorldIntersection(from, { x = x * rest, y = y * rest, z = z * rest }, 1, ent_static + ent_terrain + ent_rigid + ent_sleeping_rigid, entity.id, player.id, cover)
+	return not count or count == 0 or cover[1].dist > far - NEAR_PLANE - FACE_COVER
 end
 
---- Weight of a face and its distance along the view. While playing the middle of the picture decides; a photo is composed, so
---- there it is a large face that looks towards the camera. widest is the tangent of the largest angle from the middle. 0 when
---- the face is out of view or hidden.
-local function weighFace(entity, p, d, widest, isPhoto)
+--- Weight of a face and its distance along the view. A picture is composed, so it is a large face that looks towards the camera. widest is
+--- the tangent of the largest angle from the middle. 0 when the face is out of view or hidden, with true at the end when it is only covered.
+local function weighFace(entity, p, d, widest)
 	local head = headOf(entity)
 	if not head then return 0 end
 	local x, y, z = head.x - p.x, head.y - p.y, head.z - p.z
@@ -174,25 +197,25 @@ local function weighFace(entity, p, d, widest, isPhoto)
 	if along < 0.35 or along > FACE_METRES then return 0 end
 	local far = math.sqrt(x * x + y * y + z * z)
 	local aside = math.sqrt(math.max(0, far * far - along * along)) / along
-	if aside >= widest or not isVisible(entity, p, x, y, z, far) then return 0 end
+	if aside >= widest then return 0 end
+	if not isVisible(entity, p, x, y, z, far) then return 0, along, nil, nil, true end
 	local look = entity:GetDirectionVector(1)
 	local towards = -(look.x * x + look.y * y) / math.max(0.01, math.sqrt(x * x + y * y))
 	local place = aside / widest
-	local weight = isPhoto and (1 - 0.7 * place * place) * (0.35 + 0.65 * math.max(0, towards)) / along or (1 - place) / (1 + 0.15 * along)
-	return weight, along - FACE_DEPTH * math.max(0, towards)
+	return (1 - 0.7 * place * place) * (0.35 + 0.65 * math.max(0, towards)) / along, along - FACE_DEPTH * math.max(0, towards), place, towards
 end
 
-function M.FaceDistance(people, widest, isPhoto)
+function M.FaceDistance(people, widest)
 	local p, d = System.GetViewCameraPos(), System.GetViewCameraDir()
 	local best, chosen, subject = 0, nil, nil
 	for _, entity in ipairs(people) do
-		local weight, along = weighFace(entity, p, d, widest, isPhoto)
+		local weight, along = weighFace(entity, p, d, widest)
 		if weight > best then best, chosen, subject = weight, along, entity end
 	end
 	return chosen, subject
 end
 
---- Everybody around the camera. Asking the game takes some milliseconds, so photo mode does it once a second and playing never.
+--- Everybody around the camera. Asking the game takes some milliseconds, so it is done once a second.
 function M.PeopleAround()
 	local people = {}
 	for _, entity in ipairs(System.GetEntitiesInSphere(System.GetViewCameraPos(), FACE_METRES) or {}) do
@@ -201,42 +224,37 @@ function M.PeopleAround()
 	return people
 end
 
---- The face for photo mode, looked up a few times a second.
+--- The face for a photo or a shot, looked up a few times a second, but not from the eyes of the player while the camera gets its near end.
 function M.PhotoFace(fov)
 	local now = os.clock()
+	if M.still and M.still.take then return M.face end
 	if not M.people or now - M.peopleAt > PEOPLE_SECONDS then
 		M.people, M.peopleAt = M.PeopleAround(), now
 	end
 	if not M.faceAt or now - M.faceAt > FACES_SECONDS then
 		M.faceAt = now
-		M.face = M.FaceDistance(M.people, math.tan(math.rad(fov) * 0.5) * math.max(1, M.Aspect()), true)
+		M.face = M.FaceDistance(M.people, math.tan(math.rad(fov) * 0.5) * math.max(1, M.Aspect()))
 	end
 	return M.face
 end
 
-local glance = {}
+--- The next value of the focus row. Distances only the probe reaches are left out for the other lenses.
+function M.NextFocus(value, direction)
+	local isProbe, count = M.IsProbe(M.last.lens), AF_POINTS + #DISTANCES + 1
+	repeat value = (value + direction) % count until isProbe or not M.IsProbeFocus(value)
+	return value
+end
 
---- People the player looks at: a few rays around the middle of the picture find them, the last one is kept while in view.
-function M.PeopleInSight()
-	local p, d = System.GetViewCameraPos(), System.GetViewCameraDir()
-	local flat = math.max(0.01, math.sqrt(d.x * d.x + d.y * d.y))
-	local right = { x = d.y / flat, y = -d.x / flat }
-	local up = { x = -d.z * d.x / flat, y = -d.z * d.y / flat, z = flat }
-	local people = { M.subject }
-	for _, ray in ipairs(GLANCES) do
-		local x, y, z = d.x + right.x * ray[1] + up.x * ray[2], d.y + right.y * ray[1] + up.y * ray[2], d.z + up.z * ray[2]
-		local count = Physics.RayWorldIntersection({ x = p.x + x * 0.5, y = p.y + y * 0.5, z = p.z + z * 0.5 }, { x = x * FACE_METRES, y = y * FACE_METRES, z = z * FACE_METRES }, 1, ent_all, player.id, M.HorseId(), glance)
-		local entity = count and count > 0 and glance[1].entity
-			if entity and entity.human and entity ~= player and entity ~= M.subject and entity.actor and not entity.actor:IsDead() then people[#people + 1] = entity end
-	end
-	return people
+function M.IsProbeFocus(value)
+	local metres = DISTANCES[value - AF_POINTS + 1]
+	return value >= AF_POINTS and metres ~= nil and metres < 0.2
 end
 
 --- What the shot was focused on when it was frozen, until the camera flies away.
 function M.FrozenFocus()
 	local still = M.still
 	if not still or not still.shot or still.hasFlown then return nil end
-	return still.shot.metres or still.shot.focus
+	return still.shot.focus
 end
 
 --- Autofocus point 0 to 8 or a distance in metres, the fine trim, and whether the focus bracket is shown right now.
@@ -246,9 +264,11 @@ function M.Focus(s, fov)
 	if M.focusKey and M.focusKey ~= key then M.focusUntil = os.clock() + AF_MARK_SECONDS end
 	M.focusKey = key
 	local isFace = s.focus == AF_POINTS + #DISTANCES
+	local face = isFace and (M.FrozenFocus() or M.PhotoFace(fov)) or nil
+	if face and face < M.probe.face and M.IsClose(s.lens) then face = nil end
 	return {
 		point = isFace and 0 or s.focus < AF_POINTS and s.focus or nil,
-		metres = isFace and (M.FrozenFocus() or M.PhotoFace(fov)) or DISTANCES[s.focus - AF_POINTS + 1],
+		metres = isFace and face or DISTANCES[s.focus - AF_POINTS + 1],
 		trim = s.trim,
 		stop = TSTOPS[s.tstop + 1],
 		moving = M.Moving(fov),
@@ -256,56 +276,17 @@ function M.Focus(s, fov)
 	}
 end
 
---- Looks for playing in the order of the menu: the one saved from a photo, the order to save this photo, then every lens as it is.
-local LOOK_SAVED, LOOK_TAKE = 0, 1
---- What playing takes over from a photo. Focus and distortion do not apply there, flares are not drawn.
-local TAKEN = { "lens", "focal", "tstop", "boost", "shape", "squeeze", "swirl", "edge", "highlight", "chroma", "vignette" }
-
---- Playing has settings of its own in M.game. A photo reaches them only through M.taken, which M.LeavePlayRows fills on request.
-function M.SetPlay(strength, look)
-	local s = {}
-	for key, value in pairs(DEFAULTS) do s[key] = value end
-	if look == LOOK_SAVED then
-		for key, value in pairs(M.taken) do s[key] = value end
-	else
-		s.lens = look - LOOK_TAKE
-	end
-	s.play, s.playLook = strength, look
-	M.game = s
-end
-M.SetPlay(0, LOOK_TAKE + DEFAULTS.lens)
-
 --- Cutscenes and dialogues have a look of their own, with the same rows as a photo. It is on from the start of the game.
---- Its usual values are those of a photo without what a running scene never shows: distortion, aberration, flares and halation.
-M.scene, M.strength = {}, { scene = 2 }
+--- Its usual values are those of the lens without what a running scene never shows: distortion, aberration, flares and halation.
+--- The strength is one of these states: SHARP without any blur, GAME_BLURS as the game draws it, and from ULTRA_SUBTLE to FULL with the lens.
+local SHARP, GAME_BLURS, ULTRA_SUBTLE, FULL = 0, 1, 2, 4
+M.scene, M.strength = {}, { scene = ULTRA_SUBTLE }
 M.sceneUsual = setmetatable({ distortion = 0, chroma = 0, flareOn = 0, halation = 0 }, { __index = DEFAULTS })
 for key in pairs(DEFAULTS) do M.scene[key] = M.sceneUsual[key] end
 
---- What a row of the lens returns to: the look of the scenes in a frozen shot, the real lens everywhere else.
+--- What a row of the lens returns to in a frozen picture.
 function M.Usual(key)
-	return (M.still and M.still.shot and M.sceneUsual or DEFAULTS)[key]
-end
-
---- Keeps the two menu rows for playing at what playing uses. The game remembers them when the menu opens, and its reset key goes
---- back to that.
-function M.ShowPlayRows()
-	for key, name in pairs(PLAY_ROWS) do
-		if cvar(name) ~= M.game[key] then System.SetCVar(name, M.game[key]) end
-	end
-end
-
---- Photo mode has closed: what its rows for playing asked for starts to apply.
-function M.LeavePlayRows()
-	local strength, look = M.asked.play, M.asked.playLook
-	if look == LOOK_TAKE and M.last.lens < 1 then
-		look = M.game.playLook
-		Game.SendInfoText("@ui_lens_taken_none", true, nil, 3)
-	elseif look == LOOK_TAKE then
-		look, M.taken = LOOK_SAVED, {}
-		for _, key in ipairs(TAKEN) do M.taken[key] = M.last[key] end
-		Game.SendInfoText(strength > 0 and "@ui_lens_taken" or "@ui_lens_taken_off", true, nil, 3)
-	end
-	M.SetPlay(strength, look)
+	return (M.still.shot and M.sceneUsual or M.stillUsual)[key]
 end
 
 --- Settings of one window, in the menu below the row that picks the window. Changes of the coloured ones hide the outline: light is
@@ -313,7 +294,7 @@ end
 local WINDOW_ROWS = { "on", "shape", "look", "exposure", "x", "y", "width", "height", "feather", "rotation", "temperature", "saturation", "contrast", "tint" }
 local WINDOW_PLACE = { x = true, y = true, width = true, height = true, feather = true, rotation = true }
 local WINDOW_COLOURS = { on = true, exposure = true, temperature = true, saturation = true, contrast = true, tint = true }
-M.CHOICES = { focal = true, window_all = true, window = true, window_on = true, window_shape = true, window_look = true }
+M.CHOICES = { focal = true, flareOn = true, window_all = true, window = true, window_on = true, window_shape = true, window_look = true }
 --- Choices of the shape row, which come in the order of the shader and start at 0.
 local ELLIPSE, OUTSIDE, FROM_TOP = 0, 1, 4
 --- Ready looks in the order of their row, where 0 is the own setting. One with a face is placed on it.
@@ -376,7 +357,7 @@ M.ClearWindows()
 --- height.
 function M.FaceInPicture(s)
 	local tangent, aspect = math.tan(M.still and System.GetViewCameraFov() * 0.5 or math.rad(cvar("wh_photomode_CameraFoV")) * 0.5), M.Aspect()
-	local _, subject = M.FaceDistance(M.PeopleAround(), tangent * math.max(1, aspect), true)
+	local _, subject = M.FaceDistance(M.PeopleAround(), tangent * math.max(1, aspect))
 	local head = subject and headOf(subject)
 	if not head then return nil end
 	local p, d, up = System.GetViewCameraPos(), System.GetViewCameraDir(), System.GetViewCameraUpDir()
@@ -420,6 +401,7 @@ function M.SetWindow(key, value, s)
 	end
 	if isNew and not look and not WINDOW_PLACE[key] and w.shape < FROM_TOP then M.PlaceOnFace(w, WINDOW_LOOKS[1].width, WINDOW_LOOKS[1].height, s) end
 	M.outlineUntil = not WINDOW_COLOURS[key] and os.clock() + OUTLINE_SECONDS or nil
+	if WINDOW_COLOURS[key] and key ~= "on" then M.hands.Rest() end
 end
 
 --- Brings the rows to what the script holds. Only a row that differs is written, so one under the mouse stays with the mouse.
@@ -517,6 +499,7 @@ function M.Enter()
 	M.screenSwitch, M.focusKey, M.focusUntil, M.fovScale, M.cameraFov, M.hadGameBlur = nil, nil, nil, 1, nil, false
 	M.people, M.faceAt, M.face = nil, nil, nil
 	M.sent, M.outlineUntil, M.canDrawWindows = {}, nil, M.ShaderProblem() == nil
+	M.hands.isBroken = false
 	for key, c in pairs(C) do
 		if c.cvar then
 			M.saved[c] = M.idle[c.cvar]
@@ -526,7 +509,6 @@ function M.Enter()
 		end
 	end
 	for _, c in pairs(GAME) do M.saved[c] = M.idle[c.cvar] end
-	M.ShowPlayRows()
 	M.panel.Forget()
 	UIAction.ShowElement(EDIT_KEYS, 0)
 end
@@ -539,10 +521,14 @@ function M.Leave()
 		if type(target) == "table" then System.SetCVar(target.cvar, value) else set(target, value) end
 	end
 	for name in pairs(M.sent) do M.SetExact(name, M.saved[name] or 0) end
+	local own = M.saved[SCREEN_SWITCH] or 0
+	M.SetExact(SCREEN_SWITCH, own > SAME_VALUE and own or 0)
+	M.SendTint(nil)
 	M.SendGlass(nil)
 	M.SendFlares(nil)
 	M.ShowSharp(false)
 	M.UseBlur(false)
+	pcall(M.DriveRig)
 end
 
 --- Writes a parameter the game smooths over time: the first write moves its target, the second one, with smoothing off, the
@@ -561,9 +547,10 @@ function M.SendCode(name, value)
 	M.SetExact(name, value)
 end
 
---- The edited window has its outline while it is edited by hand, while one of its places is chosen in the menu of a frozen scene and
---- for a moment after such a change in the photo menu.
+--- Outline drawn by the shader, for the older menus and for a game where the movie with the handles does not answer: while the window is
+--- edited by hand, while one of its places is chosen in the menu of a frozen scene and for a moment after such a change in the photo menu.
 function M.IsOutlined()
+	if M.hands.isShown then return false end
 	return M.edit ~= nil or M.IsPlacingStill() or os.clock() < (M.outlineUntil or 0)
 end
 
@@ -595,6 +582,21 @@ function M.SendWindows(isShown)
 		end
 	end
 	return hasWindow
+end
+
+--- The colour profile and the split tone travel in the colour tint of the full-screen pass, a few steps of a millionth above its neutral 1, 1, 1,
+--- so that the shader of the game would show nothing of them. Scripts can write the tint but not read it. The game itself never moves it.
+M.tint = { name = "clr_VisualArtifacts_ColorTint", neutral = { x = 1, y = 1, z = 1 } }
+
+--- Sends the profile and the split tone of these rows, or without rows makes the tint neutral again. Returns whether the shader has
+--- something to draw. While playing it is never called with rows.
+function M.SendTint(s)
+	local tint = M.tint
+	local code = s and M.canDrawWindows and Lens.tint(s.grade, s.gradeStrength, s.splitTone) or nil
+	local wanted, sent = code or tint.neutral, tint.sent or tint.neutral
+	if wanted.x ~= sent.x or wanted.y ~= sent.y or wanted.z ~= sent.z then M.SetExact(tint.name, wanted) end
+	tint.sent = code
+	return code ~= nil
 end
 
 --- Starts or stops the full-screen pass of the game, which this interlacing far below the visible starts.
@@ -650,7 +652,7 @@ function M.DriveGame(chroma, vignette)
 	end
 end
 
---- The picture without a lens, with windows on it when screen holds the code that lets the shader draw only them. Untouched rows
+--- The picture without a lens, with windows and the colour profile on it when screen holds the code that lets the shader draw only them. Untouched rows
 --- leave it as the game draws it, blur, aberration and vignette then come from the game. A comparison ignores the rows.
 function M.ApplyStock(s, fov, screen)
 	M.SendGlass(nil)
@@ -676,8 +678,6 @@ function M.NeedsPhotoGlass(s, focus)
 	return false
 end
 
-M.weakestBlur = 0.05
-
 --- A frozen picture with flares or halation is compared without them, because the blur of the game cannot have them. The comparison then
 --- begins with one more step, the lens alone.
 M.lensAlone = 3
@@ -687,11 +687,9 @@ function M.HasGlow(s)
 end
 
 --- What the comparison shows: 0 the lens, 1 the blur of the game, 2 no blur. All three have the glass of the lens, so that only the
---- blur changes. The game draws no glass where it blurs nothing, there the first picture is the one without blur too.
-function M.ComparedPicture(shot)
-	if M.compared == M.lensAlone then return 0 end
-	if M.compared == 1 and (M.photo or shot and (shot.amount or 0) < M.weakestBlur) then return 2 end
-	return M.compared
+--- blur changes.
+function M.ComparedPicture()
+	return M.compared == M.lensAlone and 0 or M.compared
 end
 
 --- The lens with the lowest step of the blur, which the shader takes as none. Its glass is not to be sent: it lacks the focus bracket.
@@ -709,12 +707,13 @@ function M.Apply(s)
 	local focal, cameraFov = M.Focal(s), M.cameraFov or M.ScaleFov(shown, 1 / M.fovScale)
 	M.cameraFov = focal and cameraFov or nil
 	local fov = M.still and M.StillFov(s) or focal and M.FovOfFocal(focal) or cameraFov
-	local blur = M.still and M.FrozenBlur(s, fov) or Lens.blurStrength(fov, TSTOPS[s.tstop + 1] or 2.8, M.Boost(s.boost))
+	local kept = M.KeptBlur(M.still and M.still.shot, fov)
+	local blur = (M.still and M.FrozenBlur(s, fov) or Lens.blurStrength(fov, TSTOPS[s.tstop + 1] or 2.8, M.Boost(s.boost))) * kept
 	local focus = M.Focus(s, fov)
-	focus.scene = M.still ~= nil and M.still.shot ~= nil
+	focus.scene = M.still ~= nil and M.still.shot ~= nil and not M.IsProbe(s.lens)
 	focus.game = focus.scene and not M.NeedsPhotoGlass(s, focus)
 	local built = Lens.build(s.lens, M.Modifiers(s), blur, focus, M.Aspect())
-	local picture = M.ComparedPicture(M.still and M.still.shot)
+	local picture = M.ComparedPicture()
 	local isBare = s.lens < 1
 	M.fovScale = built.fovScale
 	local wanted = math.min(WIDEST_VIEW, M.ScaleFov(fov, M.fovScale))
@@ -723,14 +722,14 @@ function M.Apply(s)
 	elseif math.abs(wanted - shown) > 0.001 then
 		System.SetCVar("wh_photomode_CameraFoV", wanted)
 	end
-	local isSharp = isBare and M.still ~= nil and M.compared == 2
-	if not isSharp then M.ShowSharp(false) end
-	M.UseBlur(not isSharp and (s.lens > 0 or s.boost > 100))
-	if isSharp then M.ShowSharp(true) end
-	local hasWindow = M.SendWindows(true)
+	M.UseBlur(s.lens > 0 or s.boost > 100)
+	M.ShowSharp(isBare and M.still ~= nil and (M.compared == 2 or M.still.shot ~= nil and M.strength.scene == SHARP))
+	local hasLook = M.SendTint(s)
+	local isPassNeeded = M.SendWindows(true) or hasLook
 	if M.still then M.ShowGameBlur(picture == 1 and (focus.metres or M.SightDistance()) or nil) end
-	if isBare then M.ApplyStock(s, fov, hasWindow and M.screenTile) end
+	if isBare then M.ApplyStock(s, fov, isPassNeeded and M.screenTile) end
 	if M.still and s.lens < 1 and s.boost <= 100 and M.compared < 1 then M.ShowShotBlur() end
+	if isBare and kept < 1 then M.ThinBlur(kept) end
 	if isBare then return end
 	M.DriveGame(M.still and M.still.shot and M.saved[GAME.chroma] or 0, 0)
 	local isPlain = focus.game or picture == 1 or M.hadGameBlur
@@ -741,10 +740,10 @@ function M.Apply(s)
 		M.SendPhotoGlass(built)
 	end
 	M.SendFlares(not isPlain and built or nil)
-	set("FilterArtifacts_GrainTile", hasWindow and M.screenTile or M.saved.FilterArtifacts_GrainTile or 1)
-	M.SwitchScreenPass(hasWindow and M.screenOn or M.saved[SCREEN_SWITCH] or 0)
+	set("FilterArtifacts_GrainTile", isPassNeeded and M.screenTile or M.saved.FilterArtifacts_GrainTile or 1)
+	M.SwitchScreenPass(isPassNeeded and M.screenOn or M.saved[SCREEN_SWITCH] or 0)
 	if picture == 1 then return end
-	local drawn = picture == 2 and M.BuildSharp(s.lens, M.Modifiers(s), focus) or built
+	local drawn = (picture == 2 or kept <= 0) and M.BuildSharp(s.lens, M.Modifiers(s), focus) or built
 	set("Dof_FocusRange", -1)
 	set("Dof_BlurAmount", drawn.blurAmount)
 	set("Dof_FocusMin", drawn.focusMin)
@@ -752,22 +751,15 @@ function M.Apply(s)
 	set("Dof_FocusLimit", drawn.focusLimit)
 end
 
---- What the lens needs while playing: the entries of photo mode and the switch of the depth of field itself.
+--- What the lens needs in a running scene: the entries of photo mode and the switch of the depth of field itself.
 local PLAYED = { "Dof_FocusRange", "Dof_BlurAmount", "Dof_FocusMin", "Dof_FocusMax", "Dof_FocusLimit", "Dof_Active" }
 local GAME_BLUR_AMOUNT, GAME_BLUR_NEAREST, GAME_BLUR_RANGE, GAME_BLUR_WIDEST = 0.8, 1.5, 0.7, 150
 local SIGHT_METRES, SIGHT_SECONDS = 200, 1 / 30
 local FOCUS_NEARER, FOCUS_FURTHER = 8, 12
-local REST_SECONDS, TAKEN_SECONDS, STOPPED_SECONDS, HEAD_METRES, EYES_METRES = 0.5, 3, 0.25, 1.5, 0.6
-local SIGHT_START, NEAREST_FOCUS = 0.5, 1.5
-local SIGHTS, FADE_SECONDS = 5, 0.8
-local PLAY_FACE_ANGLE = math.tan(math.rad(6.5))
---- Blur and dark corners while playing, as a part of what photo mode shows: subtle and full. There are no flares: lamps come
---- and go too quickly in a moving picture.
-local PLAY_STRENGTH = { [1] = 0.35, [2] = 1.25 }
-local PLAY_VIGNETTE = { [1] = 0.4, [2] = 0.7 }
---- Turning faster than this, in radians a second, takes away part of the blur, so the eye keeps its hold.
-local AIMED_ZOOM, CLEAR_SECONDS = 1.12, 2.5
-local CALM_TURN, FAST_TURN, FAST_BLUR, CALM_SECONDS = 1, 3, 0.45, 0.35
+local STOPPED_SECONDS, HEAD_METRES, EYES_METRES = 0.25, 1.5, 0.6
+local SIGHT_START, SIGHTS = 0.5, 5
+--- Dark corners in the states of a scene that have the lens, as a part of those in a photo.
+local SCENE_VIGNETTE = { [2] = 0.4, [3] = 0.4, [4] = 0.7 }
 local STOPPED = { Dof_Active = 0, Dof_FocusRange = 0 }
 
 local function isSame(a, b)
@@ -866,6 +858,12 @@ do
 		return isSame(metres, other[1]) and isSame(range, other[2]) and isSame(amount, other[3])
 	end
 
+	--- The blurred background of a menu or of a lock. A menu leaves the range as it finds it.
+	function M.HasMenuBlur()
+		local metres, amount = get("Dof_User_FocusDistance"), get("Dof_User_BlurAmount")
+		return get("Dof_User_Active") > 0.5 and (metres == 0 and isSame(amount, 1) or is(LOCK, metres, get("Dof_User_FocusRange"), amount))
+	end
+
 	--- The shot of a dialogue or of a cutscene, nil while playing. range and amount are those of the blur of the game, exact from the
 	--- first picture after every cut; both are missing in a shot the game leaves sharp. metres is missing when the game gives no
 	--- focus: many of its cameras hold 0. A scene is recognised by a camera that has left the eyes of the player and lasts until that
@@ -905,8 +903,8 @@ do
 	--- Largest radius of things in front of a shot focused far behind them, and their distance: for a matched blur, and for a gentle one,
 	--- where the grass at the feet must not be softer than the background. The shader draws FRONT_PART of the real size.
 	local FRONT_DISC, FRONT_METRES, GRASS_DISC, GRASS_METRES, FRONT_PART = 0.02, 10, 0.0054, 5, 0.6
-	--- Blur in a scene as a part of the full one: subtle and full.
-	M.sceneShare = { [1] = 0.4, [2] = 1 }
+	--- Blur in the states of a scene that have the lens, as a part of the full one.
+	M.sceneShare = { [2] = 0.12, [3] = 0.4, [4] = 1 }
 
 	--- Radius of the background in the picture of the game.
 	function M.GameDisc(shot)
@@ -928,22 +926,21 @@ do
 
 	--- The same for a frozen shot. Zooming enlarges the blur like a longer lens. A focus nearer than the one of the shot, from the row or
 	--- because the camera has come closer, blurs like a shot focused there; one further away keeps the lens as it is. nil outside a
-	--- shot, where the glass itself decides.
+	--- shot, where the glass itself decides. While the player's eyes draw a picture the distance stays the one from before.
 	function M.FrozenBlur(s, fov)
-		local shot = M.still.shot
-		if not shot or s.lens < 1 then return nil end
+		local still, shot = M.still, M.still.shot
+		if not shot or s.lens < 1 or M.IsProbe(s.lens) then return nil end
 		local zoom = math.tan(math.rad(shot.fov) * 0.5) / math.tan(math.rad(fov) * 0.5)
 		local focus = M.Focus(s, fov)
-		local metres = math.min(shot.metres or shot.focus, focus.metres or M.PointDistance(focus.point, fov))
-		return M.ShotBlur(s, shot, metres) * zoom * zoom * M.sceneShare[M.strength.scene]
+		still.metres = focus.metres or still.take and still.metres or M.PointDistance(focus.point, fov)
+		return M.ShotBlur(s, shot, math.min(shot.focus, still.metres)) * zoom * zoom * M.sceneShare[M.strength.scene]
 	end
 end
 
---- True while the game uses its own depth of field or shows something else than the played world: a menu, a stopped
---- game or a camera that has left the eyes of the player. The shots of dialogues and cutscenes belong to the lens.
+--- True while the game shows something else than its world or a scene: a menu or a minigame with a blurred background of its own, a stopped
+--- game or none at all.
 function M.IsGameBusy(now, isStaged)
-	if not isStaged and get("Dof_User_Active") > 0.5 then return true end
-	if not M.playing and not M.isFilm and get("Dof_Active") > 0.5 then return true end
+	if not isStaged and M.HasMenuBlur() then return true end
 	local time = System.GetCurrTime()
 	if time ~= M.gameTime then
 		M.gameTime, M.gameTimeAt = time, now
@@ -951,9 +948,7 @@ function M.IsGameBusy(now, isStaged)
 		return true
 	end
 	if not player or not player.human or not player.actor then return true end
-	if player.human:IsPickpocketing() then return true end
-	if isStaged then return false end
-	return isCameraAway()
+	return player.human:IsPickpocketing()
 end
 
 function M.HorseId()
@@ -963,28 +958,41 @@ end
 
 local seen = {}
 
---- Distance of what the middle of the picture shows. The ray starts in front of the face to pass the held weapon.
+--- Where a ray begins: in front of the face to pass the held weapon, right at the lens when it is close to things.
+function M.SightStart()
+	return M.IsClose(M.last.lens) and M.probe.sight or SIGHT_START
+end
+
+--- Distance of what the middle of the picture shows.
 function M.SightDistance()
+	local start = M.SightStart()
 	local p, d = System.GetViewCameraPos(), System.GetViewCameraDir()
-	local from = { x = p.x + d.x * SIGHT_START, y = p.y + d.y * SIGHT_START, z = p.z + d.z * SIGHT_START }
+	local from = { x = p.x + d.x * start, y = p.y + d.y * start, z = p.z + d.z * start }
 	local count = Physics.RayWorldIntersection(from, { x = d.x * SIGHT_METRES, y = d.y * SIGHT_METRES, z = d.z * SIGHT_METRES }, 1, ent_all, player.id, M.HorseId(), seen)
-	return count and count > 0 and seen[1] and seen[1].dist + SIGHT_START or SIGHT_METRES
+	return count and count > 0 and seen[1] and seen[1].dist + start or SIGHT_METRES
 end
 
 --- Autofocus points in the order of the menu, as parts of half the width and half the height of the picture.
 local AF_PLACES = { { 0, 0 }, { 0, 1 / 3 }, { 0, -1 / 3 }, { -1 / 3, 0 }, { 1 / 3, 0 }, { -1 / 3, 1 / 3 }, { 1 / 3, 1 / 3 }, { -1 / 3, -1 / 3 }, { 1 / 3, -1 / 3 } }
 
---- Distance along the view of what an autofocus point of a photo shows. Unlike while playing, the player can be the subject.
-function M.PointDistance(point, fov)
-	local p, d, up = System.GetViewCameraPos(), System.GetViewCameraDir(), System.GetViewCameraUpDir()
+--- Direction in which an autofocus point lies, as long as one metre along the view.
+function M.PointDirection(point, fov)
+	local d, up = System.GetViewCameraDir(), System.GetViewCameraUpDir()
 	local tangent, place = math.tan(math.rad(fov) * 0.5), AF_PLACES[point + 1]
 	local aside, above = place[1] * tangent * M.Aspect(), place[2] * tangent
 	local x = d.x + aside * (d.y * up.z - d.z * up.y) + above * up.x
 	local y = d.y + aside * (d.z * up.x - d.x * up.z) + above * up.y
 	local z = d.z + aside * (d.x * up.y - d.y * up.x) + above * up.z
-	local from = { x = p.x + x * SIGHT_START, y = p.y + y * SIGHT_START, z = p.z + z * SIGHT_START }
+	return x, y, z
+end
+
+--- Distance along the view of what an autofocus point of a photo shows. The player can be the subject too.
+function M.PointDistance(point, fov)
+	local p, start = System.GetViewCameraPos(), M.SightStart()
+	local x, y, z = M.PointDirection(point, fov)
+	local from = { x = p.x + x * start, y = p.y + y * start, z = p.z + z * start }
 	local count = Physics.RayWorldIntersection(from, { x = x * SIGHT_METRES, y = y * SIGHT_METRES, z = z * SIGHT_METRES }, 1, ent_all, nil, nil, seen)
-	return count and count > 0 and seen[1] and seen[1].dist / math.sqrt(x * x + y * y + z * z) + SIGHT_START or SIGHT_METRES
+	return count and count > 0 and seen[1] and seen[1].dist / math.sqrt(x * x + y * y + z * z) + start or SIGHT_METRES
 end
 
 --- Middle one of the last sights, so that a fence post or a branch the view sweeps over does not pull the focus.
@@ -999,11 +1007,11 @@ end
 
 do
 	--- The focus follows what find returns like a hand on the focus ring: evenly in stops of distance, faster towards the lens.
-	local function followFocus(now, nearest, find)
-		local pull = M.pull
+	local function followFocus(now, nearest, find, keeper)
+		local pull = keeper.pull
 		if not pull then
 			pull = { at = now, seenAt = -1, target = 0, sights = {} }
-			M.pull = pull
+			keeper.pull = pull
 		end
 		if now - pull.seenAt >= SIGHT_SECONDS then
 			pull.target = math.log(math.max(nearest, find(pull, now)))
@@ -1017,100 +1025,309 @@ do
 		return math.exp(pull.place)
 	end
 
-	local function findWhilePlaying(pull, now)
-		if not pull.facesAt or now - pull.facesAt >= FACES_SECONDS then
-			pull.facesAt = now
-			pull.face, M.subject = M.FaceDistance(M.PeopleInSight(), PLAY_FACE_ANGLE)
-		end
-		return pull.face or steady(pull.sights, M.SightDistance())
-	end
-
-	--- While playing the middle of the picture is the subject.
-	function M.PullFocus(now)
-		return followFocus(now, NEAREST_FOCUS, findWhilePlaying)
-	end
-
-	local function findInShot(pull)
-		local fov = math.deg(System.GetViewCameraFov())
-		return M.PhotoFace(fov) or steady(pull.sights, M.PointDistance(0, fov))
-	end
-
 	--- A camera that moves or turns more than this from one picture to the next has been cut, and nothing is pulled over a cut.
 	local CUT_METRES, CUT_TURN, NEAREST_SHOT = 0.4, 0.25, 0.3
 
-	--- Focus in a shot for which the game gives none: the face that a photo would take, otherwise the middle. The player can be it too.
-	function M.ShotFocus(now)
-		local p, d, seen = System.GetViewCameraPos(), System.GetViewCameraDir(), M.shotSeen
-		if not seen or math.abs(p.x - seen[1]) + math.abs(p.y - seen[2]) + math.abs(p.z - seen[3]) > CUT_METRES or math.abs(d.x - seen[4]) + math.abs(d.y - seen[5]) + math.abs(d.z - seen[6]) > CUT_TURN then
-			M.pull, M.people, M.faceAt, M.face = nil, nil, nil, nil
+	local function isCut(seen, p, d)
+		return not seen or math.abs(p.x - seen[1]) + math.abs(p.y - seen[2]) + math.abs(p.z - seen[3]) > CUT_METRES or math.abs(d.x - seen[4]) + math.abs(d.y - seen[5]) + math.abs(d.z - seen[6]) > CUT_TURN
+	end
+
+	--- The game focuses many of its shots at a round distance beside the face and hides that with a wide range, in which its blur stays
+	--- too small to be seen. A lens has no such range. A face with less blur than SHARP_DISC there, a part of the height of the picture,
+	--- gets the focus itself, one with more than SOFT_DISC is out of focus by intent.
+	local SHARP_DISC, SOFT_DISC = 0.0015, 0.0035
+	--- The focus stays where it is while a face moves less than this part of its distance, so that nobody's breath pulls it.
+	local BREATH = 0.02
+	--- Part of the distance by which the plane of focus of a lens bends towards the camera, for a curvature of 1 and a place at the
+	--- distance 1 from the middle, and the largest square of a place aside. Both are those of the shader.
+	local BEND, HALF_HEIGHT, SIDE = 0.6, 0.49026, 0.76
+
+	--- How much of the focus belongs to a face at metres: 1 when the game shows it sharp, 0 when it blurs it, and how near it is to the
+	--- distance the game asks for.
+	local function faceShare(shot, metres)
+		if not shot.metres then return 1, 1 end
+		local away = math.min(1, math.abs(metres - shot.metres) / math.max(0.01, shot.range * 0.5))
+		local share = math.max(0, math.min(1, (SOFT_DISC - M.GameDisc(shot) * away * away) / (SOFT_DISC - SHARP_DISC)))
+		return share, 1 - away
+	end
+
+	--- Where the lens has to be focused for the eyes of a person. Aside from the middle that is a little further than they are.
+	local function eyesDistance(entity, lens)
+		local head, p, d, up = headOf(entity), System.GetViewCameraPos(), System.GetViewCameraDir(), System.GetViewCameraUpDir()
+		if not head then return nil end
+		local x, y, z = head.x - p.x, head.y - p.y, head.z - p.z
+		local look, along = entity:GetDirectionVector(1), x * d.x + y * d.y + z * d.z
+		if along < NEAREST_SHOT then return nil end
+		local above = (x * up.x + y * up.y + z * up.z) / along
+		local aside = math.max(0, (x * x + y * y + z * z) / (along * along) - 1 - above * above)
+		local unit = (HALF_HEIGHT / math.tan(System.GetViewCameraFov() * 0.5)) ^ 2
+		local bend = lens > 0 and BEND * Lens.presets[lens].values.fieldCurve * (math.min(SIDE, aside * unit) + above * above * unit) or 0
+		local towards = -(look.x * x + look.y * y) / math.max(0.01, math.sqrt(x * x + y * y))
+		return (along - FACE_DEPTH * math.max(0, towards)) * (1 + bend)
+	end
+
+	--- Focus of the lens in a shot: the face the game keeps sharp, otherwise what the game focuses on, and when it gives no focus a face
+	--- or the middle. After a cut it is there at once, then it follows a pull of the game and goes evenly from one face to another.
+	function M.ShotFocus(now, shot, lens)
+		local view = M.view
+		if M.isReturning and view.metres then return view.metres end
+		local eyes = view.face and eyesDistance(view.face, lens)
+		if not shot.metres then
+			view.focusedAt = now
+			if view.place then view.pull, view.place = { at = now, seenAt = -1, target = view.place, place = view.place, sights = {} }, nil end
+			view.metres = followFocus(now, NEAREST_SHOT, function(pull)
+				local held = eyes and view.pull.place and math.exp(view.pull.target)
+				if held and math.abs(eyes / held - 1) < BREATH then return held end
+				return eyes or steady(pull.sights, M.PointDistance(0, math.deg(System.GetViewCameraFov())))
+			end, view)
+			return view.metres
 		end
-		M.shotSeen = { p.x, p.y, p.z, d.x, d.y, d.z }
-		return followFocus(now, NEAREST_SHOT, findInShot)
+		local asked, share = math.log(shot.metres), eyes and faceShare(shot, eyes) or 0
+		local target = asked + (share > 0 and (math.log(eyes) - asked) * share or 0)
+		local place = view.place and view.place + (asked - view.asked) * (1 - view.share) or view.pull and view.pull.place or target
+		local rest = target - place
+		rest = rest - math.max(-BREATH * share, math.min(BREATH * share, rest))
+		place = place + rest * (1 - math.exp(-(rest < 0 and FOCUS_NEARER or FOCUS_FURTHER) * math.min(now - (view.focusedAt or now), 0.1)))
+		view.asked, view.share, view.place, view.focusedAt, view.pull = asked, share, place, now, nil
+		view.metres = math.exp(place)
+		return view.metres
+	end
+
+	--- A shot that shows about three quarters of a body is wide and has no blur at all. WIDE and CLOSE are parts of the line from the crown
+	--- to the feet; between the two a shot stays what it was, so that a camera which sways does not switch the blur to and fro.
+	local WIDE, CLOSE, THINNING_SECONDS = 0.72, 0.64, 0.4
+	--- A picture this many times as high as the body is wide too when it does not point at all of it. CROWN is the part of the line above
+	--- the bone in the head.
+	local ROOM, CROWN, FOOT = 1.25, 0.12, "Bip01 L Foot"
+	--- Another person becomes the subject only when it outweighs the one so far by this much. Another angle by more than CUT_ZOOM is a cut.
+	local OUTWEIGHS, CUT_ZOOM = 1.6, 1.12
+	--- A person whose face something covers stays the subject for this long, so that a post or a door in front does not make a shot wide.
+	local COVERED_SECONDS = 1
+	local SAME_ANGLE = 1e-4
+	--- What a person who shows only the back counts in comparison with a face.
+	local BACK = 0.35
+	--- A shot without people is measured as if somebody of this height stood where it looks, with some room above the head.
+	local BODY_METRES, BODY_ROOM = 1.75, 0.15
+	local HUMANS, SCENERY = { "NPC", "NPC_Female", "Player" }, { 0, 1, 2, 3, 4 }
+	--- Dialogues show copies of the people, which are put in their places in the first pictures after a cut. The people themselves stand
+	--- there unseen, often elsewhere and in another pose.
+	local COPY, SETTLE_SECONDS = "^DialogTwin_(.+)$", 0.15
+
+	--- The engine keeps the people around a place at hand by their class, which takes no time worth mentioning.
+	local function peopleNear(p)
+		local people, hasCopy = {}, {}
+		for _, class in ipairs(HUMANS) do
+			for _, entity in ipairs(System.GetPhysicalEntitiesInBoxByClass(p, FACE_METRES, class) or {}) do
+				local name = entity.human and entity:GetName()
+				if name then
+					local original = string.match(name, COPY)
+					people[#people + 1] = { entity = entity, name = name, isCopy = original ~= nil }
+					if original then hasCopy[original] = true end
+				end
+			end
+		end
+		local shown = {}
+		for _, person in ipairs(people) do
+			if not hasCopy[person.name] then shown[#shown + 1] = person end
+		end
+		return shown
+	end
+
+	--- Part of a body that lies in the picture, from the crown to the feet however it stands, sits or lies.
+	local function shownPart(entity, p, d, up, tangent)
+		local head, foot = headOf(entity), entity:GetBonePos(FOOT) or entity:GetWorldPos()
+		local aspect, from, to = M.Aspect(), 0, 1
+		local function place(q, further)
+			local x, y, z = q.x - p.x + further.x, q.y - p.y + further.y, q.z - p.z + further.z
+			local along = x * d.x + y * d.y + z * d.z
+			return along, x * (d.y * up.z - d.z * up.y) + y * (d.z * up.x - d.x * up.z) + z * (d.x * up.y - d.y * up.x), x * up.x + y * up.y + z * up.z
+		end
+		local crown = { x = (head.x - foot.x) * CROWN, y = (head.y - foot.y) * CROWN, z = (head.z - foot.z) * CROWN }
+		local along, aside, above = place(head, crown)
+		local footAlong, footAside, footAbove = place(foot, { x = 0, y = 0, z = 0 })
+		local function keep(first, last)
+			if first < 0 and last < 0 then to = from end
+			if first < 0 and last >= 0 then from = math.max(from, first / (first - last)) end
+			if first >= 0 and last < 0 then to = math.min(to, first / (first - last)) end
+		end
+		local side = tangent * aspect
+		keep(along, footAlong)
+		keep(along * tangent - above, footAlong * tangent - footAbove)
+		keep(along * tangent + above, footAlong * tangent + footAbove)
+		keep(along * side - aside, footAlong * side - footAside)
+		keep(along * side + aside, footAlong * side + footAside)
+		local length = math.sqrt((head.x - foot.x) ^ 2 + (head.y - foot.y) ^ 2 + (head.z - foot.z) ^ 2) * (1 + CROWN)
+		return math.max(to - from, WIDE * 2 * along * tangent / math.max(0.5, length) / ROOM)
+	end
+
+	--- The person a shot is about: the closest one who does not turn the back to the camera, the middle of the picture counts more. In a
+	--- dialogue those who only stand around never are. It stays the same person unless another is much more important. view.face is the
+	--- one for the focus, chosen in the same way among those the game keeps sharp. Both stay when something hides them for a moment.
+	local function findSubject(view, now, p, d, widest, shot)
+		local best, subject, kept, hasCopy = 0, nil, 0, false
+		local sharpest, face, held = 0, nil, 0
+		local isHidden, isFocused = false, false
+		for _, person in ipairs(view.people) do
+			local weight, along, place, towards, isCovered = weighFace(person.entity, p, d, widest)
+			if isCovered and person.entity == view.subject and view.seenAt and now - view.seenAt < COVERED_SECONDS then
+				isHidden, isFocused = true, person.entity == view.face and faceShare(shot, along) > 0
+			end
+			if weight > 0 and (person.isCopy or not hasCopy) then
+				if person.isCopy and not hasCopy then
+					best, subject, kept, hasCopy = 0, nil, 0, true
+					sharpest, face, held = 0, nil, 0
+				end
+				weight = (1 - 0.7 * place * place) * math.max(BACK, 1 + 1.3 * math.min(0, towards)) / math.max(0.3, along)
+				if person.entity == view.subject then kept = weight end
+				if weight > best then best, subject = weight, person.entity end
+				local share, nearness = faceShare(shot, along)
+				local clear = weight * share * nearness
+				if person.entity == view.face then held = clear end
+				if clear > sharpest then sharpest, face = clear, person.entity end
+			end
+		end
+		if face and not isFocused and sharpest >= held * OUTWEIGHS then view.face = face end
+		if isHidden then return view.subject end
+		view.seenAt = now
+		return kept > 0 and best < kept * OUTWEIGHS and view.subject or subject
+	end
+
+	--- The same part for a shot without people. The focus of the game is often much too near there, so what is seen counts as well.
+	local function shownScenery(shot, fov, tangent)
+		local seen = {}
+		for i, point in ipairs(SCENERY) do seen[i] = M.PointDistance(point, fov) end
+		table.sort(seen)
+		local metres = M.still and M.still.hasFlown and 0 or shot.metres or 0
+		return (2 * tangent * math.max(metres, seen[3]) - BODY_ROOM) / BODY_METRES
+	end
+
+	--- Whether the frozen camera has flown right up to something, whatever else the picture shows behind it: what is in the middle, for the
+	--- probe also what is around it.
+	local function isUpClose(p, fov)
+		if not M.still or not M.still.hasFlown then return false end
+		for i = 1, M.IsProbe(M.last.lens) and #SCENERY or 1 do
+			local x, y, z = M.PointDirection(SCENERY[i], fov)
+			local length = math.sqrt(x * x + y * y + z * z)
+			if M.FreeWay(p, { x = x / length, y = y / length, z = z / length }, M.probe.face) then return true end
+		end
+		return false
+	end
+
+	--- Part of its blur that a shot keeps: all of it for a head and a chest, none in a wide shot. The first picture after a cut has it
+	--- at once, within a shot it changes evenly. A frozen shot keeps what it had until the camera flies or the angle changes. fov is the
+	--- angle that is shown, the one of the camera when left out.
+	function M.KeptBlur(shot, fov)
+		if not shot then
+			M.view = nil
+			return 1
+		end
+		local now, p, d, view = os.clock(), System.GetViewCameraPos(), System.GetViewCameraDir(), M.view
+		if view and (M.isReturning or M.still and M.still.take) then return view.kept end
+		fov = fov or math.deg(System.GetViewCameraFov())
+		local tangent, still = math.tan(math.rad(fov) * 0.5), M.still
+		if view and still and still.seen and not still.isReframed and now - view.cutAt >= SETTLE_SECONDS then
+			still.isReframed = still.hasFlown or math.abs(tangent / view.tangent - 1) > SAME_ANGLE
+			if not still.isReframed then return view.kept end
+			view.at, view.seenAt = now, now
+		end
+		if isCut(view, p, d) or math.max(tangent / view.tangent, view.tangent / tangent) > CUT_ZOOM then
+			view = { at = now, cutAt = now }
+			M.view = view
+		end
+		view[1], view[2], view[3], view[4], view[5], view[6], view.tangent = p.x, p.y, p.z, d.x, d.y, d.z, tangent
+		local isSettling = now - view.cutAt < SETTLE_SECONDS
+		if isSettling or now - view.lookedAt >= FACES_SECONDS then
+			view.lookedAt = now
+			view.people = peopleNear(p)
+			if isSettling then view.face, view.place, view.pull, view.seenAt = nil, nil, nil, nil end
+			view.subject = findSubject(view, now, p, d, tangent * math.max(1, M.Aspect()), shot)
+			view.shown = view.subject and shownPart(view.subject, p, d, System.GetViewCameraUpDir(), tangent) or shownScenery(shot, fov, tangent)
+			view.isWide = view.shown >= (view.isWide and CLOSE or WIDE) and not isUpClose(p, fov)
+		end
+		local wanted, step = view.isWide and 0 or 1, (now - view.at) / THINNING_SECONDS
+		view.kept = not isSettling and math.max(view.kept - step, math.min(view.kept + step, wanted)) or wanted
+		view.at = now
+		return view.kept
+	end
+
+	--- What is known of a running shot, kept while the camera of the frozen one flies about.
+	function M.KeepView(shot)
+		M.KeptBlur(shot)
+		local kept = {}
+		for key, value in pairs(M.view) do kept[key] = value end
+		return kept
+	end
+
+	--- The shot goes on with it. Its own camera is back only in the next picture, until then nothing is measured.
+	function M.UseView(kept)
+		local now = os.clock()
+		M.view = kept
+		kept.at, kept.lookedAt, kept.focusedAt, kept.seenAt = now, now, now, now
+	end
+
+	--- Whether the shot is so wide that it stays sharp whatever blur is chosen.
+	function M.IsWide(shot)
+		return shot ~= nil and M.view ~= nil and M.view.isWide
 	end
 end
 
---- Whether the player needs everything sharp: a fight, somebody who is about to attack, or the narrower view of an aimed bow.
-function M.NeedsClearView()
-	if player.soul and (player.soul:IsInCombatMode() or player.soul:IsInCombatDanger()) then return true end
-	local base, shown = math.rad(cvar("cl_fov")), System.GetViewCameraFov()
-	return base > 0 and shown > 0 and math.tan(base * 0.5) / math.tan(shown * 0.5) > AIMED_ZOOM
+--- While the first layer of the blur is on, the renderer lets the one of dialogues sink to nothing, and afterwards it comes back only as
+--- fast as this says. The dialogues of the game write the same number.
+function M.ShowUserBlurAtOnce()
+	if get("Dof_User_Active") > 0.5 then set("Dof_BlendSpeed", 1000) end
 end
 
---- 1 in peace, 0 in a fight. The blur leaves quickly and comes back some seconds after the fight.
-function M.Peace(now)
-	local peace = M.peace
-	if not peace then
-		peace = { at = now, checkedAt = -1, clearUntil = -1, value = 1 }
-		M.peace = peace
-	end
-	if now - peace.checkedAt > 0.1 then
-		peace.checkedAt = now
-		if M.NeedsClearView() then peace.clearUntil = now + CLEAR_SECONDS end
-	end
-	local wanted = now < peace.clearUntil and 0 or 1
-	peace.value = peace.value + (wanted - peace.value) * (1 - math.exp(-(wanted < peace.value and 14 or 2.5) * math.min(now - peace.at, 0.1)))
-	peace.at = now
-	return peace.value
-end
-
---- 1 while the view is calm, down to FAST_BLUR in a quick turn. Follows a turn at once and lets go slowly.
-function M.Calm(now)
-	local d, turn = System.GetViewCameraDir(), M.turn
-	if not turn then
-		M.turn = { d = d, at = now, calm = 1 }
-		return 1
-	end
-	local seconds = now - turn.at
-	if seconds < 0.004 then return turn.calm end
-	local change = math.sqrt((d.x - turn.d.x) ^ 2 + (d.y - turn.d.y) ^ 2 + (d.z - turn.d.z) ^ 2) / seconds
-	local haste = math.max(0, math.min(1, (change - CALM_TURN) / (FAST_TURN - CALM_TURN)))
-	local wanted = 1 - (1 - FAST_BLUR) * haste
-	local rate = wanted < turn.calm and 12 or 1 / CALM_SECONDS * 2.3
-	turn.calm = turn.calm + (wanted - turn.calm) * (1 - math.exp(-rate * math.min(seconds, 0.1)))
-	turn.d, turn.at = d, now
-	return turn.calm
-end
-
---- Sends the glass without the blur of the lens, for the blur of the game. nil takes it away.
-function M.KeepGlass(code)
-	M.UseBlur(code ~= nil or M.borrowed ~= nil)
-	M.SendGlass(code)
-end
-
---- Gives back what still carries the values of this script. Entries the game has written in the meantime stay as they are. The glass
---- may stay for the comparison.
-function M.StopPlaying(hasGlass)
+--- Gives back what still carries the values of this script. Entries the game has written in the meantime stay as they are.
+function M.StopPlaying()
+	M.EndThinning()
 	if not M.playing then return end
 	local hasFilm = M.isFilm and get("Dof_Active") > 0.5
 	for name, value in pairs(M.playing.saved) do
 		if M.playing.written[name] and isSame(get(name), M.playing.written[name]) then set(name, value) end
 	end
 	if hasFilm then M.GiveFilmBack() end
+	M.ShowUserBlurAtOnce()
 	M.left = M.playing
-	M.playing, M.pull, M.subject, M.turn, M.peace = nil, nil, nil, nil, nil
-	if hasGlass then return end
-	M.KeepGlass(nil)
-	M.restUntil = os.clock() + REST_SECONDS
+	M.playing = nil
+	M.UseBlur(false)
+	M.SendGlass(nil)
+end
+
+--- Weakens the blur the game itself has in this picture. Its two layers mean the same, but only this one hides the other, which a
+--- dialogue writes in every frame. A layer that is off still holds old values. The renderer leaves out a blur of 0 altogether.
+function M.ThinBlur(kept)
+	local layer = get("Dof_Active") > 0.5 and "Dof_" or "Dof_User_"
+	local amount = get(layer .. "Active") > 0.5 and get(layer .. "BlurAmount") or 0
+	set("Dof_FocusDistance", get(layer .. "FocusDistance"))
+	set("Dof_FocusRange", get(layer .. "FocusRange"))
+	set("Dof_BlurAmount", amount * kept)
+	set("Dof_Active", 1)
+end
+
+do
+	local THINNED = { "Dof_FocusDistance", "Dof_FocusRange", "Dof_BlurAmount" }
+
+	--- The same in a running scene without a lens. The camera of a cutscene writes its blur anew in every step.
+	function M.ThinShot(kept)
+		if kept >= 1 or M.thinned and M.thinned.isFilm ~= M.isFilm then M.EndThinning() end
+		if kept >= 1 then return end
+		if not M.thinned then
+			M.thinned = { isFilm = M.isFilm }
+			for _, name in ipairs(THINNED) do M.thinned[name] = STOPPED[name] or get(name) end
+		end
+		if M.isFilm then M.GiveFilmBack() else set("Dof_Active", 0) end
+		M.ThinBlur(kept)
+	end
+
+	function M.EndThinning()
+		local thinned = M.thinned
+		if not thinned then return end
+		M.thinned = nil
+		if thinned.isFilm and M.isFilm then return M.GiveFilmBack() end
+		set("Dof_Active", 0)
+		for _, name in ipairs(THINNED) do set(name, thinned[name]) end
+		M.ShowUserBlurAtOnce()
+	end
 end
 
 --- A menu that was opened while the lens was running remembers its values and writes them back when it closes.
@@ -1129,10 +1346,8 @@ function M.IsTakenOver()
 	return false
 end
 
---- The depth of field of the game with the values its dialogues use, focused at metres. nil switches it off. A shot that the game
---- had blurred itself before it was frozen gets its own values back, also those that carry a row of the lens: with the row of the
---- aberration at 0 the blur of the game would never come.
-local GAME_BLUR = { "Dof_User_Active", "Dof_User_FocusDistance", "Dof_User_FocusRange", "Dof_User_BlurAmount" }
+--- Entries of the blur of a shot. Those that carry a row of the lens are among them: with the row of the aberration at 0 the blur of the
+--- game would never come.
 local SHOT_BLUR = { "Dof_FocusDistance", "Dof_FocusRange", "Dof_BlurAmount", "Dof_FocusMin", "Dof_FocusMax", "Dof_FocusLimit" }
 
 --- Focus distance and range of the game for the rows of the lens, trimmed as the lens does it. The aperture widens the range, T2.1 is the one of the dialogues.
@@ -1142,34 +1357,17 @@ function M.GameFocus(s, fov)
 	return metres, math.min(GAME_BLUR_WIDEST, math.max(GAME_BLUR_NEAREST, GAME_BLUR_RANGE * metres) * focus.stop / 2.1)
 end
 
+--- The depth of field of the game in a frozen picture, with the values its dialogues use, focused at metres. nil switches it off.
 function M.ShowGameBlur(metres)
-	local still = M.still
-	local shot = still and still.shot
-	if shot and not shot.amount then metres = nil end
 	local shown = { Dof_Active = metres and 0 or 1, Dof_User_Active = metres and 1 or 0 }
 	if metres then
-		shown.Dof_User_FocusDistance = shot and (shot.metres or 0) or metres
-		shown.Dof_User_FocusRange = shot and shot.range or math.max(GAME_BLUR_NEAREST, GAME_BLUR_RANGE * metres)
-		shown.Dof_User_BlurAmount = shot and shot.amount or GAME_BLUR_AMOUNT
-	end
-	if metres and still then
+		shown.Dof_User_FocusDistance = metres
+		shown.Dof_User_FocusRange = math.max(GAME_BLUR_NEAREST, GAME_BLUR_RANGE * metres)
+		shown.Dof_User_BlurAmount = GAME_BLUR_AMOUNT
 		for _, name in ipairs(SHOT_BLUR) do shown[name] = M.saved[name] or 0 end
-		for name, value in pairs(still.params) do shown[name] = shown[name] or value end
+		for name, value in pairs(M.still.params) do shown[name] = shown[name] or value end
 	end
 	for name, value in pairs(shown) do set(name, value) end
-end
-
---- A dialogue that has begun during the comparison sets a blur of its own, which then replaces the one to give back.
-function M.TakeStagedBlur()
-	local taken = {}
-	for name, value in pairs(M.lent) do
-		if not isSame(get(name), value) then taken[name] = get(name) end
-	end
-	local isPhoto = math.abs(get(MARKER) - MARKER_VALUE) < 0.01
-	if not next(taken) or isPhoto or not M.Shot() then return false end
-	for name, value in pairs(taken) do M.borrowed[name] = value end
-	M.borrowed.Dof_User_Active = get("Dof_User_Active")
-	return true
 end
 
 --- Without a lens a frozen shot has the depth of field the game gave it.
@@ -1178,77 +1376,33 @@ function M.ShowShotBlur()
 	for _, name in ipairs(SHOT_BLUR) do set(name, M.saved[name] or 0) end
 end
 
---- The blur of the game for the comparison while playing. In a dialogue or a cutscene the game blurs by itself already.
-function M.PlayCompared(now, staged, isBusy)
-	local isSharp = M.compared == 2 and M.Current(staged).lens < 1
-	if not isSharp then M.ShowSharp(false) end
-	local isTaken = M.borrowed and M.TakeStagedBlur()
-	if M.compared == 1 and not staged and not isTaken and not isBusy then
-		local metres = M.PullFocus(now)
-		if not M.borrowed then
-			M.borrowed, M.isCutscene = {}, false
-			for _, name in ipairs(GAME_BLUR) do M.borrowed[name] = get(name) end
-		end
-		M.ShowGameBlur(metres)
-		M.lent = {}
-		for _, name in ipairs(GAME_BLUR) do M.lent[name] = get(name) end
-	elseif M.borrowed then
-		if not staged or M.isFilm then
-			for name, value in pairs(M.borrowed) do set(name, value) end
-		end
-		M.borrowed = nil
-	end
-	if isSharp then M.ShowSharp(true) end
-end
-
---- Back to the lens, with everything the comparison had changed given back.
-function M.EndCompare()
-	M.compared = 0
-	M.PlayCompared(os.clock(), nil)
-end
-
---- A comparison belongs to where it was begun: one from a scene must not stay in the game that follows, nor the other way round.
-function M.FollowCompare(shot)
-	if M.compared > 0 and (shot ~= nil) ~= (M.shot ~= nil) then M.EndCompare() end
-	M.shot = shot
-end
-
---- Settings and strength that apply now: those of the scenes in a shot, those of playing otherwise.
-function M.Current(shot)
-	if shot then return M.scene, M.strength.scene end
-	return M.game, M.game.play
-end
-
---- Rows of the lens as playing and scenes show them: less dark corners, no distortion and no flares.
+--- Rows of the lens as a running scene shows them: less dark corners, no distortion and no flares.
 function M.PlayModifiers(s, strength)
 	local modifiers = M.Modifiers(s)
 	modifiers.distortion, modifiers.flareGain = 0, 0
-	modifiers.vignette = modifiers.vignette * PLAY_VIGNETTE[strength]
+	modifiers.vignette = modifiers.vignette * SCENE_VIGNETTE[strength]
 	return modifiers
 end
 
+--- Draws the lens in a scene. Between the scenes there is none, only the state without any blur holds there too.
 function M.Play()
 	local now, shot = os.clock(), M.shot
-	local s, strength = M.Current(shot)
-	local picture, stop = M.ComparedPicture(shot), TSTOPS[s.tstop + 1] or 2.8
+	local s, strength = M.scene, M.strength.scene
+	local stop = TSTOPS[s.tstop + 1] or 2.8
 	if not M.playing then M.CleanUp() end
 	if M.playing and M.playing.isFilm and not M.isFilm then M.StopPlaying() end
-	if M.playing and not M.isFilm and M.IsTakenOver() then
-		M.StopPlaying()
-		M.restUntil = now + TAKEN_SECONDS
+	if M.playing and not M.isFilm and M.IsTakenOver() then return M.StopPlaying() end
+	local isBusy, kept = M.IsGameBusy(now, shot ~= nil), M.KeptBlur(shot)
+	local isWaiting = M.isFilm and not M.isLate and now >= (M.bridgedUntil or 0)
+	M.ShowSharp(strength == SHARP and not isBusy)
+	if not shot or strength < ULTRA_SUBTLE or s.lens < 1 or isWaiting or isBusy then
+		if M.playing then M.StopPlaying() end
+		if not isWaiting then M.ThinShot(shot and strength ~= SHARP and not isBusy and kept or 1) end
 		return
 	end
-	local isBusy = M.IsGameBusy(now, shot ~= nil or M.borrowed ~= nil) or not shot and isCameraAway()
-	if strength < 1 or s.lens < 1 or picture == 1 or M.isFilm and not M.isLate and now >= (M.bridgedUntil or 0) or isBusy then
-		local hasGlass = picture == 1 and strength > 0 and s.lens > 0 and not isBusy
-		M.StopPlaying(hasGlass)
-		M.PlayCompared(now, shot, isBusy)
-		return M.KeepGlass(hasGlass and Lens.screen(s.lens, M.PlayModifiers(s, strength), { stop = stop, game = true }) or nil)
-	end
 	if not M.playing then
-		if now < (M.restUntil or 0) and not shot then return M.KeepGlass(nil) end
-		M.PlayCompared(now, shot)
-		M.playing = { saved = {}, clean = {}, written = {}, since = (shot or M.isInstant) and now - FADE_SECONDS or now }
+		M.EndThinning()
+		M.playing = { saved = {}, clean = {}, written = {} }
 		for _, name in ipairs(PLAYED) do
 			local value = STOPPED[name] or get(name)
 			M.playing.saved[name], M.playing.clean[name], M.idle[name] = value, value, value
@@ -1256,35 +1410,19 @@ function M.Play()
 		M.UseBlur(true)
 	end
 	local before = M.playing
-	before.isFilm, M.isInstant = M.isFilm, false
-	if before.picture ~= picture then before.picture, before.metres = picture, nil end
-	if before.settings ~= s or before.strength ~= strength then
-		before.settings, before.strength, before.modifiers, before.metres = s, strength, nil, nil
-		M.pull, M.turn = nil, nil
+	before.isFilm = M.isFilm
+	if before.strength ~= strength then
+		before.strength, before.modifiers, before.metres = strength, nil, nil
 	end
-	local metres, blur, fade = nil, nil, 1
-	if shot then
-		if shot.metres then M.pull = nil end
-		metres = shot.metres or M.ShotFocus(now)
-		shot.focus = metres
-		blur = M.ShotBlur(s, shot, metres) * M.sceneShare[strength]
-	else
-		metres = M.PullFocus(now)
-		fade = math.min(1, (now - before.since) / FADE_SECONDS)
-		fade = fade * fade * (3 - 2 * fade) * M.Calm(now) * M.Peace(now)
-		blur = Lens.blurStrength(M.FovOfFocal(M.Focal(s) or GLASS[s.lens]), stop, M.Boost(s.boost) * PLAY_STRENGTH[strength] * fade)
-	end
-	local grown = math.min(1, (now - before.since) / FADE_SECONDS)
-	if not M.isFilm and before.metres and grown == before.grown and math.abs(fade - before.fade) < 0.02 and math.abs(metres / before.metres - 1) < 0.004 and (not shot or math.abs(blur / before.blur - 1) < 0.01) then return end
-	before.metres, before.fade, before.blur, before.grown = metres, fade, blur, grown
-	local modifiers = before.modifiers or M.PlayModifiers(s, strength)
-	before.modifiers = modifiers
-	local shown = {}
-	for name, value in pairs(modifiers) do shown[name] = value end
-	shown.vignette, shown.chroma = modifiers.vignette * grown, modifiers.chroma * grown
+	local metres = M.ShotFocus(now, shot, s.lens)
+	shot.focus = metres
+	local blur = M.ShotBlur(s, shot, metres) * M.sceneShare[strength]
+	if not M.isFilm and before.metres and kept == before.kept and math.abs(metres / before.metres - 1) < 0.004 and math.abs(blur / before.blur - 1) < 0.01 then return end
+	before.metres, before.blur, before.kept = metres, blur, kept
+	before.modifiers = before.modifiers or M.PlayModifiers(s, strength)
 	local focus = { metres = metres, stop = stop, game = true }
-	local built = Lens.build(s.lens, shown, blur, focus, M.Aspect())
-	local drawn = picture == 2 and M.BuildSharp(s.lens, shown, focus) or built
+	local built = Lens.build(s.lens, before.modifiers, blur * kept, focus, M.Aspect())
+	local drawn = kept <= 0 and M.BuildSharp(s.lens, before.modifiers, focus) or built
 	local written = { Dof_FocusRange = -1, Dof_BlurAmount = drawn.blurAmount, Dof_FocusMin = drawn.focusMin, Dof_FocusMax = drawn.focusMax, Dof_FocusLimit = drawn.focusLimit, Dof_Active = 1 }
 	M.SendGlass(built.screen)
 	for _, name in ipairs(PLAYED) do
@@ -1377,17 +1515,266 @@ do
 	end
 end
 
---- The menu remembers a blur of the comparison that was on when it opened, and writes it back when it closes.
 function M.LeavePhoto()
 	if not M.photo then return end
-	M.photo, M.compared = false, 0
+	M.photo, M.gameTimeAt = false, nil
 	M.Leave()
-	for name, value in pairs(M.lentToPhoto or {}) do
-		if name ~= "Dof_User_Active" and isSame(get(name), M.lent[name]) then set(name, value) end
-	end
-	M.lentToPhoto = nil
 	if M.hasInterrupted then set("Dof_Active", 0) end
 	M.hasInterrupted = false
+end
+
+do
+	--- Rows that belong to the camera instead of the picture. Photos and scenes have their own ones, like their own lens. before holds
+	--- what the probe has replaced and gives back to the next lens, except for a row the player has moved meanwhile.
+	local ROWS = { cameraSpeed = true, tipLight = true }
+	local FULL, SLOWEST = 100, 0.02
+	--- What the probe sets when it is chosen: a slow camera, its own full aperture and the focus on the point in the middle.
+	local PROBE = { cameraSpeed = 20, tstop = 10, focus = 0 }
+	local function newRig() return { cameraSpeed = FULL, tipLight = 0, before = {} } end
+	local rigs = { photo = newRig(), scene = newRig() }
+
+	--- Near end of the picture, closer things are cut open. The game itself has 5 cm, 25 cm in the view of a cutscene and of the mod.
+	M.nearEnd, M.farNearEnd = 0.005, 0.25
+	local PLAYER_NEAR, SPEED, MOUSE = "wh_pl_NearZ", "wh_photomode_CameraBaseSpeed", "i_mouse_sensitivity"
+
+	--- Metres that photo mode covers in a second with the variable at 1.
+	local PHOTO_METRES = 9
+
+	--- Light at the end of the lens: metres it reaches, its strength at 100 and the size that lets it shine on a thing at 5 cm as on one
+	--- at 25 cm, where a small lamp would burn it out.
+	local LIGHT_METRES, LIGHT_STRENGTH, LIGHT_SIZE = 2, 1, 0.5
+
+	function M.IsRigRow(key) return ROWS[key] ~= nil end
+	function M.Rig() return rigs[M.still and M.still.shot and "scene" or "photo"] end
+
+	--- Speed of the camera as a part of the usual one. Even steps of the slider are even ratios.
+	function M.SpeedOf(slider) return SLOWEST ^ (1 - slider / FULL) end
+	function M.RigFactor() return M.SpeedOf(M.Rig().cameraSpeed) end
+
+	function M.UsualSpeed()
+		return M.IsProbe(M.photo and cvar(C.lens.cvar) or M.last.lens) and PROBE.cameraSpeed or FULL
+	end
+
+	function M.SetRig(key, value)
+		local rig = M.Rig()
+		rig[key], rig.before[key] = value, nil
+	end
+
+	function M.ResetRig(isMeant)
+		if isMeant("cameraSpeed") then M.SetRig("cameraSpeed", M.UsualSpeed()) end
+		if isMeant("tipLight") then M.SetRig("tipLight", 0) end
+	end
+
+	--- Writes a row of the lens and shows it in the menu.
+	local function writeRow(s, key, value)
+		s[key] = value
+		if M.still then return M.ShowStillRow(key) end
+		System.SetCVar(C[key].cvar, value)
+		local first = M.FirstMenuRow()
+		if first then M.TellMenu(first, key, value) end
+	end
+
+	--- Another lens: the probe comes with settings of its own, the next lens gets back those from before.
+	local function followLens(s)
+		local rig = M.Rig()
+		local isProbe, wasProbe = M.IsProbe(s.lens), rig.isProbe or false
+		if isProbe == wasProbe then return end
+		rig.isProbe = isProbe
+		if isProbe then
+			rig.before = { cameraSpeed = rig.cameraSpeed, tstop = s.tstop, focus = s.focus }
+			rig.cameraSpeed = PROBE.cameraSpeed
+			if s.tstop < PROBE.tstop then writeRow(s, "tstop", PROBE.tstop) end
+			writeRow(s, "focus", PROBE.focus)
+		else
+			rig.cameraSpeed = rig.before.cameraSpeed or rig.cameraSpeed
+			if rig.before.tstop and s.tstop == PROBE.tstop then writeRow(s, "tstop", rig.before.tstop) end
+			if s.focus == PROBE.focus or M.IsProbeFocus(s.focus) then writeRow(s, "focus", rig.before.focus or DEFAULTS.focus) end
+			rig.before = {}
+		end
+		if M.still then M.ShowStillRow("cameraSpeed") end
+	end
+
+	--- Values of the game while this script holds other ones.
+	local found = {}
+
+	--- Holds a variable at a value, nil gives it back.
+	local function hold(name, value)
+		if value == nil and found[name] == nil then return end
+		found[name] = found[name] or cvar(name)
+		value = value or found[name]
+		if math.abs(cvar(name) - value) > 1e-4 * math.abs(value) then System.SetCVar(name, value) end
+		if value == found[name] then found[name] = nil end
+	end
+
+	--- A camera placed by a script keeps the near end and the angle of the picture before. The view of the player takes both from variables,
+	--- also while the time stands. So it draws one picture, and then its camera flies on, with a near end of half a centimetre. Only in a
+	--- dialogue the angle belongs to the shot, another one needs the view of the mod.
+	local ANGLE, WIDE_ANGLE, BLEND, PLAYER_VIEW = "cl_fov", "cl_hfov", "cl_fovBlendTime", "CinemaLensesPlayerView"
+	local AT_ONCE, SAME_ANGLE, MOVED_METRES = -1, 0.03, 0.01
+	local CALM_SECONDS, TAKE_SECONDS, TAKE_STEPS, BLEND_SECONDS = 0.4, 1, 3, 0.3
+
+	--- The picture of the player has to stay unseen, so an effect of the game shows the one from before instead. It keeps a picture only
+	--- while it is on, a tenth of it is not visible.
+	local KEEPER, KEEP_READY, KEEP_FULL, READY_STEPS = "ImageGhosting_Amount", 0.1, 1, 2
+
+	local function keepPicture(amount)
+		if amount then
+			M.keptBefore = M.keptBefore or get(KEEPER)
+			hold(SCREEN_SMOOTHING, 0)
+			set(KEEPER, amount)
+		elseif M.keptBefore then
+			set(KEEPER, M.keptBefore)
+			M.keptBefore = nil
+			hold(SCREEN_SMOOTHING)
+		end
+	end
+
+	local function askPlayer(still, take)
+		if not still.isShotAngle then
+			M.wideAngle = M.wideAngle or cvar(WIDE_ANGLE)
+			hold(BLEND, AT_ONCE)
+			System.SetCVar(ANGLE, take.degrees)
+		end
+		hold(PLAYER_NEAR, M.nearEnd)
+		UIAction.StartAction(PLAYER_VIEW, {})
+		take.steps = 0
+	end
+
+	--- Whether the view of the player has come. Then its near end and its angle stay for the camera.
+	local function hasTaken(still, take)
+		take.steps = take.steps + 1
+		local p, seen = System.GetViewCameraPos(), math.deg(System.GetViewCameraFov())
+		local hasCome = take.steps >= TAKE_STEPS or math.abs(p.x - still.p.x) + math.abs(p.y - still.p.y) + math.abs(p.z - still.p.z) > MOVED_METRES
+		return hasCome and math.abs(seen - take.degrees) < SAME_ANGLE
+	end
+
+	--- One step of the way: getting ready to keep the picture, asking for the view of the player, waiting for it.
+	local function stepTake(still, now)
+		local take = still.take
+		if take.ready < READY_STEPS then
+			take.ready = take.ready + 1
+			return keepPicture(KEEP_READY)
+		end
+		if not take.steps then
+			keepPicture(KEEP_FULL)
+			return askPlayer(still, take)
+		end
+		local isTaken = hasTaken(still, take)
+		if not isTaken and now - take.at <= TAKE_SECONDS then return end
+		keepPicture()
+		still.take, still.hasMoved = nil, true
+		if isTaken then
+			still.taken, still.view, still.spare = take.degrees, nil, still.view or still.spare
+			still.asked, still.askedAt = nil, nil
+		else
+			still.cannotTake = true
+			System.LogAlways("[CinemaLenses] the camera of the player does not come, things close to the camera are cut open")
+		end
+	end
+
+	--- Whether the flying camera has that near end or is about to get it. Otherwise the view of the mod draws, as it does while the angle is
+	--- being changed.
+	function M.TakeCamera(degrees)
+		local still, take, now = M.still, M.still.take, os.clock()
+		if take then
+			stepTake(still, now)
+			return not still.cannotTake
+		end
+		if still.wanted ~= degrees then still.wanted, still.calmAt = degrees, now end
+		if still.taken and math.abs(degrees - still.taken) < SAME_ANGLE then return true end
+		local isShotAngle = math.abs(degrees - still.fov) < SAME_ANGLE
+		if still.cannotTake or not still.hasFlown or still.isShotAngle and not isShotAngle then
+			still.taken = nil
+			return false
+		end
+		if not isShotAngle and now - still.calmAt < CALM_SECONDS then
+			still.taken = nil
+			return false
+		end
+		if not still.view then M.PlaceStill(still) end
+		still.take = { degrees = degrees, at = now, ready = 0 }
+		stepTake(still, now)
+		return true
+	end
+
+	--- The angle is a setting the game stores, so it goes back as soon as the camera has taken it. The blending waits until that has come.
+	local function giveAngleBack()
+		if M.wideAngle then
+			System.SetCVar(WIDE_ANGLE, M.wideAngle)
+			M.wideAngle, M.blendUntil = nil, os.clock() + BLEND_SECONDS
+		elseif os.clock() > (M.blendUntil or 0) then
+			hold(BLEND)
+		end
+	end
+
+	--- Smallest speed of photo mode that still moves the camera where it looks: its place is kept in steps, which grow with the distance from
+	--- the corner of the map. Every picture rounds the way to whole steps along each axis, so a way of a few steps would go aside.
+	local STRAIGHT_STEPS, FRAME_SECONDS = 4, 0.5
+	local function slowest(p, seconds)
+		local far = math.max(math.abs(p.x), math.abs(p.y), 1)
+		return STRAIGHT_STEPS * 2 ^ (math.floor(math.log(far) / math.log(2)) - 23) / math.max(seconds, 0.004) / PHOTO_METRES
+	end
+
+	--- Slows photo mode down. It reads its speed only when a key goes down, so the whole speed has to be there before, and it cannot start
+	--- softly. The mouse only while it turns the camera, never as the pointer of a menu.
+	local function pacePhoto(isTurning)
+		local factor, now, before = M.RigFactor(), os.clock(), M.paced
+		if factor >= 1 then
+			M.paced = nil
+			hold(SPEED)
+			return hold(MOUSE)
+		end
+		local seconds = before and now > before.at and math.min(0.1, now - before.at) or 1 / 60
+		seconds = before and before.seconds * (seconds / before.seconds) ^ (1 - math.exp(-seconds / FRAME_SECONDS)) or seconds
+		M.paced = { at = now, seconds = seconds }
+		hold(SPEED, math.min(found[SPEED] or cvar(SPEED), math.max((found[SPEED] or cvar(SPEED)) * factor, slowest(System.GetViewCameraPos(), seconds))))
+		hold(MOUSE, isTurning and (found[MOUSE] or cvar(MOUSE)) * factor or nil)
+	end
+
+	local function takeLight()
+		if M.tip then pcall(System.RemoveEntity, M.tip.id) end
+		M.tip = nil
+	end
+
+	--- A small lamp that goes with the camera. It is never saved and casts no shadows, so it cannot be seen as a lamp.
+	local function shineLight(strength)
+		if strength < 1 then return takeLight() end
+		local p = System.GetViewCameraPos()
+		if M.tip and M.tip.strength ~= strength then takeLight() end
+		if not M.tip then
+			local power = LIGHT_STRENGTH * (strength / 100) ^ 2
+			local lamp = System.SpawnEntity({ class = "Light", name = "cinema_lenses_tip", position = p, properties = {
+				bActive = true, Radius = LIGHT_METRES, fAttenuationBulbSize = LIGHT_SIZE,
+				Color = { clrDiffuse = { x = 1, y = 0.96, z = 0.9 }, fDiffuseMultiplier = power, fSpecularMultiplier = 0.5, fVolumetricMultiplier = 0 },
+				Style = { bFlareEnable = false }, Options = { bIgnoresVisAreas = true, bVolumetricFog = false }, Shadows = { nCastShadows = 0 },
+			} })
+			if not lamp then return end
+			lamp:SetFlags(ENTITY_FLAG_NO_SAVE, 0)
+			M.tip = { id = lamp.id, lamp = lamp, strength = strength }
+		end
+		M.tip.lamp:SetWorldPos(M.still and M.still.p or p)
+	end
+
+	--- Called in every step with "photo", "still" or, while playing, nothing: then everything goes back to what the game had.
+	function M.DriveRig(mode)
+		if mode then followLens(M.last) end
+		local isProbe, isPhoto = mode ~= nil and M.IsProbe(M.last.lens), mode == "photo"
+		if isPhoto or not mode then
+			hold(PLAYER_NEAR, isProbe and M.nearEnd or nil)
+		end
+		if mode ~= "still" or not M.still.take then
+			keepPicture()
+			giveAngleBack()
+		end
+		if isPhoto then
+			pacePhoto((not M.panel.isOpen or M.panel.isAway) and not (M.panel.isBroken and M.panel.hasPage) and not M.edit and not M.handedBack)
+		else
+			M.paced = nil
+			hold(SPEED)
+			hold(MOUSE)
+		end
+		shineLight(mode and M.Rig().tipLight or 0)
+	end
 end
 
 --- The shader pak carries a text file with the version of the mod. PROBE is a file of the game in the same folder: when even
@@ -1434,6 +1821,7 @@ M.stillRow = STILL_ROW.lens
 --- The table that holds what a row shows: the camera and the rows of the game belong to the frozen scene, the strength to all
 --- scenes, the rest is the look.
 local function stillStore(row)
+	if M.IsRigRow(row.key) then return M.Rig() end
 	return row.carrier and M.still.game or M.strength[row.key] and M.strength or STILL_CAMERA[row.key] and M.still.camera or M.last
 end
 
@@ -1680,10 +2068,20 @@ function M.FollowTexts(still)
 	still.isHudHidden = isHidden
 end
 
---- Rows that shape the flares. In a frozen shot, where the flares begin switched off, changing one switches them on.
+--- Rows that shape the flares. Changing one while the flares are off switches them on, so that no row looks dead.
 function M.IsFlareRow(key)
 	return key == "look" or key == "flareGain" or key == "flareColor" or key == "flareLength" or key ~= "halation" and Lens.flareSliders[key] ~= nil
 end
+
+function M.HasNewFlares(s, before)
+	for key, value in pairs(s) do
+		if M.IsFlareRow(key) and not isSame(value, before[key]) then return true end
+	end
+	return false
+end
+
+--- Rows that shape the blur. Changing one in a scene without our lens brings the lens, all others leave the chosen blur alone.
+M.blurRows = { lens = true, tstop = true, focus = true, trim = true, boost = true, shape = true, squeeze = true, swirl = true, edge = true, highlight = true }
 
 --- Sets one row and what depends on it. As in photo mode another lens starts at its own focal length, here that is the angle of
 --- the frozen shot.
@@ -1692,26 +2090,28 @@ function M.TakeStillRow(i, value)
 	if not row or not row.key then return end
 	M.stillRow = i
 	stillStore(row)[row.key] = value
-	if not row.carrier and not STILL_CAMERA[row.key] then M.compared = 0 end
-	if still.shot and C[row.key] and M.strength.scene < 1 then
-		M.strength.scene = 2
+	if not row.carrier and not STILL_CAMERA[row.key] and not M.IsRigRow(row.key) then M.compared = 0 end
+	if still.shot and M.blurRows[row.key] and (row.key ~= "lens" or value > 0) and M.strength.scene < ULTRA_SUBTLE then
+		M.strength.scene = ULTRA_SUBTLE
 		still.menu.Show(STILL_ROW.scene)
 	end
-	if still.shot and M.last.flareOn < 1 and M.IsFlareRow(row.key) then
+	if M.last.flareOn < 1 and M.IsFlareRow(row.key) then
 		M.last.flareOn = 1
 		still.menu.Show(STILL_ROW.flareOn)
 	end
 	if row.key == "lens" then
-		M.last.focal = 0
+		M.last.focal, still.photoFocal = 0, 0
 		still.menu.Show(STILL_ROW.focal)
 	elseif row.key == "focal" then
-		still.hasFocal = true
+		still.hasFocal, still.photoFocal = true, value
 	elseif row.carrier then
 		M.TakeGameRow(row)
 	elseif row.key == "texts" then
 		M.ShowTexts(still, value < 1)
 	elseif row.key == "weather" then
 		M.TakeWeather(value)
+	elseif M.IsRigRow(row.key) then
+		M.SetRig(row.key, value)
 	elseif string.find(row.key, "^window") then
 		M.FollowWindows(M.last)
 	elseif row.key == "look" then
@@ -1724,6 +2124,7 @@ end
 function M.ChangeStillRow(direction)
 	local row = STILL_ROWS[M.stillRow]
 	local value = stillStore(row)[row.key]
+	if row.key == "focus" then return M.TakeStillRow(M.stillRow, M.NextFocus(value, direction)) end
 	if row.options then return M.TakeStillRow(M.stillRow, (value + direction) % #row.options) end
 	local step = (row.max - row.min) / STILL_STEPS
 	local place = math.floor((value - row.min) / step + 0.5) + direction
@@ -1744,12 +2145,13 @@ function M.ResetStill(keys)
 	for key, value in pairs(STILL_CAMERA) do
 		if isMeant(key) then M.still.camera[key] = value end
 	end
-	if isMeant("focal") then M.still.hasFocal = false end
-	if isMeant("scene") then M.strength.scene = 2 end
+	if isMeant("focal") then M.still.hasFocal, M.still.photoFocal = false, M.photoUsual.focal end
+	if isMeant("scene") then M.strength.scene = ULTRA_SUBTLE end
 	M.compared = 0
 	M.ResetGameRows(isMeant)
 	if isMeant("texts") then M.ShowTexts(M.still, true) end
 	if isMeant("weather") then M.TakeWeather(0) end
+	M.ResetRig(isMeant)
 	M.FollowWindows(M.last)
 	M.FollowLook(M.last)
 	for i in ipairs(STILL_ROWS) do M.still.menu.Show(i) end
@@ -1774,8 +2176,9 @@ local function cameraAngles(yaw, pitch, roll)
 end
 
 --- Puts the camera where it flies: the view of the frozen scene, or before it has one the picture itself.
-local function placeStill(still)
-	local angles = cameraAngles(still.yaw, still.pitch, still.roll + math.rad(still.camera.roll))
+function M.PlaceStill(still)
+	local yaw, pitch = M.Steadied(still)
+	local angles = cameraAngles(yaw, pitch, still.roll + math.rad(still.camera.roll))
 	if not still.view then return CryAction.SetViewCameraByAngles(still.p, angles) end
 	still.view:SetWorldPos(still.p)
 	still.view:SetWorldAngles({ x = math.rad(angles.x), y = math.rad(angles.y), z = math.rad(angles.z) })
@@ -1795,7 +2198,9 @@ end
 --- would end the picture at 1024 m, a view sees as far as the game. The game takes the angle some frames later.
 function M.OpenStill(degrees)
 	local still = M.still
-	if math.abs(degrees - math.deg(System.GetViewCameraFov())) < 0.01 then
+	if M.TakeCamera(degrees) then return end
+	if still.hasFlown and (still.isShotAngle or still.cannotTake) then M.StepBack(degrees) end
+	if (still.view or not still.hasMoved) and math.abs(degrees - math.deg(System.GetViewCameraFov())) < 0.01 then
 		still.askedAt = nil
 		return
 	end
@@ -1810,10 +2215,10 @@ function M.OpenStill(degrees)
 		return
 	end
 	if not still.view then
-		placeStill(still)
+		M.PlaceStill(still)
 		still.hasMoved = true
-		still.view = System.SpawnEntity({ class = "GeomEntity", name = STILL_VIEW, position = still.p })
-		placeStill(still)
+		still.view, still.spare = still.spare or System.SpawnEntity({ class = "GeomEntity", name = STILL_VIEW, position = still.p }), nil
+		M.PlaceStill(still)
 	end
 	UIAction.StartAction(STILL_VIEW, { string.format("%.4f", degrees) })
 end
@@ -1839,13 +2244,22 @@ function M.OpenSceneLook(shot)
 	local still = M.still
 	still.photo = { last = M.last, windows = M.KeepWindows() }
 	for _, key in ipairs({ "focus", "trim", "focal" }) do M.scene[key] = DEFAULTS[key] end
+	if M.IsProbe(M.scene.lens) then M.scene.focus = 0 end
 	M.last = M.scene
 	M.UseWindows(M.sceneWindows)
-	still.shot = shot
-	if not shot.metres and not shot.focus then shot.focus = M.PhotoFace(shot.fov) or M.PointDistance(0, shot.fov) end
+	still.shot, still.seen = shot, M.KeepView(shot)
+	M.Rig().before.focus = nil
+	shot.focus = shot.focus or M.ShotFocus(os.clock(), shot, M.scene.lens)
 end
 
-function M.CloseSceneLook(still)
+--- A picture frozen while playing shares the look of the photo, only its angle is the one of the view. The focal length of the photo waits
+--- until the player picks another one or another lens.
+function M.OpenPhotoLook()
+	M.still.photoFocal, M.last.focal = M.last.focal, 0
+end
+
+function M.CloseLook(still)
+	if still.photoFocal and not still.photo then M.last.focal = still.photoFocal end
 	if not still.photo then return end
 	M.sceneWindows = M.KeepWindows()
 	M.last = still.photo.last
@@ -1859,24 +2273,25 @@ function M.StartStill()
 	M.SettleOwed()
 	M.owed = {}
 	M.StopPlaying()
-	M.EndCompare()
 	M.saved = nil
 	for _, name in ipairs(OWNED) do M.idle[name] = get(name) end
 	local p, d = System.GetViewCameraPos(), System.GetViewCameraDir()
 	M.still = {
-		at = os.clock(), clock = M.stillClock, scale = cvar(M.stillClock), fov = math.deg(System.GetViewCameraFov()), held = {}, params = {}, camera = {}, interface = cvar("gfx_draw"),
+		at = os.clock(), clock = M.stillClock, scale = cvar(M.stillClock), fov = math.deg(System.GetViewCameraFov()), held = {}, turning = { yaw = 0, pitch = 0 }, moving = { 0, 0, 0 }, params = {}, camera = {}, interface = cvar("gfx_draw"),
 		from = { x = p.x, y = p.y, z = p.z }, p = { x = p.x, y = p.y, z = p.z },
 		yaw = math.atan2(-d.x, d.y), pitch = math.asin(math.max(-1, math.min(1, d.z))),
 	}
+	M.still.isTalking = shot ~= nil and player.human ~= nil and player.human:IsInDialog()
 	M.still.roll = cameraRoll(M.still.yaw, M.still.pitch)
 	for key, value in pairs(STILL_CAMERA) do M.still.camera[key] = value end
-	if shot then M.OpenSceneLook(shot) end
+	if shot then M.OpenSceneLook(shot) else M.OpenPhotoLook() end
 	M.ReadGameRows()
 	M.KeepPlants()
 	System.SetCVar(M.still.clock, 0)
 	M.PauseSound(true)
 	M.hasStepped = false
 	M.PauseFilm()
+	M.still.isShotAngle = shot ~= nil and not M.still.isFilm
 	ActionMapManager.EnableActionMap(STILL_MOVE_MAP, true)
 	for _, name in ipairs(STILL_PARAMS) do M.still.params[name] = get(name) end
 	for _, c in pairs(C) do
@@ -1917,9 +2332,10 @@ function M.ResumeLens(still)
 		if not M.hook then return end
 		M.bridgedUntil, M.isFilm = os.clock() + M.bridgeSeconds, true
 	end
-	M.gameTimeAt = nil
-	M.FollowCompare(M.Shot())
+	M.UseView(still.seen)
+	M.shot = M.Shot()
 	M.Play()
+	if still.isFilm and not M.playing and not M.thinned then M.GiveFilmBack() end
 end
 
 --- Gives the camera, the depth of field and the time back exactly as they were found. A call of the game that fails must not
@@ -1930,16 +2346,20 @@ function M.StopStill()
 	M.GiveBack(M.LeaveEdit)
 	M.GiveBack(M.CloseStillMenu, still)
 	M.GiveBack(M.ShowTexts, still, true)
+	pcall(M.Hush)
 	pcall(M.GiveGameRowsBack, still)
 	System.SetCVar("gfx_draw", still.interface)
-	M.still, M.compared = nil, 0
+	M.still, M.compared, M.gameTimeAt = nil, 0, nil
 	pcall(M.Leave)
-	M.CloseSceneLook(still)
+	M.CloseLook(still)
+	M.ShowSharp(M.strength.scene == SHARP)
 	if still.isFilm then still.params.Dof_Active, M.filmAt = 0, os.clock() end
+	local hasEnded = still.isTalking and not (player and player.human and player.human:IsInDialog())
+	if hasEnded then still.params.Dof_User_Active = 0 end
 	for name, value in pairs(still.params) do set(name, value) end
 	if still.hasNoView then pcall(M.SetCameraFov, still.fov) end
 	if still.hasMoved then M.GiveBack(CryAction.ResetToNormalCamera) end
-	if still.view then M.GiveBack(System.RemoveEntity, still.view.id) end
+	if still.view or still.spare then M.GiveBack(System.RemoveEntity, (still.view or still.spare).id) end
 	M.isReturning = true
 	M.GiveBack(ActionMapManager.EnableActionMap, STILL_MOVE_MAP, false)
 	M.GiveBack(M.PauseSound, false)
@@ -1948,17 +2368,344 @@ function M.StopStill()
 	if still.shot then pcall(M.ResumeLens, still) end
 end
 
---- What a frozen picture is drawn with: in a shot the corners are as dark as in the running scene. With the lens switched off for
---- scenes it is the picture of the game, as the running scene is.
+--- What a frozen picture is drawn with: in a shot the corners are as dark as in the running scene. In the states without the lens it is the
+--- picture of the game, as the running scene is.
 function M.StillLook()
 	local strength = M.strength.scene
 	if not M.still.shot then return M.last end
-	if strength > 0 and M.last.lens < 1 then return setmetatable({ chroma = M.last.chroma > 0 and M.last.chroma or DEFAULTS.chroma }, { __index = M.last }) end
-	if strength > 0 then return setmetatable({ vignette = M.last.vignette * PLAY_VIGNETTE[strength] }, { __index = M.last }) end
+	if strength >= ULTRA_SUBTLE and M.last.lens < 1 then return setmetatable({ chroma = M.last.chroma > 0 and M.last.chroma or DEFAULTS.chroma }, { __index = M.last }) end
+	if strength >= ULTRA_SUBTLE then return setmetatable({ vignette = M.last.vignette * SCENE_VIGNETTE[strength] }, { __index = M.last }) end
 	return setmetatable({ lens = 0, boost = DEFAULTS.boost, chroma = DEFAULTS.chroma, vignette = DEFAULTS.vignette }, { __index = M.last })
 end
 
---- Flies the camera, at most STILL_METRES from where the shot had it, and draws the lens in full quality.
+do
+	--- Seconds in which a slowed camera takes most of a new speed and of a turn, and what counts as rest: metres a second and radians.
+	local SOFT_MOVE, SOFT_TURN, MOVE_REST, TURN_REST = 0.25, 0.12, 1e-4, 1e-6
+	--- The picture of a thing two centimetres away is as wide as these two centimetres. So a slowed camera gets slower still on the last
+	--- CLOSE_METRES before what is in the middle, down to CLOSE_LEAST of its speed: ahead, aside and up. Ahead less so, there the steps of the
+	--- engine for a place cannot be evened out, and a slower flight would show them one by one.
+	local CLOSE_METRES, CLOSE_LEAST = 0.2, { 0.3, 0.15, 0.15 }
+
+	function M.IsSteered(still)
+		local held = still.held
+		return held.forward or held.back or held.left or held.right or held.up or held.down or false
+	end
+
+	--- How far the frozen camera goes in this step: ahead, aside and up. Slowed down it starts and stops softly, in turns as well.
+	function M.Glide(seconds)
+		local still, factor = M.still, M.RigFactor()
+		local function share(soft) return factor < 1 and 1 - math.exp(-seconds / soft) or 1 end
+		for name, left in pairs(still.turning) do
+			local part = math.abs(left) > TURN_REST and left * share(SOFT_TURN) or left
+			still.turning[name] = left - part
+			still[name] = name == "yaw" and still.yaw + part or math.max(-STILL_PITCH, math.min(STILL_PITCH, still.pitch + part))
+		end
+		local held, speed = still.held, STILL_SPEED * factor * (still.held.fast and STILL_FAST or 1)
+		local close = factor < 1 and M.FollowMiddle(still) / CLOSE_METRES or 1
+		local wanted = { (held.forward and 1 or 0) - (held.back and 1 or 0), (held.right and 1 or 0) - (held.left and 1 or 0), (held.up and 1 or 0) - (held.down and 1 or 0) }
+		for i, direction in ipairs(wanted) do
+			local now = still.moving[i] + (direction * speed * math.max(CLOSE_LEAST[i], math.min(1, close)) - still.moving[i]) * share(SOFT_MOVE)
+			still.moving[i] = direction == 0 and math.abs(now) < MOVE_REST and 0 or now
+		end
+		return still.moving[1] * seconds, still.moving[2] * seconds, still.moving[3] * seconds
+	end
+
+	--- Things stay whole and the camera outside of them: it keeps so far that the corners of the near end do not touch, SPARE metres more.
+	--- GRAZING: a surface the camera goes along rather than towards is no obstacle. MOST_ROOM: the widest view of the mod would need a metre.
+	local SPARE, GRAZING, ROUNDS, MOST_ROOM = 0.003, -0.02, 5, 0.45
+	local SIDES = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+	local BACK_ROUNDS, CORNERS = 8, { { 0, 0 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 }, { 0.5, 0 }, { -0.5, 0 }, { 0, 0.5 }, { 0, -0.5 } }
+	local met = {}
+
+	--- degrees: the angle the view of the mod is about to have.
+	function M.Clearance(degrees)
+		local tangent, aspect = math.tan((degrees and math.rad(degrees) or System.GetViewCameraFov()) * 0.5), M.Aspect()
+		local corner = math.sqrt(1 + tangent * tangent * (1 + aspect * aspect))
+		return math.min(MOST_ROOM, ((degrees or M.still.view) and M.farNearEnd or M.nearEnd) * corner) + SPARE
+	end
+
+	--- Rays pass through what people wear and through their faces, and in the played world they meet a wide upright shape long before the
+	--- face. So people are balls and round bars between their bones instead. The head: metres in front of the eyes, above them, the radius
+	--- and metres to the side for the skull, the nose, the mouth, between the eyes, the cheeks and the chin, then for hair, hood or helmet,
+	--- behind the eyes so that these can be reached. Women have the names of the eyes the other way round, so the neck tells where down is.
+	local HEAD_METRES = 0.25
+	local HEAD_BALLS = { { -0.08, 0.02, 0.093 }, { 0.018, -0.042, 0.02 }, { -0.01, -0.09, 0.035 }, { 0.012, -0.005, 0.016 }, { -0.035, -0.05, 0.035, 0.035 }, { -0.035, -0.05, 0.035, -0.035 }, { -0.02, -0.115, 0.03 },
+		{ -0.12, 0.035, 0.125 }, { -0.105, 0.09, 0.13 }, { -0.12, -0.06, 0.105 } }
+	--- Women and men: the bones in the eyes, how much higher than the bone in the head they are, and metres from them ahead and up to the
+	--- place the balls are counted from. The bones of men are deeper in the face.
+	local EYES = { { "LeftEye", "RightEye", math.rad(29), 0, 0 }, { "eye_left_bone", "eye_right_bone", math.rad(35), 0.016, 0.01 } }
+	local COPY = "^DialogTwin_(.+)$"
+	--- From bone to bone, a pair means the place between two of them: the radius and how far in front of the bones the bar lies. The last two
+	--- close a skirt between the legs.
+	local BARS = {
+		{ "Hips", "Spine", 0.18, 0 }, { "Spine", "Spine3", 0.17, 0.03 }, { "Spine3", "Spine4", 0.175, 0.06 }, { "Neck", "Head", 0.085, 0 },
+		{ "LeftShoulder", "LeftArm", 0.11, 0 }, { "LeftArm", "LeftForeArm", 0.085, 0 }, { "LeftForeArm", "LeftHand", 0.06, 0 }, { "LeftHand", "LeftHandMiddle1", 0.05, 0 },
+		{ "RightShoulder", "RightArm", 0.11, 0 }, { "RightArm", "RightForeArm", 0.085, 0 }, { "RightForeArm", "RightHand", 0.06, 0 }, { "RightHand", "RightHandMiddle1", 0.05, 0 },
+		{ "LeftUpLeg", "LeftLeg", 0.12, 0 }, { "LeftLeg", "LeftFoot", 0.09, 0 }, { "LeftFoot", "LeftToeBase", 0.06, 0 },
+		{ "RightUpLeg", "RightLeg", 0.12, 0 }, { "RightLeg", "RightFoot", 0.09, 0 }, { "RightFoot", "RightToeBase", 0.06, 0 },
+		{ "Hips", { "LeftLeg", "RightLeg" }, 0.16, 0 }, { { "LeftLeg", "RightLeg" }, { "LeftFoot", "RightFoot" }, 0.13, 0 },
+	}
+
+	local function dot(a, b) return a.x * b.x + a.y * b.y + a.z * b.z end
+	local function plus(a, b, times) return { x = a.x + b.x * times, y = a.y + b.y * times, z = a.z + b.z * times } end
+	local function cross(a, b) return { x = a.y * b.z - a.z * b.y, y = a.z * b.x - a.x * b.z, z = a.x * b.y - a.y * b.x } end
+	local function unit(a) return plus({ x = 0, y = 0, z = 0 }, a, 1 / math.max(1e-6, math.sqrt(dot(a, a)))) end
+
+	local function addHead(shapes, entity)
+		local head, one, other, kind = entity:GetBonePos("Head"), nil, nil, nil
+		for _, eye in ipairs(EYES) do
+			if not one or not other then one, other, kind = entity:GetBonePos(eye[1]), entity:GetBonePos(eye[2]), eye end
+		end
+		if not head or not one or not other then return end
+		local eyes = plus(one, plus(other, one, -1), 0.5)
+		local ahead, neck = plus(eyes, head, -1), entity:GetBonePos("Neck")
+		if dot(ahead, ahead) < 1e-4 or dot(ahead, ahead) > HEAD_METRES ^ 2 then return end
+		ahead = unit(ahead)
+		local side = unit(plus(one, other, -1))
+		local up = unit(cross(ahead, side))
+		if neck and dot(up, plus(head, neck, -1)) < 0 then up = plus({ x = 0, y = 0, z = 0 }, up, -1) end
+		for _, ball in ipairs(HEAD_BALLS) do
+			local far, high, rise = ball[1] + kind[4], ball[2] + kind[5], kind[3]
+			local a, b = far * math.cos(rise) + high * math.sin(rise), high * math.cos(rise) - far * math.sin(rise)
+			local place = plus(plus(plus(eyes, ahead, a), up, b), side, ball[4] or 0)
+			shapes[#shapes + 1] = { from = place, to = place, radius = ball[3] }
+		end
+	end
+
+	local function addBody(shapes, entity)
+		local function place(bone)
+			if type(bone) == "string" then return entity:GetBonePos(bone) end
+			local one, other = entity:GetBonePos(bone[1]), entity:GetBonePos(bone[2])
+			return one and other and plus(one, plus(other, one, -1), 0.5)
+		end
+		local left, right, low, neck = place("LeftArm"), place("RightArm"), place("Spine"), place("Neck")
+		local front = left and right and low and neck and unit(cross(plus(left, right, -1), plus(neck, low, -1))) or { x = 0, y = 0, z = 0 }
+		for _, bar in ipairs(BARS) do
+			local from, to = place(bar[1]), place(bar[2])
+			if from and to then shapes[#shapes + 1] = { from = plus(from, front, bar[4]), to = plus(to, front, bar[4]), radius = bar[3] } end
+		end
+	end
+
+	--- Everybody around with their shapes and a ball around all of these, found once for a frozen picture, where nobody moves. A dialogue shows
+	--- copies of the people, there the people themselves are left out. known holds all of them, a ray that meets one of them does not count.
+	function M.Bodies()
+		local still = M.still
+		if still.bodies then return still.bodies end
+		still.bodies, still.known = {}, {}
+		local people, hasCopy = M.PeopleAround(), {}
+		for _, entity in ipairs(people) do hasCopy[string.match(entity:GetName() or "", COPY) or ""] = true end
+		for _, entity in ipairs(people) do
+			if entity.GetBonePos and entity.id ~= player.id then
+				local shapes = {}
+				if not entity:IsHidden() and not hasCopy[entity:GetName()] then
+					addHead(shapes, entity)
+					addBody(shapes, entity)
+				end
+				if #shapes > 0 or entity:IsHidden() or hasCopy[entity:GetName()] then still.known[entity.id] = true end
+				if #shapes > 0 then
+					local middle, far = shapes[1].from, 0
+					for _, shape in ipairs(shapes) do
+						for _, p in ipairs({ shape.from, shape.to }) do local way = plus(p, middle, -1) far = math.max(far, math.sqrt(dot(way, way)) + shape.radius) end
+					end
+					still.bodies[#still.bodies + 1] = { middle = middle, far = far, shapes = shapes }
+				end
+			end
+		end
+		return still.bodies
+	end
+
+	--- Calls see(shape, middle of the ball that a way from p meets first) for every shape such a way can come closer to than room.
+	local function meetPeople(p, move, room, see)
+		local way = dot(move, move)
+		for _, body in ipairs(M.Bodies()) do
+			local off = plus(p, body.middle, -1)
+			if math.sqrt(dot(off, off)) < body.far + room + math.sqrt(way) then
+				for _, shape in ipairs(body.shapes) do
+					--- Where the way and the bar come closest to each other.
+					local bar, from = plus(shape.to, shape.from, -1), plus(p, shape.from, -1)
+					local long, along, ahead, aside = dot(bar, bar), dot(bar, move), dot(move, from), dot(bar, from)
+					local part = 0
+					if long > 1e-8 then
+						local flat = way * long - along * along
+						local step = flat > 1e-5 * way * long and math.max(0, math.min(1, (along * aside - ahead * long) / flat)) or 0
+						part = math.max(0, math.min(1, (along * step + aside) / long))
+					end
+					see(shape, plus(shape.from, bar, part))
+				end
+			end
+		end
+	end
+
+	--- How much of a way from p is free before it comes closer to a ball than room, or nothing when it does not. A camera inside is free.
+	local function freePart(p, move, middle, radius, room)
+		local off, reach = plus(p, middle, -1), radius + room
+		local way, towards, far = dot(move, move), dot(off, move), dot(off, off)
+		if towards >= 0 or far < radius * radius then return nil end
+		if far <= reach * reach then return 0 end
+		local root = towards * towards - way * (far - reach * reach)
+		if root < 0 then return nil end
+		local part = (-towards - math.sqrt(root)) / way
+		return part < 1 and part or nil
+	end
+
+	--- What a ray meets first, people left out: the game keeps an upright shape around them that is wider than they are.
+	local function firstThing(from, way)
+		local function look(kinds)
+			local count = Physics.RayWorldIntersection(from, way, 1, kinds, player.id, nil, met)
+			local hit = count and count > 0 and met[1] or nil
+			return hit and { dist = hit.dist, normal = hit.normal, entity = hit.entity }
+		end
+		local thing, alive = look(ent_all - ent_living), look(ent_living)
+		if alive and alive.entity and M.still.known[alive.entity.id] then alive = nil end
+		return thing and alive and (thing.dist < alive.dist and thing or alive) or thing or alive
+	end
+
+	--- Metres of a way of that length along direction, of unit length, until something is there, a person as well. Nothing when it is free.
+	function M.FreeWay(p, direction, metres)
+		M.Bodies()
+		local move = plus({ x = 0, y = 0, z = 0 }, direction, metres)
+		local thing = firstThing(p, move)
+		local free = thing and thing.dist or metres
+		meetPeople(p, move, 0, function(shape, middle) free = math.min(free, (freePart(p, move, middle, shape.radius, 0) or 1) * metres) end)
+		return free < metres and free or nil
+	end
+
+	--- The move closest to the wanted one that keeps to every contact, which says how far to go against its normal at most. Along one surface,
+	--- in the crease of two, or nowhere.
+	local function keepTo(wanted, contacts, slack)
+		local best, least
+		local function try(move)
+			for _, c in ipairs(contacts) do if dot(c.normal, move) < c.limit - slack then return end end
+			local off = plus(move, wanted, -1)
+			local far = dot(off, off)
+			if not least or far < least then best, least = move, far end
+		end
+		for i, c in ipairs(contacts) do
+			local lack = c.limit - dot(c.normal, wanted)
+			try(plus(wanted, c.normal, lack))
+			for j = i + 1, #contacts do
+				local d = contacts[j]
+				local angle, other = dot(c.normal, d.normal), d.limit - dot(d.normal, wanted)
+				local flat = 1 - angle * angle
+				if flat > 1e-6 then try(plus(plus(wanted, c.normal, (lack - angle * other) / flat), d.normal, (other - angle * lack) / flat)) end
+			end
+		end
+		return best or { x = 0, y = 0, z = 0 }
+	end
+
+	--- Straight at something the camera stops, or it would slip off the eye or the coin it flies to. Past FRONTAL, a cosine, it goes on along
+	--- the surface. At full speed it slides along walls and things in any case.
+	local FRONTAL = 0.6
+
+	--- What is left of a move from p. What would lead into a surface is taken away, the rest slides along it. The way out is always free, so
+	--- a camera that begins inside of something cannot be caught. Everything is counted from p, because the numbers of the game have
+	--- only 24 bits and a place on the map would swallow small moves.
+	function M.Slide(p, wanted)
+		local room, isSlow, move, contacts = M.Clearance(), M.RigFactor() < 1, wanted, {}
+		--- What the rounding of the numbers may leave.
+		local slack = 1e-9 + 1e-5 * math.sqrt(dot(wanted, wanted))
+		M.Bodies()
+		for _ = 1, ROUNDS do
+			local way = math.sqrt(dot(move, move))
+			if way < 1e-9 then return move end
+			local ahead, isFree, stop = unit(move), true, 1
+			local function touch(normal, allowed, mayStop)
+				local inward = -dot(normal, move)
+				if inward <= allowed + slack then return end
+				isFree = false
+				if mayStop and inward > FRONTAL * way then stop = math.min(stop, allowed / inward) end
+				contacts[#contacts + 1] = { normal = normal, limit = -allowed }
+			end
+			local flat = math.max(1e-3, math.sqrt(ahead.x * ahead.x + ahead.y * ahead.y))
+			local right, up = { x = ahead.y / flat, y = -ahead.x / flat, z = 0 }, { x = -ahead.z * ahead.x / flat, y = -ahead.z * ahead.y / flat, z = flat }
+			local ray = plus({ x = 0, y = 0, z = 0 }, ahead, way + room)
+			for _, side in ipairs(SIDES) do
+				local out = plus(plus({ x = 0, y = 0, z = 0 }, right, side[1] * room), up, side[2] * room)
+				local hit = firstThing(plus(p, out, 1), ray)
+				if hit and hit.normal and dot(hit.normal, ahead) < GRAZING then touch(hit.normal, math.max(0, -dot(hit.normal, plus(out, ahead, hit.dist)) - room), isSlow) end
+			end
+			meetPeople(p, move, room, function(shape, middle)
+				local part = freePart(p, move, middle, shape.radius, room)
+				if part then
+					local normal = unit(plus(plus(p, middle, -1), move, part))
+					touch(normal, math.max(0, -dot(normal, move) * part), true)
+				end
+			end)
+			if isFree then return move end
+			if stop < 1 then
+				move, contacts = plus({ x = 0, y = 0, z = 0 }, move, stop), {}
+				wanted = move
+			else
+				move = keepTo(wanted, contacts, slack)
+			end
+		end
+		return { x = 0, y = 0, z = 0 }
+	end
+
+	--- In a dialogue another angle than the one of the shot needs the view of the mod with its far near end, which would cut open what the
+	--- camera is close to. So the camera steps back until all of it is in the picture, and returns when the near end is small again, unless
+	--- the player has moved it meanwhile. degrees: the new angle, nothing for the one of the shot.
+	function M.StepBack(degrees)
+		local still = M.still
+		if still.stepped and (M.IsSteered(still) or still.turnedAt ~= still.stepped.turnedAt) then still.stepped = nil end
+		local flown = still.stepped and still.stepped.flown or still.flown
+		local room = degrees and M.Clearance(degrees) or nil
+		if room == still.backRoom or not flown then return end
+		still.backRoom = room
+		local way = { x = 0, y = 0, z = 0 }
+		if room then
+			local flat = math.cos(still.pitch)
+			local d = { x = -math.sin(still.yaw) * flat, y = math.cos(still.yaw) * flat, z = math.sin(still.pitch) }
+			local right, up = { x = math.cos(still.yaw), y = math.sin(still.yaw), z = 0 }, { x = math.sin(still.yaw) * d.z, y = -math.cos(still.yaw) * d.z, z = flat }
+			local start, back, tangent = plus(still.from, flown, 1), 0, math.tan(math.rad(degrees) * 0.5)
+			for _ = 1, BACK_ROUNDS do
+				local lack = 0
+				for _, side in ipairs(CORNERS) do
+					local look = plus(plus(d, right, side[1] * tangent * M.Aspect()), up, side[2] * tangent)
+					local free = M.FreeWay(plus(start, d, -back), unit(look), room)
+					if free then lack = math.max(lack, (room - free) * dot(unit(look), d) + SPARE) end
+				end
+				if lack == 0 then break end
+				back = back + lack
+			end
+			if back > 0 then way = M.Slide(start, plus(way, d, -back)) end
+			still.stepped = back > 0 and { flown = flown, turnedAt = still.turnedAt } or nil
+		else
+			still.stepped = nil
+		end
+		still.flown = plus(flown, way, 1)
+		still.p = plus(still.from, still.flown, 1)
+	end
+
+	--- The engine keeps a place in steps of a quarter of a millimetre. So close to things a slow flight would jerk. The slowed camera therefore
+	--- turns by what the rounding took away, and what is in the middle of the picture moves evenly.
+	local STEADY_SECONDS, STEADY_METRES, NEAREST = 0.3, 2, 0.002
+
+	--- Metres to what is in the middle of the picture, following it softly.
+	function M.FollowMiddle(still)
+		local now, flat = os.clock(), math.cos(still.pitch)
+		local metres = M.FreeWay(still.p, { x = -math.sin(still.yaw) * flat, y = math.cos(still.yaw) * flat, z = math.sin(still.pitch) }, STEADY_METRES)
+		metres = math.max(NEAREST, metres or STEADY_METRES)
+		local before = still.middle or { metres = metres, at = now }
+		metres = before.metres * (metres / before.metres) ^ (1 - math.exp(-(now - before.at) / STEADY_SECONDS))
+		still.middle = { metres = metres, at = now }
+		return metres
+	end
+
+	--- Direction in which the camera looks from the place the engine gives it.
+	function M.Steadied(still)
+		local flown, p, from = still.flown, still.p, still.from
+		if not flown or not still.middle or M.RigFactor() >= 1 then return still.yaw, still.pitch end
+		local metres, flat = still.middle.metres, math.cos(still.pitch)
+		local x = -math.sin(still.yaw) * flat * metres + flown.x - (p.x - from.x)
+		local y = math.cos(still.yaw) * flat * metres + flown.y - (p.y - from.y)
+		local z = math.sin(still.pitch) * metres + flown.z - (p.z - from.z)
+		return math.atan2(-x, y), math.atan2(z, math.sqrt(x * x + y * y))
+	end
+end
+
+--- Flies the camera, at most STILL_METRES from where the shot had it, and draws the lens in full quality. The camera waits for the few
+--- pictures it takes to get its near end.
 function M.HoldStill()
 	local still, now = M.still, os.clock()
 	if still.pressed and now >= still.pressed.at then
@@ -1967,25 +2714,30 @@ function M.HoldStill()
 	end
 	if still.menu then still.menu.Draw() end
 	M.SettleWeather()
-	local held, step = still.held, math.min(now - still.at, 0.1) * STILL_SPEED * (still.held.fast and STILL_FAST or 1)
+	M.DriveRig("still")
+	local isWaiting = still.take ~= nil or not still.hasFlown
+	local ahead, aside, rise = M.Glide(isWaiting and 0 or math.min(now - still.at, 0.1))
 	still.at = now
-	local ahead = ((held.forward and 1 or 0) - (held.back and 1 or 0)) * step
-	local aside = ((held.right and 1 or 0) - (held.left and 1 or 0)) * step
-	local rise = ((held.up and 1 or 0) - (held.down and 1 or 0)) * step
 	local flat = math.cos(still.pitch)
 	local d = { x = -math.sin(still.yaw) * flat, y = math.cos(still.yaw) * flat, z = math.sin(still.pitch) }
 	local p, from = still.p, still.from
-	local x = p.x + d.x * ahead + math.cos(still.yaw) * aside - from.x
-	local y = p.y + d.y * ahead + math.sin(still.yaw) * aside - from.y
-	local z = p.z + d.z * ahead + rise - from.z
+	local flown = still.flown or { x = p.x - from.x, y = p.y - from.y, z = p.z - from.z }
+	local x = flown.x + d.x * ahead + math.cos(still.yaw) * aside
+	local y = flown.y + d.y * ahead + math.sin(still.yaw) * aside
+	local z = flown.z + d.z * ahead + rise
 	local keep = math.min(1, STILL_METRES / math.max(STILL_METRES, math.sqrt(x * x + y * y + z * z)))
-	still.p = { x = from.x + x * keep, y = from.y + y * keep, z = from.z + z * keep }
-	if ahead ~= 0 or aside ~= 0 or rise ~= 0 or still.hasTurned then still.hasFlown = true end
+	if ahead ~= 0 or aside ~= 0 or rise ~= 0 then
+		local move = M.Slide(p, { x = x * keep - flown.x, y = y * keep - flown.y, z = z * keep - flown.z })
+		still.flown = { x = flown.x + move.x, y = flown.y + move.y, z = flown.z + move.z }
+		still.p = { x = from.x + still.flown.x, y = from.y + still.flown.y, z = from.z + still.flown.z }
+	end
+	if still.hasTurned or M.IsSteered(still) then still.hasFlown = true end
+	if not still.view and not still.take then M.StepBack() end
 	if still.hasFlown or still.camera.roll ~= 0 then still.hasMoved = true end
 	M.StepEdit()
 	M.HoldGameRows()
 	M.Apply(M.StillLook())
-	if still.hasMoved then placeStill(still) end
+	if still.hasMoved and not still.take then M.PlaceStill(still) end
 end
 
 --- Keys that act at once and again while they are held.
@@ -2028,7 +2780,7 @@ function M.OnStillMenuKey(name, isPress)
 end
 
 --- Movement holds, the mouse turns and the wheel goes through the same focus settings as the menu. In the open menu the mouse
---- points and the wheel changes the chosen row.
+--- points and the wheel changes the chosen row. Without the lens of a scene the wheel has nothing to focus.
 function M.OnStillKey(action, activation, value)
 	local still, name = M.still, string.match(action, "^cinema_lenses_still_(.+)$")
 	if not still or not name then return false end
@@ -2038,11 +2790,11 @@ function M.OnStillKey(action, activation, value)
 	end
 	if M.OnStillMenuKey(name, activation == "press") then return true end
 	if name == "yaw" or name == "pitch" then
-		still.hasTurned = true
-		local turned = still[name] - (tonumber(value) or 0) * STILL_TURN
-		still[name] = name == "yaw" and turned or math.max(-STILL_PITCH, math.min(STILL_PITCH, turned))
+		if M.hands.IsResting() then return true end
+		still.hasTurned, still.turnedAt = true, os.clock()
+		still.turning[name] = still.turning[name] - (tonumber(value) or 0) * STILL_TURN * M.RigFactor()
 	elseif name == "further" or name == "nearer" then
-		if activation == "press" then M.last.focus = (M.last.focus + (name == "further" and 1 or -1)) % (AF_POINTS + #DISTANCES + 1) end
+		if activation == "press" and not (still.shot and M.strength.scene < ULTRA_SUBTLE) then M.last.focus = M.NextFocus(M.last.focus, name == "further" and 1 or -1) end
 	else
 		still.held[name] = activation ~= "release" or nil
 	end
@@ -2082,12 +2834,14 @@ end
 
 --- An ellipse and a rectangle look the same after half a turn, a gradient stops at the ends.
 local function turn(degrees)
+	if not M.hands.Yields() then return end
 	local rotation = edited().rotation + degrees
 	change("rotation", edited().shape < FROM_TOP and (rotation + 90) % 180 - 90 or within(rotation, -90, 90))
 end
 
 --- Both sizes keep their ratio, so the first one at its end stops the other. A gradient has no size but its softness.
 local function resize(steps)
+	if not M.hands.Yields() then return end
 	local w, held = edited(), M.edit.held
 	local isFeather = M.IsFeathering() or w.shape >= FROM_TOP
 	if isFeather then return change("feather", within(w.feather + steps * FEATHER_STEP, 0, 100)) end
@@ -2133,8 +2887,8 @@ for character, number in pairs(DIGITS) do TAPS[character] = function() chooseWin
 local ARROWS = {
 	[UP] = function() change("exposure", within(math.floor((edited().exposure + EXPOSURE_STEP) * 10 + 0.5) / 10, -3, 3)) end,
 	[DOWN] = function() change("exposure", within(math.floor((edited().exposure - EXPOSURE_STEP) * 10 + 0.5) / 10, -3, 3)) end,
-	[LEFT] = function() change("feather", within(edited().feather - FEATHER_STEP, 0, 100)) end,
-	[RIGHT] = function() change("feather", within(edited().feather + FEATHER_STEP, 0, 100)) end,
+	[LEFT] = function() if M.hands.Yields() then change("feather", within(edited().feather - FEATHER_STEP, 0, 100)) end end,
+	[RIGHT] = function() if M.hands.Yields() then change("feather", within(edited().feather + FEATHER_STEP, 0, 100)) end end,
 }
 
 --- F counts as held while its character repeats. Before the first repeat the keyboard waits longer.
@@ -2162,7 +2916,7 @@ function M.TakeCharacter(character)
 end
 
 --- What the movies report. Numbers of the mouse are in a picture of 1920 by 1080 whatever its real shape.
---- Moving the mouse takes the window along and brings it closer to the cursor, the left button puts it there.
+--- Without a pressed button the mouse only shows what it would grab. The left button is for the handles, the right one turns.
 local EDIT_EVENTS = {
 	OnText = function(typed)
 		for character in string.gmatch(tostring(typed), "[%z\1-\127\194-\244][\128-\191]*") do
@@ -2196,9 +2950,8 @@ local EDIT_EVENTS = {
 		local cursor = M.edit.cursor
 		if button == RIGHT_BUTTON then
 			M.edit.isTurning = isDown
-		elseif button == LEFT_BUTTON and isDown and cursor then
-			change("x", cursor.x)
-			change("y", cursor.y)
+		elseif button == LEFT_BUTTON and cursor then
+			M.hands.Take(isDown and "down" or "up", cursor.x, cursor.y, false)
 		end
 	end,
 	OnWheel = function(steps)
@@ -2207,15 +2960,9 @@ local EDIT_EVENTS = {
 	OnMouse = function(x, y)
 		if not M.edit then return end
 		local before = M.edit.cursor
-		local cursor = { x = x / 9.6 - 100, y = 100 - y / 5.4 }
-		M.edit.cursor = cursor
-		if not before or not M.IsDrawn(M.window) then return end
-		if M.edit.isTurning then return turn((cursor.x - before.x) * TURN_BY_MOUSE) end
-		for _, key in ipairs({ "x", "y" }) do
-			local moved, apart = math.abs(cursor[key] - before[key]), edited()[key] - before[key]
-			apart = apart > 0 and math.max(0, apart - moved / 2) or math.min(0, apart + moved / 2)
-			if moved > 0 then change(key, within(cursor[key] + apart, -100, 100)) end
-		end
+		M.edit.cursor = { x = x, y = y }
+		M.hands.Take("move", x, y, false)
+		if before and M.edit.isTurning and M.IsDrawn(M.window) then turn((x - before.x) / 9.6 * TURN_BY_MOUSE) end
 	end,
 }
 
@@ -2274,6 +3021,7 @@ function M.EndEdit(waitsForRelease)
 	local edit = M.edit
 	M.edit, M.outlineUntil = nil, nil
 	M.handedBack = { hasMenu = edit.hasMenu, at = not waitsForRelease and os.clock() + HAND_BACK_SECONDS or nil }
+	M.hands.Hide()
 	UIAction.HideElement(EDIT_PICTURE, 0)
 	for _, cover in ipairs(edit.covered) do UIAction.SetVisible(cover[1], 0, cover[2], true) end
 end
@@ -2312,13 +3060,32 @@ function M.StepEdit()
 		end
 	end
 	M.ShowEditTexts()
+	M.hands.Step()
 end
+
+--@HANDS@
 
 local function hasPhotoMarker()
 	return math.abs(get(MARKER) - MARKER_VALUE) < 0.01
 end
 
 local TEXT_SECONDS = 4
+
+local MESSAGE, MESSAGE_SECONDS = "CinemaLensesMessage", 2.5
+
+--- Shows what a key has done in a movie of the mod. The line of the game leaves out messages that follow quickly, and while the game stands
+--- it shows none at all.
+function M.Say(text)
+	UIAction.ShowElement(MESSAGE, 0)
+	UIAction.CallFunction(MESSAGE, 0, "SetText", text)
+	M.hushAt = os.clock() + MESSAGE_SECONDS
+end
+
+function M.Hush()
+	if not M.hushAt then return end
+	M.hushAt = nil
+	UIAction.HideElement(MESSAGE, 0)
+end
 
 --- Messages of the game and of other mods count their time by the clock of the game. While it stands still they would never go,
 --- so they are taken away after TEXT_SECONDS of real time. In a frozen scene the whole HUD stands still and only hiding the clip helps.
@@ -2338,12 +3105,17 @@ function M.ClearStuckText(isFrozen)
 	end
 end
 
+--- Photo mode switches its grid off at every opening, so one that the player has switched on is kept here until the game is closed.
+local GRID = "wh_ui_photomodeGrid"
+M.grid = 0
+
 function M.Step()
 	local now = os.clock()
 	M.isReturning = false
 	M.SettleOwed()
 	M.WatchFilm(now)
 	M.ClearStuckText(M.still ~= nil or M.photo)
+	if now >= (M.hushAt or now + 1) then M.Hush() end
 	if M.still then
 		M.PauseFilm()
 		return M.HoldStill()
@@ -2357,31 +3129,32 @@ function M.Step()
 			M.StopPlaying()
 			M.hasInterrupted = true
 		end
+		if M.thinned then M.thinned, M.hasInterrupted = nil, true end
 		if not M.photo then
-			M.lentToPhoto = M.borrowed
-			M.EndCompare()
 			M.photo = true
+			M.Hush()
 			M.warning = M.ShaderProblem()
 			M.Enter()
+			M.last = M.ReadMenu()
+			System.SetCVar(GRID, M.grid)
 		end
-		M.asked = { play = cvar(PLAY_ROWS.play), playLook = cvar(PLAY_ROWS.playLook) }
-		M.last = M.ReadLens(M.last.lens)
+		M.last = M.ReadLens(M.last)
 		M.FollowWindows(M.last)
 		M.FollowLook(M.last)
+		M.DriveRig("photo")
 		M.StepEdit()
 		M.panel.StepPhoto()
 		M.Apply(M.last)
 		M.SettleWeather()
+		M.grid = cvar(GRID)
 	else
-		if M.photo then
-			M.LeavePhoto()
-			M.LeavePlayRows()
-		end
+		if M.photo then M.LeavePhoto() end
+		if M.hands.isShown then M.hands.Hide() end
 		M.TakeWeather(0)
 		M.SettleWeather()
+		M.DriveRig()
 		M.WarnOnce()
-		M.ShowPlayRows()
-		M.FollowCompare((not M.borrowed or M.isFilm) and M.Shot() or nil)
+		M.shot = M.Shot()
 		M.Play()
 		M.EndFilm()
 		if not M.playing then
@@ -2396,61 +3169,45 @@ function M.Step()
 	if M.Dev then M.Dev() end
 end
 
-local COMPARE_ACTION = "cinema_lenses_compare"
-local KEY_ACTION, KEY_MAP, KEY_FILE = "cinema_lenses_toggle", "cinema_lenses_f2", "Libs/Config/cinema_lenses_keys.xml"
+local GAME_BLUR_ACTION, LENS_ACTION = "cinema_lenses_toggle", "cinema_lenses_compare"
+local KEY_MAP, KEY_FILE = "cinema_lenses_f2", "Libs/Config/cinema_lenses_keys.xml"
 
---- What the message says about the lens: the scenes and playing have a strength and a look each.
-function M.LensText(isScene)
-	if isScene then return "@ui_lens_scene" .. M.strength.scene .. (M.strength.scene > 0 and "_" .. M.scene.lens or "") end
-	return "@ui_lens_msg" .. M.game.play .. (M.game.play > 0 and "_" .. M.game.playLook or "")
+--- What the message says: the state of the scenes, the lens they have and whether the shot is a wide one, which stays sharp in every state.
+function M.StrengthText()
+	local strength, shot = M.strength.scene, M.shot
+	if M.still then shot = M.still.shot end
+	local text = "@ui_lens_scene" .. strength
+	local isWide = strength ~= SHARP and M.IsWide(shot)
+	if strength >= ULTRA_SUBTLE then text = text .. "_" .. (M.still and not isWide and M.IsProbe(M.scene.lens) and "probe" or M.scene.lens) end
+	return isWide and text .. "_wide" or text
 end
 
---- Tells an open menu of the frozen scene what a key has done to the row of the strength.
-function M.ShowStrength()
+--- Sets the state of all scenes. A running or a frozen one shows it at once, while playing it waits for the next one.
+function M.SetStrength(strength)
+	M.strength.scene = strength
 	if M.still and M.still.menu then M.still.menu.Show(STILL_ROW.scene) end
+	M.Say(M.StrengthText())
 end
 
---- Goes round for an audience with the same framing: the lens, the depth of field of the game on the same subject, everything sharp.
---- A shot whose blur is too weak to be seen is named as one without. Flares and halation come back with the last step.
-function M.Compare()
-	local shot = M.still and M.still.shot or M.shot
-	local _, strength = M.Current(shot)
-	if not M.photo and (shot or not M.still) and strength < 1 then
-		if shot then M.strength.scene = 2 else M.SetPlay(2, M.game.playLook) end
-		M.compared = 0
-	elseif M.compared == 0 and M.still and M.HasGlow(M.StillLook()) then
+--- One key chooses between the blur of the game and none.
+function M.SwitchGameBlur()
+	if M.still and not M.still.shot then return end
+	M.SetStrength(M.strength.scene == GAME_BLURS and SHARP or GAME_BLURS)
+end
+
+--- The other one goes round the strengths of the lens. In a picture frozen while playing, which has no strength, it compares: the lens, the
+--- depth of field of the game on the same subject, everything sharp. Flares and halation come back with the last step.
+function M.SwitchLens()
+	if not M.still or M.still.shot then
+		local strength = M.strength.scene
+		return M.SetStrength((strength < ULTRA_SUBTLE or strength >= FULL) and ULTRA_SUBTLE or strength + 1)
+	end
+	if M.compared == 0 and M.HasGlow(M.StillLook()) then
 		M.compared = M.lensAlone
 	else
 		M.compared = (M.compared % M.lensAlone + 1) % 3
 	end
-	M.restUntil, M.isInstant = nil, true
-	M.ShowStrength()
-	local text = "@ui_lens_compare" .. M.compared
-	if M.compared == 1 and M.ComparedPicture(shot) == 2 then
-		text = "@ui_lens_compare1_none"
-	elseif M.compared < 1 and not M.still then
-		text = M.LensText(shot ~= nil)
-	end
-	Game.SendInfoText(text, true, nil, 2)
-end
-
---- The key goes round: off, subtle, full. In a cutscene or a dialogue it changes only the scenes, elsewhere only playing.
-function M.SwitchStrength()
-	local isScene = M.shot ~= nil
-	if M.still then
-		if not M.still.shot then return end
-		isScene = true
-	end
-	M.StopPlaying()
-	if not M.still then
-		M.EndCompare()
-		M.KeepGlass(nil)
-	end
-	if isScene then M.strength.scene = (M.strength.scene + 1) % 3 else M.game.play = (M.game.play + 1) % 3 end
-	M.restUntil, M.isInstant = nil, false
-	M.compared = 0
-	M.ShowStrength()
-	Game.SendInfoText(M.LensText(isScene), true, nil, 2)
+	M.Say("@ui_lens_compare" .. M.compared)
 end
 
 --- Freezes or releases the scene. A second press before the camera is back, or one while photo mode opens, does nothing.
@@ -2469,12 +3226,9 @@ function M.OnKey(action, activation, value)
 		return true
 	end
 	if M.OnStillKey(action, activation, value) then return true end
-	if action == COMPARE_ACTION then
-		if activation == "press" then M.Compare() end
-		return true
-	end
-	if action ~= KEY_ACTION then return false end
-	if activation == "press" and not M.photo and (M.still or not hasPhotoMarker()) then M.SwitchStrength() end
+	local switch = action == GAME_BLUR_ACTION and M.SwitchGameBlur or action == LENS_ACTION and M.SwitchLens
+	if not switch then return false end
+	if activation == "press" and not M.photo and (M.still or not hasPhotoMarker()) then switch() end
 	return true
 end
 
@@ -2506,23 +3260,28 @@ function M.Report(err)
 	System.LogAlways("[CinemaLenses] " .. tostring(err))
 end
 
+--- Whatever happened before, the glass goes and the player has the own depth of field back.
+function M.LetGo()
+	pcall(M.SendGlass, nil)
+	pcall(M.UseBlur, false)
+	pcall(M.ShowSharp, false)
+end
+
 --- An error in one step must not stop the script for good.
 function M.Tick()
 	local ok, err = pcall(M.Step)
 	if not ok then
 		pcall(M.StopStill)
 		pcall(M.StopPlaying)
-		pcall(M.EndCompare)
-		pcall(M.KeepGlass)
+		M.LetGo()
 		M.Report(err)
 	end
 end
 
 --- Loading a save drops every timer, so each start of the game begins a new chain of steps and ends the one before.
 function M:OnGameplayStarted()
-	M.chain = (M.chain or 0) + 1
-	local chain = M.chain
 	M:OnUnloadStart()
+	local chain = M.chain
 	pcall(M.BindKey)
 	pcall(M.ListenToMenu)
 	local isChecked, problem = pcall(M.ShaderProblem)
@@ -2537,16 +3296,17 @@ function M:OnGameplayStarted()
 	run()
 end
 
---- The level goes away: nothing of the lens may stay on the screen.
+--- The level goes away: nothing of the lens may stay on the screen, and a step that still comes must not bring it back.
 function M:OnUnloadStart()
+	M.chain = (M.chain or 0) + 1
 	pcall(M.StopStill)
 	pcall(M.StopPlaying)
-	pcall(M.EndCompare)
 	pcall(M.LeavePhoto)
-	pcall(M.KeepGlass)
+	pcall(M.Hush)
+	M.LetGo()
 	pcall(M.DropWeather)
 	pcall(M.KeepHook, true)
-	M.hook, M.hasStepped, M.filmAt, M.isFilm, M.isCutscene, M.shot = nil, false, nil, false, false, nil
+	M.hook, M.hasStepped, M.filmAt, M.isFilm, M.isCutscene, M.shot, M.view = nil, false, nil, false, false, nil, nil
 end
 
 UIAction.RegisterEventSystemListener(CinemaLenses, "System", "OnGameplayStarted", "OnGameplayStarted")

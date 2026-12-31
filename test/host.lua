@@ -10,7 +10,7 @@ local function send(kind, name, ...)
 	io.write('{"kind":"', kind, '","name":', encode(name), ',"args":[', table.concat(list, ","), "]}\n") io.flush()
 end
 local known, calls, dead = {}, 0, false
-for element, path in pairs({ Menu = HERE .. "/../../lab_still/re/ui/Libs/UI/UIElements/Menu.xml", CinemaLensesPanel = HERE .. "/panel.xml" }) do
+for element, path in pairs({ Menu = HERE .. "/../../lab_still/re/ui/Libs/UI/UIElements/Menu.xml", CinemaLensesPanel = HERE .. "/panel.xml", CinemaLensesHands = HERE .. "/hands.xml" }) do
 	local x = io.open(path):read("*a"):gsub("<!%-%-.-%-%->", ""); known[element] = {}
 	for name, fc, rest in x:gmatch('<function name="(%w+)" funcname="([%w_]+)"([^>]*)>') do known[element][name] = { fc = fc, types = {} } end
 	for name, body in x:gmatch('<function name="(%w+)"[^>]-[^/]>(.-)</function>') do for t in body:gmatch('type="(%w+)"') do table.insert(known[element][name].types, t) end end
@@ -21,11 +21,12 @@ local function fire(element, event, values)
 end
 UIAction = { StartAction = function() end, EndAction = function() end,
 	CallFunction = function(element, instance, name, ...)
+		if element == "CinemaLensesMessage" then (...):gsub("@[%w_]+", function(l) assert(texts[l], "no text for " .. l) end) return end
 		if element == "hud" or element == "CinemaLensesWindows" or element == "Overlay" then return end
 		assert(instance == 0 or instance == -1)
 		local f = assert(known[element] and known[element][name], element .. "." .. name)
 		assert(#f.types == select("#", ...), element .. "." .. name .. " gets " .. select("#", ...) .. " values")
-		if element == "CinemaLensesPanel" and dead then return nil end
+		if (element == "CinemaLensesPanel" or element == "CinemaLensesHands") and dead then return nil end
 		local list = { ... }
 		for i, t in ipairs(f.types) do
 			local v = list[i]
@@ -35,7 +36,7 @@ UIAction = { StartAction = function() end, EndAction = function() end,
 		end
 		calls = calls + 1
 		if ALONE then return ALONE(element, name, unpack(list)) end
-		send(element == "Menu" and "menu" or "panel", f.fc, unpack(list))
+		send(element == "Menu" and "menu" or element == "CinemaLensesHands" and "hands" or "panel", f.fc, unpack(list))
 		local r = io.read("*l")
 		return r ~= "undefined" and r or nil
 	end,
@@ -48,14 +49,14 @@ UIAction = { StartAction = function() end, EndAction = function() end,
 local clock, timer, cv, fx, engine, maps, view = 0, nil, {}, {}, {}, {}, { p = { x = 0, y = 0, z = 0 }, d = { x = 0, y = 1, z = 0 }, u = { x = 0, y = 0, z = 1 }, fov = 1 }
 os.clock = function() return clock end
 setmetatable(cv, { __index = function() return 0 end })
-cv.g_language = LANGUAGE; cv.t_Scale = 1; cv.r_DepthOfField = 2; cv.wh_photomode_CameraFoV = 60; cv.cl_fov = 60; cv.gfx_draw = 1; cv.r_PostProcessParamsBlending = 1
-System = { SpawnEntity = function() local n = function() end return { id = 6, SetWorldPos = n, SetWorldAngles = n, SetAngles = n, SetPos = n, SetFlags = n, SetUpdatePolicy = n, Activate = n } end, GetEntity = function() end, RemoveEntity = function() end, GetPostProcessFxParam = function(n, d) return fx[n] or d end, SetPostProcessFxParam = function(n, v) assert(type(v) == "number" and v == v, n) fx[n] = v end,
-	GetCVar = function(n) return cv[n] end, SetCVar = function(n, v) assert(type(v) == "number" and v == v, n) cv[n] = v end, GetViewport = function() return { width = 3440, height = 1440 } end,
+cv.g_language = LANGUAGE; cv.t_Scale = 1; cv.r_DepthOfField = 2; cv.wh_photomode_CameraFoV = 60; cv.cl_fov = 60; cv.cl_hfov = 60; cv.gfx_draw = 1; cv.r_PostProcessParamsBlending = 1
+System = { SpawnEntity = function() local n = function() end return { id = 6, SetWorldPos = n, SetWorldAngles = n, SetAngles = n, SetPos = n, SetFlags = n, SetUpdatePolicy = n, Activate = n } end, GetEntity = function() end, RemoveEntity = function() end, GetPostProcessFxParam = function(n, d) return fx[n] or d end, SetPostProcessFxParam = function(n, v) if n == "clr_VisualArtifacts_ColorTint" then assert(v.x and v.y and v.z, n) v = { x = v.x, y = v.y, z = v.z } else assert(type(v) == "number" and v == v, n) end fx[n] = v end,
+	GetCVar = function(n) return cv[n] end, SetCVar = function(n, v) assert(type(v) == "number" and v == v, n) cv[n] = v if n == "cl_fov" then cv.cl_hfov = v elseif n == "cl_hfov" then cv.cl_fov = v end end, GetViewport = function() return { width = 3440, height = 1440 } end,
 	GetViewCameraPos = function() return view.p end, GetViewCameraDir = function() return view.d end, GetViewCameraUpDir = function() return view.u end, GetViewCameraFov = function() return view.fov end, SetViewCameraFov = function(f) view.fov = f end,
-	GetEntitiesInSphere = function() return {} end, GetCurrTime = function() return clock end, LogAlways = function(t) send("log", t) end, ExecuteCommand = function() end, DrawText = function() end }
+	GetEntitiesInSphere = function() return {} end, GetPhysicalEntitiesInBoxByClass = function() return {} end, GetCurrTime = function() return clock end, LogAlways = function(t) send("log", t) end, ExecuteCommand = function() end, DrawText = function() end }
 CryAction = { SetViewCameraByAngles = function() end, ResetToNormalCamera = function() end }
 Physics = { RayWorldIntersection = function() return 0 end }
-ent_static, ent_terrain, ent_rigid, ent_sleeping_rigid, ent_all = 1, 2, 4, 8, 15
+ent_static, ent_sleeping_rigid, ent_rigid, ent_living, ent_independent, ent_terrain, ent_all = 1, 2, 4, 8, 16, 256, 287
 Script = { SetTimer = function(_, f) timer = f end }
 Game = { SendInfoText = function(t) send("log", "message " .. t) end }
 ActionMapManager = { LoadFromXML = function() end, EnableActionMap = function(n, v) assert(type(v) == "boolean") maps[n] = v end }
@@ -137,7 +138,7 @@ local function release(k)
 	if maps.photomode_base then
 		if k == "m" then game.menu = not game.menu maps.photomode_camera = not game.menu updatePhoto()
 		elseif k == "x" then game.hints = not game.hints updatePhoto()
-		elseif k == "e" then game.shots[#game.shots + 1] = visible.CinemaLensesPanel and "WITH PANEL" or "clean" send("log", "photo " .. game.shots[#game.shots]) updatePhoto()
+		elseif k == "e" then game.shots[#game.shots + 1] = (visible.CinemaLensesPanel or visible.CinemaLensesHands) and "WITH PANEL" or "clean" send("log", "photo " .. game.shots[#game.shots]) updatePhoto()
 		elseif k == "Escape" then leave() end
 	end
 	if maps.photomode_menu and k == "r" then
@@ -147,13 +148,14 @@ local function release(k)
 end
 local CODES = { Left = 37, Up = 38, Right = 39, Down = 40, Escape = 27, Control = 17 }
 local STILL = { w = "forward", x = "hide", F1 = "menu", Escape = "leave", r = "reset", t = "reset_all", Up = "previous", Down = "next", Left = "less", Right = "more", q = "tab_back", e = "tab_on", WheelUp = "further", WheelDown = "nearer" }
+local FUNCTION_KEYS = { F2 = "toggle", F3 = "still", F4 = "compare" }
 function commands.down(k)
-	if k == "F3" or k == "F4" then player.OnAction(player, k == "F3" and "cinema_lenses_still" or "cinema_lenses_compare", "press", 1) return end
+	if FUNCTION_KEYS[k] then player.OnAction(player, "cinema_lenses_" .. FUNCTION_KEYS[k], "press", 1) return end
 	if visible.CinemaLensesKeys then fire("CinemaLensesKeys", CODES[k] and "OnKey" or "OnText", CODES[k] and { [0] = CODES[k], [1] = true } or { [0] = k }) end
 	if M.still and maps.cinema_lenses_still_move and STILL[k] then player.OnAction(player, "cinema_lenses_still_" .. STILL[k], "press", 1) end
 end
 function commands.up(k)
-	if k == "F3" or k == "F4" then return end
+	if FUNCTION_KEYS[k] then return end
 	if visible.CinemaLensesKeys and CODES[k] then fire("CinemaLensesKeys", "OnKey", { [0] = CODES[k], [1] = false }) end
 	if M.still and maps.cinema_lenses_still_move and STILL[k] and k ~= "e" and k ~= "q" then player.OnAction(player, "cinema_lenses_still_" .. STILL[k], "release", 0) end
 	if game.photo then release(k) end
@@ -168,7 +170,7 @@ function commands.event(element, name, ...)
 		if r and name:find("Interactive") then store(r)[key(r)] = tonumber(list[2]) end
 		return fire("Menu", name, { [0] = list[1], [1] = tonumber(list[2]) })
 	end
-	fire(element, name, { [0] = list[1], [1] = tonumber(list[2]), [2] = tonumber(list[3]) })
+	fire(element, name, { [0] = tonumber(list[1]) or list[1], [1] = list[2] == "true" or list[2] ~= "false" and tonumber(list[2]), [2] = tonumber(list[3]), [3] = tostring(list[4]) == "true" })
 end
 function commands.get(name) send("value", name, cv[name] ~= 0 and cv[name] or fx[name] or engine[name] or 0) end
 function commands.lua(code) send("value", code, tostring(assert(loadstring("local M, cv, fx, engine, maps, visible, clips, game = ... return " .. code))(M, cv, fx, engine, maps, visible, clips, game))) end

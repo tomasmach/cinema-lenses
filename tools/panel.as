@@ -24,6 +24,9 @@ var ROW_HEIGHT = 54;
 var TRACK_LEFT = 504;
 var TRACK_WIDTH = 255;
 var KEYS_GAP = 30;
+var KEYS_LINE = 42;
+var KEYS_SMALLEST = 0.8;
+var DOUBLE_CLICK = 600;
 var PART_GAP = 30;
 var FADED = 6047278;
 var SLIDER = 0;
@@ -41,6 +44,9 @@ var g_row = -1;
 var g_drag = -1;
 var g_mouseX = -1;
 var g_mouseY = -1;
+var g_isDown = false;
+var g_upAt = -1;
+var g_keyLines = 1;
 function fillBox(clip, x, y, width, height, color, alpha)
 {
    clip.beginFill(color, alpha);
@@ -89,6 +95,17 @@ function removeAll(list)
 function sendEvent(what, index, value)
 {
    flash.external.ExternalInterface.call("onPanel", what, index, value);
+}
+function groundBottom()
+{
+   return ROWS_TOP + g_rows.length * ROW_HEIGHT + 65 + (g_keyLines - 1) * KEYS_LINE + GROUND_EDGE;
+}
+function sendPointer(what)
+{
+   var x = g_panel._xmouse;
+   var y = g_panel._ymouse;
+   var isOver = x >= 0 && x <= PANEL_WIDTH + GROUND_EDGE && y >= -GROUND_EDGE && y <= groundBottom();
+   flash.external.ExternalInterface.call("onPointer", what, _root._xmouse, _root._ymouse, isOver);
 }
 function cry_onResize(width, height, screenWidth, screenHeight)
 {
@@ -296,6 +313,7 @@ function followMouse()
    var isFirst = g_mouseX == -1 && g_mouseY == -1;
    g_mouseX = x;
    g_mouseY = y;
+   sendPointer("move");
    if(isFirst)
    {
       return undefined;
@@ -314,12 +332,10 @@ function followMouse()
 var g_mouse = new Object();
 g_mouse.onMouseMove = followMouse;
 g_panel.onEnterFrame = followMouse;
-g_mouse.onMouseDown = function(button)
+function press()
 {
-   if(button > 1)
-   {
-      return undefined;
-   }
+   g_isDown = true;
+   sendPointer("down");
    var y = g_panel._ymouse;
    var index = rowUnderMouse();
    if(index >= 0)
@@ -330,11 +346,32 @@ g_mouse.onMouseDown = function(button)
    {
       pressTab();
    }
+}
+g_mouse.onMouseDown = function(button)
+{
+   if(button > 1)
+   {
+      return undefined;
+   }
+   press();
 };
-g_mouse.onMouseUp = function()
+g_mouse.onMouseUp = function(button)
 {
    followMouse();
+   if(button > 1)
+   {
+      g_drag = -1;
+      return undefined;
+   }
+   if(!g_isDown && g_upAt >= 0 && getTimer() - g_upAt < DOUBLE_CLICK)
+   {
+      press();
+      return undefined;
+   }
    g_drag = -1;
+   g_isDown = false;
+   g_upAt = getTimer();
+   sendPointer("up");
 };
 g_mouse.onMouseWheel = function(delta)
 {
@@ -348,6 +385,8 @@ function fc_start(uiTitle)
    g_tab = -1;
    g_mouseX = -1;
    g_mouseY = -1;
+   g_isDown = false;
+   g_upAt = -1;
    g_panel.title.tf.text = uiTitle;
 }
 function fc_isReady()
@@ -388,35 +427,59 @@ function fc_addKey(uiKey, uiText)
    var what = addText(key, "KeyText", "what", width + 8, 0, uiText, QUIET);
    key.size = width + 14 + what.tf.textWidth;
    g_keys.push(key);
-   var all = -KEYS_GAP;
-   var i = 0;
-   while(i < g_keys.length)
+   placeKeys();
+}
+function keysWidth(from, to)
+{
+   var width = -KEYS_GAP;
+   var i = from;
+   while(i < to)
    {
-      all += g_keys[i].size + KEYS_GAP;
+      width += g_keys[i].size + KEYS_GAP;
       i++;
    }
-   var scale = Math.min(1, (PANEL_WIDTH - TEXT_LEFT) / all);
+   return width;
+}
+function placeKeys()
+{
+   var room = PANEL_WIDTH - TEXT_LEFT;
+   var count = g_keys.length;
+   var second = count;
+   var widest = keysWidth(0, count);
+   if(room < widest * KEYS_SMALLEST)
+   {
+      var i = 1;
+      while(i < count)
+      {
+         var width = Math.max(keysWidth(0, i), keysWidth(i, count));
+         if(width < widest)
+         {
+            widest = width;
+            second = i;
+         }
+         i++;
+      }
+   }
+   g_keyLines = second < count ? 2 : 1;
+   var scale = Math.min(1, room / widest);
+   var top = ROWS_TOP + g_rows.length * ROW_HEIGHT + 34;
    var x = TEXT_LEFT;
    i = 0;
-   while(i < g_keys.length)
+   while(i < count)
    {
+      if(i == second)
+      {
+         x = TEXT_LEFT;
+      }
       g_keys[i]._x = x;
+      g_keys[i]._y = top + (i < second ? 0 : KEYS_LINE);
       g_keys[i]._xscale = scale * 100;
       g_keys[i]._yscale = scale * 100;
       x += (g_keys[i].size + KEYS_GAP) * scale;
       i++;
    }
-}
-function placeKeys()
-{
-   var i = 0;
-   while(i < g_keys.length)
-   {
-      g_keys[i]._y = ROWS_TOP + g_rows.length * ROW_HEIGHT + 34;
-      i++;
-   }
    g_panel.ground.clear();
-   fillBox(g_panel.ground, 0, -GROUND_EDGE, PANEL_WIDTH + GROUND_EDGE, ROWS_TOP + g_rows.length * ROW_HEIGHT + 65 + 2 * GROUND_EDGE, 0, GROUND_ALPHA);
+   fillBox(g_panel.ground, 0, -GROUND_EDGE, PANEL_WIDTH + GROUND_EDGE, groundBottom() + GROUND_EDGE, 0, GROUND_ALPHA);
 }
 function fc_clearRows()
 {

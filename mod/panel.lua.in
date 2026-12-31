@@ -45,6 +45,7 @@ do
 		degrees = function(v) return signed(v, "%.0f") .. "°" end,
 		hue = function(v) return string.format("%.0f°", 360 * v) end,
 		stops = function(v) return signed(v, "%.1f") .. " EV" end,
+		speed = function(v) return string.format(v < 60 and "%.1f" or "%.0f", 100 * M.SpeedOf(v)) end,
 		zoom = function(v) return string.format("%.1f×", 2 ^ (v / ZOOM_DOUBLES)) end,
 		clock = function(v)
 			local minutes = math.floor(v * 60 + 0.5)
@@ -82,6 +83,7 @@ do
 		end
 		if row.isPicker then return P.part[tab().name] or 0 end
 		if row.isWeather then return M.weather end
+		if M.IsRigRow(row.key) then return M.Rig()[row.key] end
 		if P.mode == "still" then return stillStore(STILL_ROWS[STILL_ROW[stillKey(row)]])[stillKey(row)] end
 		if row.fx then return get(row.fx) end
 		if row.cvar then return cvar(P.isHdr and row.hdr and row.hdr.cvar or row.cvar) end
@@ -113,6 +115,8 @@ do
 			P.Fill()
 		elseif row.isWeather then
 			M.TakeWeather(value)
+		elseif P.mode == "photo" and M.IsRigRow(row.key) then
+			M.SetRig(row.key, value)
 		elseif P.mode == "still" then
 			M.TakeStillRow(STILL_ROW[stillKey(row)], value)
 		elseif row.fx then
@@ -149,6 +153,7 @@ do
 			end
 			return 0
 		end
+		if row.key == "cameraSpeed" then return M.UsualSpeed() end
 		if P.mode == "still" and row.still then return M.still.usual[row.still] end
 		if P.mode == "still" and C[row.key] then return M.Usual(row.key) end
 		return row.default or P.usual[row]
@@ -224,16 +229,40 @@ do
 		P.Choose(P.row)
 	end
 
-	local LAST_KEYS = { photo = { { "Esc", "@ui_lens_key_close" } }, still = { { "F4", "@ui_lens_key_compare" }, { "F3", "@ui_lens_key_end" } } }
+	--- While a window is dragged in the picture its rows of place and size are shown, afterwards the part that was there before.
+	function P.ShowPlaces(isShown)
+		local before = P.partBefore
+		if not isShown then
+			if before then P.part.windows, P.chosen.windows, P.partBefore, P.isStale = before.part, before.chosen, nil, true end
+			return
+		end
+		if M.edit or not P.isShown or before then return end
+		for _, row in ipairs(tab().rows) do
+			if row.key == "window_x" and row.part and row.part - 1 ~= (P.part.windows or 0) then
+				P.partBefore = { part = P.part.windows, chosen = P.chosen.windows }
+				P.part.windows, P.isStale = row.part - 1, true
+			end
+		end
+	end
+
+	--- What the keys do besides the tabs and the reset: in photo mode, in a frozen scene and in a picture frozen while playing.
+	local LAST_KEYS = {
+		photo = { { "Esc", "@ui_lens_key_close" } },
+		scene = { { "F2", "@ui_lens_key_game" }, { "F4", "@ui_lens_key_strength" }, { "F3", "@ui_lens_key_end" } },
+		still = { { "F4", "@ui_lens_key_compare" }, { "F3", "@ui_lens_key_end" } },
+	}
 
 	local function nameKeys()
 		draw("ClearKeys")
 		draw("AddKey", "Q / E", "@ui_lens_key_tab")
 		draw("AddKey", "R", "@ui_lens_key_reset")
 		draw("AddKey", "T", "@ui_lens_key_reset_all")
-		if tab().name == "windows" then draw("AddKey", "O", "@ui_lens_key_mouse") end
+		if tab().name == "windows" then
+			draw("AddKey", "@ui_lens_cap_mouse", "@ui_lens_key_drag")
+			draw("AddKey", "O", "@ui_lens_key_mouse")
+		end
 		draw("AddKey", "X", "@ui_lens_key_hide")
-		for _, key in ipairs(LAST_KEYS[P.mode]) do draw("AddKey", key[1], key[2]) end
+		for _, key in ipairs(LAST_KEYS[M.still and M.still.shot and "scene" or P.mode]) do draw("AddKey", key[1], key[2]) end
 	end
 
 	function P.ChooseTab(i)
@@ -275,6 +304,7 @@ do
 	local function show(isShown)
 		if P.isShown == isShown then return end
 		P.isShown, P.held = isShown, {}
+		if not isShown and not M.edit then M.hands.Hide() end
 		UIAction[isShown and "ShowElement" or "HideElement"](PANEL, 0)
 	end
 
@@ -290,6 +320,7 @@ do
 	--- Steps lie on multiples of the step, so the numbers stay round. Choices go round, sliders stop at their ends.
 	local function stepped(row, direction)
 		local value = read(row)
+		if row.key == "focus" then return M.NextFocus(value, direction) end
 		if row.options then return (value + direction) % #row.options end
 		local low, high = ends(row)
 		local place = value / row.step
@@ -314,7 +345,7 @@ do
 				end
 			end
 		end
-		if P.mode == "still" then M.ResetStill(keys) end
+		if P.mode == "still" then M.ResetStill(keys) else M.hasReset = true end
 	end
 
 	local function moveTab(direction) P.ChooseTab((P.tab - 1 + direction) % #P.tabs + 1) end
@@ -351,8 +382,10 @@ do
 		wheel = function(_, direction) if P.mode == "photo" then change(direction) end end,
 	}
 
-	--- The movies and their events wait here for the next step: a movie must not be changed while it reports.
+	--- The movies and their events wait here for the next step: a movie must not be changed while it reports. A drag in the picture passes over
+	--- the panel without touching it.
 	local function ask(what, index, value)
+		if M.hands.grab then return end
 		local last = P.queue[#P.queue]
 		if what == "place" and last and last.what == what and last.index == index then
 			last.value = value
@@ -367,6 +400,17 @@ do
 		for _, one in ipairs(queue) do
 			if P.isOpen and P.isShown then ACTIONS[one.what](one.index, one.value) end
 		end
+	end
+
+	--- What every step of the open panel does: answers to the keys and the mouse, the handles in the picture and the numbers.
+	local function follow()
+		answer()
+		M.hands.Step()
+		if P.isStale then
+			P.isStale = false
+			P.Fill()
+		end
+		P.Refresh()
 	end
 
 	--- In photo mode the panel takes the keys, so that E changes the tab instead of taking a picture and R does not reset every row of the
@@ -410,6 +454,7 @@ do
 		local now, before = os.clock(), P.letters[letter] or -1
 		P.letters[letter] = now
 		local name = LETTERS[letter]
+		if P.isShown and not P.hasKeys and name and name ~= "hide" then takeKeys(true) end
 		if now - before < ((name == "hide" or letter == "m") and HIDE_SECONDS or LETTER_SECONDS) then return end
 		if P.isAway then
 			if letter == "m" then comeBack() end
@@ -420,7 +465,6 @@ do
 			show(not P.isHidden)
 			if P.isHidden then takeKeys(false) else P.keysAt = now + TAKE_BACK_SECONDS end
 		elseif P.isShown and name then
-			if not P.hasKeys then takeKeys(true) end
 			ask(name)
 		elseif P.isShown and not string.find(QUIET_LETTERS, letter, 1, true) then
 			pass()
@@ -453,14 +497,21 @@ do
 		if P.isOpen and ACTIONS[values[0]] then ask(values[0], values[1], values[2]) end
 	end
 
+	--- The mouse in the whole picture, with whether it is over the panel.
+	function P:OnPointer(element, instance, event, values)
+		if P.isOpen and P.isShown and not M.edit then M.hands.Take(values[0], values[1], values[2], values[3]) end
+	end
+
 	--- The page of photo mode opens. It is taken over in the next step, when its rows are there, and hidden until then.
 	function P:OnPageShow()
+		P.hasPage = true
 		if not M.photo or P.isBroken then return end
 		P.isAsked = true
 		UIAction.SetVisible(PAGE, 0, "_root", false)
 	end
 
 	function P:OnPageHide()
+		P.hasPage = false
 		if P.mode == "photo" then P.Close() end
 	end
 
@@ -523,22 +574,33 @@ do
 		if P.hasHints then UIAction.SetVisible("hud", 0, "Hints", true) end
 		if P.hasKeys then ActionMapManager.EnableActionMap(STILL_MOVE_MAP, false) end
 		UIAction.HideElement(PANEL, 0)
+		if not M.edit then M.hands.Hide() end
 		P.isAsked, P.isOpen, P.isShown, P.isHidden, P.isAway, P.hasHints, P.hasKeys, P.passUntil, P.keysAt, P.cameraAt = false, false, false, false, false, false, false, nil, nil, nil
 	end
 
 	--- Photo mode begins: rows without a value of the lens return to what they hold from now on.
-	function P.Forget() P.usual, P.isBroken, P.lampsBefore = {}, false, nil end
+	function P.Forget() P.usual, P.isBroken, P.lampsBefore, P.isCameraResting = {}, false, nil, false end
+
+	--- The menu or the editor has closed in the middle of a drag: the game turns the camera again only after a moment.
+	function P.RestCamera()
+		local rests = M.hands.IsResting()
+		if not rests and not P.isCameraResting or P.isOpen or M.edit or M.handedBack then return end
+		if rests ~= P.isCameraResting and M.FirstMenuRow() then return end
+		P.isCameraResting = rests
+		ActionMapManager.EnableActionMap(MAPS.camera, not rests)
+	end
 
 	local function stepPhoto()
 		local now = os.clock()
 		if P.isAsked then P.OpenPhoto() end
+		P.RestCamera()
 		if not P.isOpen then return end
 		if M.edit or M.handedBack then
 			P.hasKeys = false
 			return show(false)
 		end
 		if P.isAway then
-			if P.cameraAt and now >= P.cameraAt then
+			if P.cameraAt and now >= P.cameraAt and not M.hands.IsResting() then
 				P.cameraAt = nil
 				takeKeys(false)
 				ActionMapManager.EnableActionMap(MAPS.camera, true)
@@ -560,8 +622,7 @@ do
 				ask(name)
 			end
 		end
-		answer()
-		P.Refresh()
+		follow()
 	end
 
 	--- Called from every step of photo mode. A fault here must not stop the lens, it brings the page of the game back.
@@ -576,6 +637,7 @@ do
 
 	function P.Listen()
 		UIAction.RegisterElementListener(P, PANEL, -1, "OnPanel", "OnPanel")
+		UIAction.RegisterElementListener(P, PANEL, -1, "OnPointer", "OnPointer")
 		UIAction.RegisterElementListener(P, KEYS, -1, "OnKey", "OnKeys")
 		UIAction.RegisterElementListener(P, KEYS, -1, "OnText", "OnKeys")
 		UIAction.RegisterElementListener(P, PAGE, -1, "OnShow", "OnPageShow")
@@ -591,8 +653,7 @@ do
 	function PanelMenu.Show() end
 	function PanelMenu.Select() end
 	function PanelMenu.Draw()
-		answer()
-		P.Refresh()
+		follow()
 	end
 	function PanelMenu.Close() P.Close() end
 	PanelMenu.keys = {}

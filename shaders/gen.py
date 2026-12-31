@@ -1,7 +1,7 @@
 """Single source of the controls and presets. Writes the packing code in lens_core.hlsli, lens_pack.lua, presets.json and CONTROLS.md."""
 import json, math, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import chains
+import chains, looks
 
 HERE = pathlib.Path(__file__).parent
 PACKED = [
@@ -53,6 +53,8 @@ TABLE = [
  ("astigmatism", 0, "disky za ostrostí se ke kraji zplošťují do kružnice, disky před ní do paprsků; 0 = pevné protažení"),
  ("softness", 0, "měkkost a jemná záře ostré kresby při plné díře"),
  ("imageCircle", 0, "kam až sahá změřená vinětace, čtverec vzdálenosti od středu, 1 = roh 16:9; dál už obraz skoro netmavne a disky astigmatického objektivu se dál nezužují; 0 = bez hranice"),
+ ("nearest", 0.2, "nejbližší ostření v metrech"),
+ ("blurScale", 1, "nejmenší krok velikosti rozostření proti ostatním objektivům; sonda má malou čočku a ostří na centimetry"),
 ]
 # value of the sliders at 200 percent, the same for every lens; at 0 percent there is no effect at all
 STRONG = dict(squeeze=2.85, swirl=2.25, flareGain=1, flareLength=1, distortH=0.3, distortV=0.42, bowV=2.2, stretchV=0, chroma=0.8, vignette=1.17)
@@ -198,13 +200,13 @@ def trim_factor(t):
     t = clamp(t, -1, 1)
     return 1 + 0.2 * t * (0.35 + 0.65 * abs(t))
 
-def focus_code(focus):
+def focus_code(focus, nearest=NEAREST):
     f = focus if isinstance(focus, dict) else dict(metres=focus) if focus else {}
     trim = clamp(f.get("trim") or 0, -1, 1)
     if f.get("metres"):
         if f["metres"] >= FARTHEST and trim >= 0: return FOCUS_CODES - 1
         d = f["metres"] * trim_factor(trim)
-        return POINTS * TRIMS + clamp(math.floor(math.log(max(d, NEAREST) / NEAREST) / math.log(FARTHEST / NEAREST) * (DISTANCES - 1) + 0.5), 0, DISTANCES - 1)
+        return POINTS * TRIMS + clamp(math.floor(math.log(max(d, nearest) / nearest) / math.log(FARTHEST / nearest) * (DISTANCES - 1) + 0.5), 0, DISTANCES - 1)
     return int(f.get("point") or 0) * TRIMS + math.floor((trim + 1) / 2 * (TRIMS - 1) + 0.5)
 
 def corner_squares(aspect):
@@ -280,14 +282,14 @@ def codes(preset, modifiers, blur, focus=None, aspect=16 / 9):
     i = {n: quant(n, p[n]) for n in BY}
     i |= flare_indices(preset, m); i["preset"] = preset - 1; i["distortion"] = step(m.get("distortion", 100))
     i["moving"] = 2 if f.get("game") else 3 * bool(f.get("scene")) + bool(f.get("moving"))
-    b = clamp(blur / fov_scale(preset, m.get("distortion", 100), aspect), BLUR[0], BLUR[1])
+    b = clamp(blur / fov_scale(preset, m.get("distortion", 100), aspect) / own["blurScale"], BLUR[0], BLUR[1])
     i["blur"] = clamp(math.floor(math.log(b / BLUR[0]) / math.log(BLUR[1] / BLUR[0]) * (BLUR[2] - 1) + 0.5), 0, BLUR[2] - 1)
     if f.get("game"):
         i["ghostShift"] = place(LOOKS[LOOK_IDS[i["look"]]]["ghostShift"], -100, 100, SHIFTS)
-        return TAG + iris(p) + IRIS * pack(PLAY_A, i), 1 + pack(PLAY_P3, i), pack(Q_FIELDS, i), focus_code(focus) + FOCUS_CODES * (1 + stop_code(f.get("stop") or p["fullStop"]))
+        return TAG + iris(p) + IRIS * pack(PLAY_A, i), 1 + pack(PLAY_P3, i), pack(Q_FIELDS, i), focus_code(focus, own["nearest"]) + FOCUS_CODES * (1 + stop_code(f.get("stop") or p["fullStop"]))
     i |= dict(iris=menu_iris(p, own), stop=menu_stop(f.get("stop")))
     return ((2 ** 23 + pack(A_FIELDS[0], i)) * 2 ** (A_LIFT + pack(A_FIELDS[1], i)), 1 + pack(P3_FIELDS, i), pack(Q_FIELDS, i),
-            (2 ** 21 + focus_code(focus) + FOCUS_CODES * (1 + pack(R_FIELDS[0], i))) * 2 ** pack(R_FIELDS[1], i))
+            (2 ** 21 + focus_code(focus, own["nearest"]) + FOCUS_CODES * (1 + pack(R_FIELDS[0], i))) * 2 ** pack(R_FIELDS[1], i))
 
 def screen_code(preset, modifiers=None, focus=None):
     m = modifiers or {}; f = focus if isinstance(focus, dict) else {}
@@ -321,6 +323,16 @@ def switch_code(code):
 def tile_code(code):
     """A whole number behind the 4096 that lets the full-screen pass draw only the windows; the minus tells them apart."""
     return -4096 - code
+
+vector = lambda v: f"float{len(v)}(" + ", ".join(f"{x:.6g}" for x in v) + ")"
+def look_table(row): return "{ " + ", ".join(vector(looks.rows(l[3])[row]) for l in looks.LOOKS) + " }"
+
+# colour look: profile (0 none), strength in percent and split tone as three whole numbers in the colour tint, a step is far below what a screen shows
+LOOK_TAG, TINT_STEPS = 64, 2**20
+def look_tint(profile=0, strength=100, split=0):
+    """The colour tint of a look, 1, 1, 1 when nothing is to be seen."""
+    if (profile < 1 or strength < 1) and split == 0: return 1.0, 1.0, 1.0
+    return tuple(1 + c / TINT_STEPS for c in (LOOK_TAG + profile, clamp(math.floor(strength + 0.5), 0, looks.STRENGTHS - 1), clamp(math.floor(split + 0.5) + looks.SPLITS // 2, 0, looks.SPLITS - 1)))
 
 def main():
     size = lambda f: math.prod(n for _, n in f)
@@ -363,6 +375,8 @@ static const uint LENS_OWN_SWIRL[{len(P)}] = {{ {", ".join(str(quant("swirl", p[
 /// How far blur across the circle around the centre departs from blur along it, as a fraction of LENS_MAX_COC in the corner
 /// at full aperture for a swirl of 1, softness of what is in focus, and image circle
 static const float3 LENS_TABLE_G[{len(P)}] = {{ {vec(["astigmatism", "softness", "imageCircle"])} }};
+/// Nearest focus in metres, how many powers of two a step of the focus is, and the size of the smallest step of the blur
+static const float3 LENS_TABLE_H[{len(P)}] = {{ {", ".join(f"float3({num(p['nearest'])}, {num(math.log2(FARTHEST / p['nearest']) / (DISTANCES - 1))}, {num(BLUR[0] * p['blurScale'])})" for p in P)} }};
 /// flareGain, flareLength, flareColor, flareVariant. Lenses without flares get a moderate gain, for when flares are asked for.
 static const float4 LENS_FLARE_OWN[{len(P)}] = {{ {", ".join("float4(" + ", ".join(num(x) for x in (p["flareGain"] or 0.4, p["flareLength"], p["flareColor"], p["flareVariant"])) + ")" for p in P)} }};
 /// Coating colour of every look and how much of it covers the colour of the lamp. Row 0 follows the lens.
@@ -578,7 +592,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 	O.isMoving = quality > 0 && quality != 3;
 	O.isGame = quality == 2;
 	O.isScene = quality > 2;
-	O.blurStrength = {num(BLUR[0])} * exp2(rest * {num(math.log2(BLUR[1] / BLUR[0]) / (BLUR[2] - 1))});
+	O.blurStrength = LENS_TABLE_H[lens].z * exp2(rest * {num(math.log2(BLUR[1] / BLUR[0]) / (BLUR[2] - 1))});
 	float4 table = LENS_TABLE_A[lens];
 	O.lens.clipShape = table.x;
 	O.lens.fringe = table.y;
@@ -600,6 +614,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 	O.lens.flareLength = LensSlide(O.lens.flare.length_, LENS_FLARE_OWN[lens].y, {num(STRONG["flareLength"])});
 	O.lens.opening = min(LENS_TABLE_D[lens].w / ({num(WIDEST)} * exp2(stop * {num(math.log2(NARROWEST / WIDEST) / (STOPS - 1))})), 1);
 	O.focus = (LensFocus)0;
+	O.focus.nearest = min(LENS_TABLE_H[lens].x, 0.02);
 	if (focus < {POINTS * TRIMS})
 	{{
 		float trim = (focus % {TRIMS}) * {num(2 / (TRIMS - 1))} - 1;
@@ -607,7 +622,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 		O.focus.scale = 1 + 0.2 * trim * (0.35 + 0.65 * abs(trim));
 	}}
 	else
-		O.focus.metres = focus >= {FOCUS_CODES - 1} ? 100000 : {num(NEAREST)} * exp2((focus - {POINTS * TRIMS}.0) * {num(math.log2(FARTHEST / NEAREST) / (DISTANCES - 1))});
+		O.focus.metres = focus >= {FOCUS_CODES - 1} ? 100000 : LENS_TABLE_H[lens].x * exp2((focus - {POINTS * TRIMS}.0) * LENS_TABLE_H[lens].y);
 }}
 
 void LensUnpackIris(inout LensParams L, uint iris)
@@ -828,6 +843,44 @@ LensWindow LensUnpackWindow(float3 codes)
 	W.balance += {share("tint", -1, 1)} * float3(0.2, -0.3, 0.2);
 	W.hasOutline = code > 0;
 	return W;
+}}
+
+/// Colour look: which one, 0 for none, its strength from 0 to 1 and the split tone from -1 to 1.
+struct LensLook
+{{
+	bool isOn;
+	uint profile;
+	float strength;
+	float split;
+}};
+
+/// Contrast, its pivot, black and the way from black to white of every look, on the brightness of OKLab.
+static const float4 LENS_LOOK_TONE[{len(looks.LOOKS)}] = {look_table(0)};
+/// Matrix of the colours a and b.
+static const float4 LENS_LOOK_COLOUR[{len(looks.LOOKS)}] = {look_table(1)};
+/// Tint of dark and of bright parts.
+static const float4 LENS_LOOK_TINT[{len(looks.LOOKS)}] = {look_table(2)};
+/// Colour filter in front of the lens: colours along xy get brighter. z is added to the share of the colour in the brightest parts.
+/// w is the share of a cold tint that skin does not take.
+static const float4 LENS_LOOK_FILTER[{len(looks.LOOKS)}] = {look_table(3)};
+/// Tint of dark and of bright parts at the left and at the right end of the split tone slider.
+static const float4 LENS_LOOK_SPLIT[2] = {{ {vector([*looks.polar(looks.SPLIT_LEFT[0]), *looks.polar(looks.SPLIT_LEFT[1])])}, {vector([*looks.polar(looks.SPLIT[0]), *looks.polar(looks.SPLIT[1])])} }};
+/// The same share for the split tone alone.
+static const float LENS_LOOK_GUARD = {num(looks.NEUTRAL['guard'])};
+/// Direction of the colour of skin.
+static const float2 LENS_LOOK_SKIN = {vector(looks.polar((looks.SKIN, 1)))};
+
+/// The look in the colour tint of the full-screen pass, which sits a few steps of 2^-20 above 1 then. Every other tint is one of the game.
+LensLook LensUnpackLook(float3 tint)
+{{
+	LensLook O = (LensLook)0;
+	float3 sent = (tint - 1) * {num(TINT_STEPS)};
+	float3 code = round(sent);
+	O.isOn = all(abs(sent - code) < 0.25) && all(code >= float3({LOOK_TAG}, 0, 0)) && all(code <= float3({LOOK_TAG + len(looks.LOOKS)}, {looks.STRENGTHS - 1}, {looks.SPLITS - 1}));
+	O.profile = O.isOn ? (uint)code.x - {LOOK_TAG} : 0;
+	O.strength = code.y / {num(looks.STRENGTHS - 1)};
+	O.split = (code.z - {num(looks.SPLITS // 2)}) / {num(looks.SPLITS // 2)};
+	return O;
 }}"""
     core = HERE / "lens_core.hlsli"
     text = re.sub(r"// <pack>\n.*?// </pack>", lambda _: "// <pack>\n" + h + "\n// </pack>", core.read_text(), flags=re.S)
@@ -836,8 +889,8 @@ LensWindow LensUnpackWindow(float3 codes)
     lua = ["local Lens = {}", "", "Lens.controls = {"]
     lua += [f'  {n} = {{ min = {num(lo)}, max = {num(hi)}, levels = {lv}, default = {num(d)} }},' for n, lo, hi, lv, d, _ in PACKED]
     lua += ["}", "", f"local IRIS_CODES, TAG, STEPS, VIGNETTES = {IRIS}, {TAG}, {STEPS}, {VIGNETTES}", f"local LENSES, FOCUS_CODES, STOPS, WIDEST, NARROWEST = {len(P)}, {FOCUS_CODES}, {STOPS}, {num(WIDEST)}, {num(NARROWEST)}", f"local POINTS, TRIMS, DISTANCES = {POINTS}, {TRIMS}, {DISTANCES}",
-            f"local NEAREST, FARTHEST, DEEPER = {num(NEAREST)}, {num(FARTHEST)}, {num(DEEPER)}", "--- name, min, max, levels, neutral value; the first field of a code is the lowest", "local WINDOW_FIELDS = {",
-            *("  { " + ", ".join(f'{{ "{n}", {lo}, {hi}, {lv}, {own} }}' for n, lo, hi, lv, own in fields) + " }," for fields in WINDOW_FIELDS), "}", "", "Lens.presets = {"]
+            f"local FARTHEST, DEEPER = {num(FARTHEST)}, {num(DEEPER)}", "--- name, min, max, levels, neutral value; the first field of a code is the lowest", "local WINDOW_FIELDS = {",
+            *("  { " + ", ".join(f'{{ "{n}", {lo}, {hi}, {lv}, {own} }}' for n, lo, hi, lv, own in fields) + " }," for fields in WINDOW_FIELDS), "}", "", "--- Ready colour looks, in the order of the shader.", "local LOOK_TAG = " + str(LOOK_TAG), "Lens.colourLooks = { " + ", ".join(f'"{l[0]}"' for l in looks.LOOKS) + " }", "", "Lens.presets = {"]
     for k, p in PRESETS.items():
         lua.append(f'  {{ id = "{k}", name = "{p["name"]}", values = {{ ' + ", ".join(f"{n} = {num(v)}" for n, v in full(p["values"]).items()) + " } },")
     lua += ["}", "", "--- Values at 200 percent, the same for every lens.", "Lens.strong = { " + ", ".join(f"{k} = {num(v)}" for k, v in STRONG.items()) + " }", "--- Values at 300 percent of the sliders that go that far.", "Lens.extreme = { " + ", ".join(f"{k} = {num(v)}" for k, v in EXTREME.items()) + " }",
@@ -976,13 +1029,13 @@ function Lens.shown(presetIndex, modifiers, aspect, x, y)
   return atX / wide, atY / HALF_HEIGHT, scale / up
 end
 
-local function focusCode(focus)
+local function focusCode(focus, nearest)
   local trim = clamp(focus.trim or 0, -1, 1)
   local base = POINTS * TRIMS
   if focus.metres and focus.metres > 0 then
     if focus.metres >= FARTHEST and trim >= 0 then return base + DISTANCES end
     local metres = focus.metres * (1 + 0.2 * trim * (0.35 + 0.65 * math.abs(trim)))
-    local place = math.log(math.max(metres, NEAREST) / NEAREST) / math.log(FARTHEST / NEAREST)
+    local place = math.log(math.max(metres, nearest) / nearest) / math.log(FARTHEST / nearest)
     return base + clamp(math.floor(place * (DISTANCES - 1) + 0.5), 0, DISTANCES - 1)
   end
   return clamp(math.floor(focus.point or 0), 0, POINTS - 1) * TRIMS + math.floor((trim + 1) / 2 * (TRIMS - 1) + 0.5)
@@ -1069,7 +1122,7 @@ end
 function Lens.codes(presetIndex, modifiers, blurMetres, focus, aspect)
   modifiers, focus = modifiers or {}, focus or {}
   local p, own = Lens.resolve(presetIndex, modifiers), Lens.presets[presetIndex].values
-  local blur = clamp(blurMetres / Lens.fovScale(presetIndex, modifiers, aspect), 0.001, 8)
+  local blur = clamp(blurMetres / Lens.fovScale(presetIndex, modifiers, aspect) / own.blurScale, 0.001, 8)
   local blurIndex = clamp(math.floor(math.log(blur / 0.001) / math.log(8 / 0.001) * 239 + 0.5), 0, 239)
   local squeeze, squeezes = packed(p, "squeeze")
   local highlight, highlights = packed(p, "highlight")
@@ -1081,7 +1134,7 @@ function Lens.codes(presetIndex, modifiers, blurMetres, focus, aspect)
     return TAG + iris(p) + IRIS_CODES * pack(squeeze, squeezes, presetIndex - 1, LENSES, place(Lens.looks[flare.look].ghostShift, -100, 100, SHIFTS), SHIFTS),
       1 + pack(step(flare.strength, 21), 21, step(flare.length, 21), 21, step(modifiers.distortion), STEPS, highlight, highlights),
       q,
-      focusCode(focus) + FOCUS_CODES * (1 + stopCode(focus.stop or own.fullStop))
+      focusCode(focus, own.nearest) + FOCUS_CODES * (1 + stopCode(focus.stop or own.fullStop))
   end
   local rows = flareRows(presetIndex, modifiers)
   rows.iris, rows.squeeze, rows.preset, rows.highlight, rows.distortion = menuIris(p, own), squeeze, presetIndex - 1, highlight, step(modifiers.distortion)
@@ -1089,7 +1142,7 @@ function Lens.codes(presetIndex, modifiers, blurMetres, focus, aspect)
   return (8388608 + packRows(LAYOUT.a[1], rows)) * 2 ^ (A_LIFT + packRows(LAYOUT.a[2], rows)),
     1 + packRows(LAYOUT.p3[1], rows),
     q,
-    (2097152 + focusCode(focus) + FOCUS_CODES * (1 + packRows(LAYOUT.r[1], rows))) * 2 ^ packRows(LAYOUT.r[2], rows)
+    (2097152 + focusCode(focus, own.nearest) + FOCUS_CODES * (1 + packRows(LAYOUT.r[1], rows))) * 2 ^ packRows(LAYOUT.r[2], rows)
 end
 
 --- FilterArtifacts_GrainTile (UberPostParams2.y). 4096 leaves the image unchanged. While playing, the lens number is 0 and the
@@ -1140,12 +1193,21 @@ function Lens.tileCode(code)
   return -4096 - code
 end
 
+--- Colour look for the tint of the full-screen pass: profile 0 for none or a row of Lens.colourLooks, strength 0 to 100, split tone -100 to
+--- 100. nil when the picture is to stay as it is.
+function Lens.tint(profile, strength, split)
+  strength, split = clamp(math.floor((strength or 100) + 0.5), 0, 100), clamp(math.floor((split or 0) + 0.5), -100, 100)
+  if not Lens.colourLooks[profile] or strength < 1 then profile, strength = 0, 0 end
+  if profile < 1 and split == 0 then return nil end
+  return { x = 1 + (LOOK_TAG + profile) * 2 ^ -20, y = 1 + strength * 2 ^ -20, z = 1 + (split + 100) * 2 ^ -20 }
+end
+
 --- B for Focus1.w / 2: boost * f^2 / (T * sensor height) in metres, from the vertical field of view in degrees the lens
 --- should have, before fovScale is applied.
 function Lens.blurStrength(verticalFov, tStop, boost)
   local sensorHeight = 0.024
   local focal = sensorHeight / 2 / math.tan(math.rad(clamp(verticalFov, 1, 170)) / 2)
-  return clamp((boost or 1) * focal * focal / (clamp(tStop, 0.7, 64) * sensorHeight), 0.001, 8)
+  return clamp((boost or 1) * focal * focal / (clamp(tStop, 0.7, 64) * sensorHeight), 0.0001, 8)
 end
 
 --- Photo mode. blurMetres comes from Lens.blurStrength. focus = { point = 0..8 (autofocus point: centre, top, bottom, left,

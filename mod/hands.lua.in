@@ -1,0 +1,431 @@
+--- The windows by mouse in the picture: outlines with handles over the picture, in the tab Windows of the panel and in the editor. The movie
+--- only draws them. What the mouse is over, what a drag changes and where everything lies is decided here, in 1080ths of the picture height
+--- from the upper left corner.
+M.hands = (function()
+	local HANDS, HEIGHT = "CinemaLensesHands", 1080
+	local ELLIPSE_KIND, RECTANGLE_KIND, GRADIENT_KIND = 0, 1, 2
+	--- Parts of a window. The movie lights them up by the same numbers. Sides and corners go clockwise from the right one.
+	local MOVE, RIGHT, TOP, CORNER, FEATHER, TURN, PICK = 1, 2, 5, 6, 10, 11, 12
+	--- Steps of the shader between the ends of the sliders.
+	local PLACES, SIZES, TURNS, FEATHERS = 201, 61, 101, 41
+	local SMALLEST, SIZE_SPAN = 0.03, 50
+	--- How close the mouse must come to a line, a handle and the round handle that turns.
+	local NEAR_LINE, NEAR_HANDLE, NEAR_TURN = 7, 11, 14
+	--- A soft edge closer to the edge than this is still caught at this distance, so that one of 0 can be pulled out.
+	local SOFT_AWAY = 12
+	--- Places of the small handles of the soft edge, as in the movie.
+	local BEAD_ANGLE, BEAD_ASIDE = math.rad(67.5), 110
+	local STICK, GRADIENT_STICK, BORDER, SHORTEST_STICK = 46, 90, 16, 40
+	--- Where the panel begins from the right side of the picture, as a part of its width in a picture of 16 to 9.
+	local PANEL_SHARE = (900 + 84 + 10) * 0.7 / 1920
+	--- A press that moves less than this is a click.
+	local CLICK = 3
+	--- Light and colour are judged on a clean picture for a moment after their change.
+	local QUIET_SECONDS = 0.8
+	--- How long the camera waits when the outlines go away in the middle of a drag.
+	local REST_SECONDS = 0.6
+	--- The game reports the second press of a double click as a release. It comes this soon after the release of the first one.
+	local DOUBLE_CLICK_SECONDS = 0.6
+
+	local H = { events = {}, sent = {}, side = {} }
+
+	local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
+
+	--- Place of a slider between its ends, on the steps of the shader unless it is smooth.
+	local function share(value, low, high, levels, isSmooth)
+		local place = clamp((value - low) / (high - low), 0, 1)
+		return isSmooth and place or math.floor(place * (levels - 1) + 0.5) / (levels - 1)
+	end
+
+	--- Where a window lies in the picture. isSmooth leaves out the steps of the shader, for a drag that follows the mouse.
+	function H.Shape(w, isSmooth)
+		local kind = w.shape >= FROM_TOP and GRADIENT_KIND or w.shape >= 2 and RECTANGLE_KIND or ELLIPSE_KIND
+		local function size(value) return HEIGHT * SMALLEST * SIZE_SPAN ^ share(value, 0, 100, SIZES, isSmooth) end
+		return {
+			kind = kind,
+			isUpper = w.shape == FROM_TOP,
+			x = share(w.x, -100, 100, PLACES, isSmooth) * HEIGHT * M.Aspect(),
+			y = (1 - share(w.y, -100, 100, PLACES, isSmooth)) * HEIGHT,
+			width = size(w.width),
+			height = size(w.height),
+			turn = share(w.rotation, -90, 90, TURNS, isSmooth) * 180 - 90,
+			feather = share(w.feather, 0, 100, FEATHERS, isSmooth),
+		}
+	end
+
+	--- A point of the picture in the axes of the window, and back.
+	local function inside(g, x, y)
+		local c, s = math.cos(math.rad(g.turn)), math.sin(math.rad(g.turn))
+		return (x - g.x) * c + (y - g.y) * s, (y - g.y) * c - (x - g.x) * s
+	end
+
+	local function outside(g, x, y)
+		local c, s = math.cos(math.rad(g.turn)), math.sin(math.rad(g.turn))
+		return g.x + x * c - y * s, g.y + x * s + y * c
+	end
+
+	--- What the shader measures: 1 on the edge, less inside. The second number is how much it grows on the way of one 1080th.
+	local function place(g, x, y)
+		local power = g.kind == RECTANGLE_KIND and 8 or 2
+		local across, up = math.abs(x) / g.width, math.abs(y) / g.height
+		local at = math.max(1e-6, (across ^ power + up ^ power) ^ (1 / power))
+		local steepX, steepY = (across / at) ^ (power - 1) / g.width, (up / at) ^ (power - 1) / g.height
+		return at, math.sqrt(steepX * steepX + steepY * steepY)
+	end
+
+	local function onEdge(g, angle, scale)
+		local c, s = math.cos(angle), math.sin(angle)
+		local reach = g.kind == RECTANGLE_KIND and (c ^ 8 + s ^ 8) ^ -0.125 or 1
+		return c * reach * g.width * scale, s * reach * g.height * scale
+	end
+
+	--- Free part of the picture, for the handle that turns.
+	local function rightEnd()
+		local width = HEIGHT * M.Aspect()
+		return M.edit and width or width - PANEL_SHARE * HEIGHT * 16 / 9 * math.min(1, M.Aspect() * 9 / 16)
+	end
+
+	local DIRECTIONS = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }
+
+	--- How far the handle may go from the centre in a direction before it leaves the free part of the picture.
+	local function room(g, direction)
+		local towardsX, towardsY = outside({ x = 0, y = 0, turn = g.turn }, direction[1], direction[2])
+		local reach = math.huge
+		for _, axis in ipairs({ { g.x, towardsX, rightEnd() }, { g.y, towardsY, HEIGHT } }) do
+			local at, step, last = axis[1], axis[2], axis[3] - BORDER
+			if math.abs(step) > 1e-6 then reach = math.min(reach, ((step > 0 and last or BORDER) - at) / step) end
+		end
+		return reach
+	end
+
+	--- The handle that turns stands behind the edge on the side where it has been. It changes the side only when there is no room for it,
+	--- in a window larger than the picture it comes inside, and along the border of the picture it is moved in as a whole.
+	local function turnHandle(number, g)
+		local grab, isGradient = H.grab, g.kind == GRADIENT_KIND
+		if grab and grab.part == TURN then
+			local sign = H.side[number] == grab.side and 1 or -1
+			return grab.turnX * sign, grab.turnY * sign
+		end
+		local function wanted(i) return isGradient and GRADIENT_STICK or STICK + (i % 2 == 1 and g.height or g.width) end
+		local first = isGradient and not g.isUpper and 3 or 1
+		local side = H.side[number] or first
+		if not grab then
+			local best = side
+			if room(g, DIRECTIONS[side]) < wanted(side) then
+				for i = 0, 3 do
+					local other = (first - 1 + i) % 4 + 1
+					local isBetter = room(g, DIRECTIONS[other]) - wanted(other) > room(g, DIRECTIONS[best]) - wanted(best)
+					if isBetter then best = other end
+				end
+			end
+			side = best
+			H.side[number] = side
+		end
+		local reach = math.max(SHORTEST_STICK, math.min(wanted(side), room(g, DIRECTIONS[side])))
+		local x, y = outside(g, DIRECTIONS[side][1] * reach, DIRECTIONS[side][2] * reach)
+		return inside(g, clamp(x, BORDER, HEIGHT * M.Aspect() - BORDER), clamp(y, BORDER, HEIGHT - BORDER))
+	end
+
+	--- The part of the edited window at a point in its axes, or nil.
+	local function partAt(number, g, x, y)
+		local turnX, turnY = turnHandle(number, g)
+		if math.sqrt((x - turnX) ^ 2 + (y - turnY) ^ 2) <= NEAR_TURN then return TURN end
+		if g.kind == GRADIENT_KIND then
+			local soft, off = g.feather * HEIGHT, math.abs(y)
+			local fromSoft = math.abs(off - math.max(soft, SOFT_AWAY))
+			local fromBead = math.max(math.abs(math.abs(x) - BEAD_ASIDE), math.abs(off - soft))
+			if soft > SOFT_AWAY and fromBead <= NEAR_HANDLE or fromSoft <= NEAR_LINE and fromSoft < off then return FEATHER end
+			return off <= NEAR_LINE + 1 and MOVE or nil
+		end
+		local best, bestAway = nil, math.min(NEAR_HANDLE, 0.3 * math.min(g.width, g.height))
+		local function try(part, angle, scale)
+			local handleX, handleY = onEdge(g, angle, scale)
+			local away = math.sqrt((x - handleX) ^ 2 + (y - handleY) ^ 2)
+			if away < bestAway then best, bestAway = part, away end
+		end
+		for i = 0, 3 do
+			local quarter = i * math.pi / 2
+			try(RIGHT + i, quarter, 1)
+			try(CORNER + i, quarter + math.pi / 4, 1)
+			try(FEATHER, quarter + (i % 2 == 0 and BEAD_ANGLE or math.pi / 2 - BEAD_ANGLE), 1 + g.feather)
+		end
+		if best then return best end
+		local at, steep = place(g, x, y)
+		local fromEdge = (at - 1) / steep
+		local fromSoft = math.abs(fromEdge - math.max(g.feather / steep, SOFT_AWAY))
+		if fromSoft <= NEAR_LINE and fromSoft < math.abs(fromEdge) then return FEATHER end
+		if math.abs(fromEdge) <= NEAR_LINE then
+			if math.abs(x) / g.width > math.abs(y) / g.height then return x > 0 and RIGHT or RIGHT + 2 end
+			return y > 0 and RIGHT + 1 or TOP
+		end
+		return at < 1 and MOVE or nil
+	end
+
+	--- The windows that are on at a point of the picture, the smallest first.
+	local function stackAt(x, y)
+		local stack = {}
+		for number, w in ipairs(M.windows) do
+			if M.IsDrawn(number) then
+				local g = H.Shape(w)
+				local atX, atY = inside(g, x, y)
+				local isUnder, size = false, 0
+				if g.kind == GRADIENT_KIND then
+					isUnder = math.abs(atY) <= NEAR_LINE + 1
+				else
+					local at, steep = place(g, atX, atY)
+					isUnder, size = (at - 1) / steep <= NEAR_LINE, g.width * g.height
+				end
+				if isUnder then stack[#stack + 1] = { number = number, size = size } end
+			end
+		end
+		table.sort(stack, function(one, other)
+			if one.size ~= other.size then return one.size < other.size end
+			return one.number < other.number
+		end)
+		return stack
+	end
+
+	--- The smallest window at a point of the picture besides the edited one.
+	local function otherAt(x, y)
+		for _, one in ipairs(stackAt(x, y)) do
+			if one.number ~= M.window then return one.number end
+		end
+	end
+
+	--- The window that lies at a point of the picture after the edited one. After the last one comes the first, so clicks reach all of them.
+	local function nextAt(x, y)
+		local stack, after = stackAt(x, y), 0
+		for i, one in ipairs(stack) do
+			if one.number == M.window then after = i end
+		end
+		local following = stack[after % math.max(1, #stack) + 1]
+		return following and following.number
+	end
+
+	--- What a press at the cursor would take: a part of the edited window or another window.
+	local function under(cursor)
+		if not cursor or cursor.isOver then return nil end
+		if M.IsDrawn(M.window) then
+			local g = H.Shape(edited())
+			local part = partAt(M.window, g, inside(g, cursor.x, cursor.y))
+			if part then return part, M.window end
+		end
+		local other = otherAt(cursor.x, cursor.y)
+		if other then return PICK, other end
+	end
+
+	local function sizeOf(half) return clamp(sizeSlider(math.max(half, 1) / HEIGHT), 0, 100) end
+
+	--- What a drag makes of the window. Everything is counted from the press, so the grabbed point stays under the cursor and comes back to it
+	--- when the mouse returns from behind the end of a slider.
+	local function dragged(grab, cursor)
+		local g, part = grab.shape, grab.part
+		if part == MOVE then
+			local x, y = g.x + cursor.x - grab.x, g.y + cursor.y - grab.y
+			return { x = clamp(200 * x / (HEIGHT * M.Aspect()) - 100, -100, 100), y = clamp(100 - 200 * y / HEIGHT, -100, 100) }
+		end
+		local fromX, fromY = inside(g, grab.x, grab.y)
+		local x, y = inside(g, cursor.x, cursor.y)
+		if part == TURN then
+			local turned = math.deg(math.atan2(y, x) - math.atan2(fromY, fromX)) - (grab.turned or 0)
+			grab.turned = (grab.turned or 0) + (turned + 180) % 360 - 180
+			local rotation = g.turn + grab.turned
+			if g.kind == GRADIENT_KIND then return { rotation = clamp(rotation, -90, 90) } end
+			local kept = (rotation + 90) % 180 - 90
+			local isOpposite = math.floor((rotation - kept) / 180 + 0.5) % 2 == 1
+			H.side[M.window] = isOpposite and (grab.side + 1) % 4 + 1 or grab.side
+			return { rotation = kept }
+		end
+		if part == FEATHER then
+			if g.kind == GRADIENT_KIND then
+				return { feather = clamp(100 * (g.feather + (fromY < 0 and fromY - y or y - fromY) / HEIGHT), 0, 100) }
+			end
+			return { feather = clamp(100 * (g.feather + place(g, x, y) - place(g, fromX, fromY)), 0, 100) }
+		end
+		if part >= CORNER then
+			local least, most = HEIGHT * SMALLEST, HEIGHT * SMALLEST * SIZE_SPAN
+			local scale = (x * fromX + y * fromY) / (fromX * fromX + fromY * fromY)
+			scale = clamp(scale, math.max(least / g.width, least / g.height), math.min(most / g.width, most / g.height))
+			return { width = sizeOf(g.width * scale), height = sizeOf(g.height * scale) }
+		end
+		if (part - RIGHT) % 2 == 0 then return { width = sizeOf(g.width * x / fromX) } end
+		return { height = sizeOf(g.height * y / fromY) }
+	end
+
+	local function take(part, cursor)
+		local g = H.Shape(edited())
+		local turnX, turnY = turnHandle(M.window, g)
+		H.grab = { part = part, number = M.window, shape = g, x = cursor.x, y = cursor.y, turnX = turnX, turnY = turnY, side = H.side[M.window] }
+	end
+
+	local function letGo()
+		if not H.grab then return end
+		H.grab = nil
+		M.panel.ShowPlaces(false)
+	end
+
+	local function press(cursor)
+		if cursor.isOver then
+			H.isElsewhere = true
+			return
+		end
+		local part, number = under(cursor)
+		if not part then return end
+		if part ~= PICK then return take(part, cursor) end
+		M.window = number
+		M.ShowWindow(M.last)
+		take(MOVE, cursor)
+		H.grab.isPicked = true
+	end
+
+	local function drag(cursor)
+		local grab = H.grab
+		if not grab.hasMoved then
+			if math.max(math.abs(cursor.x - grab.x), math.abs(cursor.y - grab.y)) < CLICK then return end
+			grab.hasMoved = true
+			M.panel.ShowPlaces(true)
+		end
+		grab.values = dragged(grab, cursor)
+		for key, value in pairs(grab.values) do
+			if value ~= edited()[key] then change(key, value) end
+		end
+	end
+
+	--- A click into the edited window chooses the next one that lies there.
+	local function release(cursor)
+		local grab = H.grab
+		letGo()
+		H.isElsewhere = false
+		if not grab or grab.hasMoved or grab.isAdjusted or grab.isPicked or grab.part ~= MOVE then return end
+		local other = nextAt(cursor.x, cursor.y)
+		if not other or other == M.window then return end
+		M.window = other
+		M.ShowWindow(M.last)
+	end
+
+	--- The mouse as the movies report it, in a picture of 1920 by 1080 whatever its real shape. It waits for the next step, because a movie
+	--- must not be changed while another one reports.
+	function H.Take(what, x, y, isOver)
+		local now = os.clock()
+		if what == "up" and not H.isHeld and H.releasedAt and now - H.releasedAt < DOUBLE_CLICK_SECONDS then what = "down" end
+		if what == "down" then H.isHeld = true elseif what == "up" then H.isHeld, H.releasedAt = false, now end
+		local last = H.events[#H.events]
+		local event = { what = what, x = x / 1920 * HEIGHT * M.Aspect(), y = y / 1080 * HEIGHT, isOver = isOver }
+		if what == "move" and last and last.what == what then H.events[#H.events] = event else H.events[#H.events + 1] = event end
+	end
+
+	local function answer()
+		local events = H.events
+		H.events = {}
+		for _, event in ipairs(events) do
+			H.cursor = event
+			if not event.isOver then H.quietUntil = nil end
+			if event.what == "down" then
+				press(event)
+			elseif event.what == "up" then
+				release(event)
+			elseif H.grab then
+				drag(event)
+			end
+		end
+	end
+
+	local function draw(name, ...) return UIAction.CallFunction(HANDS, 0, name, ...) end
+
+	--- Whether the outlines belong into the picture now.
+	local function isWanted()
+		if not M.canDrawWindows then return false end
+		if M.edit then return true end
+		local P = M.panel
+		return P.isOpen and P.isShown and P.tabName == "windows"
+	end
+
+	local function show()
+		if H.isShown or H.isBroken then return end
+		UIAction.ShowElement(HANDS, 0)
+		if tonumber(draw("IsReady")) ~= 1 then
+			UIAction.HideElement(HANDS, 0)
+			H.isBroken = true
+			return System.LogAlways("[CinemaLenses] the handles of the windows do not answer, the shader draws the outline")
+		end
+		H.isShown, H.sent, H.aspect = true, {}, nil
+	end
+
+	--- Takes everything out of the picture at once, also in the middle of a drag. The hand is still moving then, so the camera waits.
+	function H.Hide()
+		if H.grab then H.restsUntil = os.clock() + REST_SECONDS end
+		letGo()
+		H.events, H.cursor, H.isElsewhere, H.isHeld, H.releasedAt, H.quietUntil, M.outlineUntil = {}, nil, false, false, nil, nil, nil
+		if not H.isShown then return end
+		H.isShown = false
+		UIAction.HideElement(HANDS, 0)
+	end
+
+	--- Sends a window to the movie when anything about it has changed. Without values it takes the window away.
+	local function send(number, ...)
+		local isChosen = number == M.window
+		local key = select("#", ...) > 0 and table.concat({ isChosen and 1 or 0, ... }, " ") or ""
+		if H.sent[number] == key then return end
+		H.sent[number] = key
+		if key == "" then return draw("ClearWindow", number) end
+		draw("SetWindow", number, isChosen, ...)
+	end
+
+	--- The window as it is drawn. While it is dragged, what the mouse changes goes without the steps of the shader.
+	local function shown(number, w)
+		local grab = H.grab
+		local g = H.Shape(w)
+		if not grab or not grab.values or grab.number ~= number then return g end
+		local smooth = H.Shape(setmetatable(grab.values, { __index = w }), true)
+		for setting in pairs(grab.values) do
+			local key = setting == "rotation" and "turn" or setting
+			g[key] = smooth[key]
+		end
+		return g
+	end
+
+	local function drawAll()
+		if H.aspect ~= M.Aspect() then
+			H.aspect = M.Aspect()
+			draw("SetPicture", H.aspect)
+		end
+		local isQuiet = H.quietUntil and os.clock() < H.quietUntil and not H.grab
+		local part, number = nil, nil
+		if H.grab then part, number = H.grab.part, H.grab.number elseif not H.isElsewhere then part, number = under(H.cursor) end
+		H.part = part
+		for i, w in ipairs(M.windows) do
+			if isQuiet or not M.IsDrawn(i) then
+				send(i)
+			else
+				local g = shown(i, w)
+				local turnX, turnY = 0, 0
+				if i == M.window then turnX, turnY = turnHandle(i, g) end
+				send(i, g.kind, g.x, g.y, g.width, g.height, g.turn, g.feather, i == number and part or 0, turnX, turnY)
+			end
+		end
+	end
+
+	--- Called in every step of the editor and of the panel, before the picture gets its windows.
+	function H.Step()
+		if not isWanted() then return H.Hide() end
+		show()
+		if H.grab and (H.grab.number ~= M.window or not M.IsDrawn(M.window)) then letGo() end
+		answer()
+		if H.isShown then drawAll() end
+	end
+
+	--- Whether the camera still waits after a drag that ended with its outlines, so that the same movement of the hand does not turn it.
+	function H.IsResting() return H.restsUntil ~= nil and os.clock() < H.restsUntil end
+
+	--- Whether the wheel and the keys of the editor may change the shape now. They may while the window is moved, any other held part
+	--- decides alone. A press during which they were used is not a click.
+	function H.Yields()
+		if not H.grab then return true end
+		H.grab.isAdjusted = true
+		return H.grab.part == MOVE
+	end
+
+	--- A row of light or colour has changed.
+	function H.Rest() H.quietUntil = os.clock() + QUIET_SECONDS end
+	return H
+end)()

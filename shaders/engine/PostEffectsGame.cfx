@@ -1992,7 +1992,7 @@ pixout UberGamePostProcessPS(vtxOut IN)
 		windows[1] = float3(UberPostParams1.x, UberPostParams0.z, UberPostParams1.z * 4);
 		windows[2] = float3(LensTinyCode(UberPostParams0.x), LensTinyCode(UberPostParams3.w), LensTinyCode(UberPostParams2.x));
 		windows[3] = float3(LensTinyCode(UberPostParams1.w), LensTileCode(UberPostParams2.y), LensSwitchCode(UberPostParams0.y));
-		OUT.Color.rgb = LensScreenPass(upScreenTex, upLinearClampSampler, IN.baseTC.xy, screenSize, lens, windows);
+		OUT.Color.rgb = LensScreenPass(upScreenTex, upLinearClampSampler, IN.baseTC.xy, screenSize, lens, windows, LensUnpackLook(UberPostParams3.xyz));
 		OUT.Color.w = upMaskTex.SampleLevel(upLinearClampSampler, IN.baseTC.xy, 0.0f).r;
 		return OUT;
 	}

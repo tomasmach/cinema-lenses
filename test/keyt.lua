@@ -1,7 +1,7 @@
 -- keyt.lua HERE LANGUAGE sdr|hdr x : changes every row of every tab, presses R or T, lists rows that are not back
 local items, selected = {}, nil
 ALONE = function(element, name, a, b, c, d, e, f)
-	if element == "CinemaLensesPanel" then return name == "IsReady" and "1" or nil end
+	if element == "CinemaLensesPanel" or element == "CinemaLensesHands" then return name == "IsReady" and "1" or nil end
 	if name == "ClearAll" then items = {} elseif name == "AddValueButton" then items[a] = { v = d, min = e, max = f }
 	elseif name == "AddChoicesButton" then items[a] = { v = 0 } elseif name == "SetGroup" then items[a] = {} elseif name == "SelectButton" then selected = a
 	elseif name == "SetChoice" and items[a] then items[a].v = c elseif name == "SetValue" and items[a] then items[a].v = math.max(items[a].min, math.min(items[a].max, c))
@@ -39,8 +39,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine)
 	end
 	for _, mode in ipairs({ "photo", "still" }) do
 		for seed = 1, 6 do
-			c.frame(3) M.SetPlay(seed % 3, 1 + seed % 4) M.StopPlaying() c.frame(60)
-			local play = { M.game.play, M.game.playLook }
+			c.frame(60)
 			if mode == "photo" then c.enter() c.frame(3) key("m") else key("F3") c.frame(10) key("F1") end
 			c.frame(30)
 			assert(visible.CinemaLensesPanel, "panel closed in " .. mode)
@@ -59,7 +58,7 @@ ALONE_RUN = function(c, game, visible, clips, maps, cv, fx, engine)
 			local lamps = {} for _, l in ipairs(P.Lamps()) do lamps[#lamps + 1] = (P.values and P.values[l.place] or "-") .. (P.usual[l] and " usual " .. P.usual[l] or "") end
 			print("      windows " .. table.concat(w, " ") .. " | lamps " .. table.concat(lamps, ", ") .. " | still open tab " .. tostring(P.tabName) .. " | error " .. tostring(M.lastError))
 			if mode == "photo" then c.leave() c.frame(10) else key("F3") c.frame(10) end
-			print("      playing before " .. play[1] .. "," .. play[2] .. " after " .. M.game.play .. "," .. M.game.playLook, "scene strength " .. M.strength.scene) M.strength.scene = 2
+			print("      scene strength " .. M.strength.scene) assert(M.strength.scene == 2)
 			M.ClearWindows()
 		end
 	end

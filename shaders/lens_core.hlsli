@@ -127,6 +127,8 @@ struct LensFocus
 	float metres;
 	float2 point_;
 	float scale;
+	/// Nearest distance the autofocus reaches, in metres.
+	float nearest;
 };
 
 /// Controls of the full-screen pass after tone mapping.
@@ -220,28 +222,30 @@ float3 LensFlareHue(float flareColor)
 }
 
 // <pack>
-static const int LENS_PRESETS = 5;
+static const int LENS_PRESETS = 6;
 /// clipShape, fringe, fieldCurve, flareThickness of every lens
-static const float4 LENS_TABLE_A[5] = { float4(0.0, 0.3, 0.25, 0.2), float4(0.0, 0.3, 0.2, 0.2), float4(0.0, 0.3, 0.15, 0.2), float4(0.0, 0.5, 0.6, 0.2), float4(0.0, 0.4, 0.85, 0.2) };
+static const float4 LENS_TABLE_A[6] = { float4(0.0, 0.3, 0.25, 0.2), float4(0.0, 0.3, 0.2, 0.2), float4(0.0, 0.3, 0.15, 0.2), float4(0.0, 0.5, 0.6, 0.2), float4(0.0, 0.4, 0.85, 0.2), float4(0.0, 0.1, 0.0, 0.2) };
 /// distortH, distortV, chroma, chromaAxis
-static const float4 LENS_TABLE_B[5] = { float4(0.23, 0.19, 0.21, 0.65), float4(0.087, 0.064, 0.18, 0.65), float4(0.03, 0.01, 0.15, 0.65), float4(0.01, 0.01, 0.24, 0.0), float4(-0.0104, -0.0104, 0.14, 0.0) };
+static const float4 LENS_TABLE_B[6] = { float4(0.23, 0.19, 0.21, 0.65), float4(0.087, 0.064, 0.18, 0.65), float4(0.03, 0.01, 0.15, 0.65), float4(0.01, 0.01, 0.24, 0.0), float4(-0.0104, -0.0104, 0.14, 0.0), float4(0.0, 0.0, 0.06, 0.0) };
 /// edgeSoft, vignette, veil, warmth
-static const float4 LENS_TABLE_C[5] = { float4(0.25, 0.38, 0.0, 0.08), float4(0.15, 0.36, 0.0, 0.08), float4(0.1, 0.23, 0.0, 0.08), float4(0.6, 0.5, 0.045, 0.4), float4(0.85, 1.2, 0.0, 0.05) };
+static const float4 LENS_TABLE_C[6] = { float4(0.25, 0.38, 0.0, 0.08), float4(0.15, 0.36, 0.0, 0.08), float4(0.1, 0.23, 0.0, 0.08), float4(0.6, 0.5, 0.045, 0.4), float4(0.85, 1.2, 0.0, 0.05), float4(0.1, 0.15, 0.01, 0.0) };
 /// bowV, stretchV, flareLens, fullStop
-static const float4 LENS_TABLE_D[5] = { float4(1.1, 0.0, 1.0, 2.1), float4(0.0, 0.0, 2.0, 2.1), float4(0.2, 0.0, 3.0, 2.1), float4(1.0, 1.0, 0.0, 1.3), float4(1.0, 1.0, 0.0, 2.3) };
+static const float4 LENS_TABLE_D[6] = { float4(1.1, 0.0, 1.0, 2.1), float4(0.0, 0.0, 2.0, 2.1), float4(0.2, 0.0, 3.0, 2.1), float4(1.0, 1.0, 0.0, 1.3), float4(1.0, 1.0, 0.0, 2.3), float4(1.0, 1.0, 0.0, 8.0) };
 /// frontRadius, frontAspect, frontMoveX, frontMoveY
-static const float4 LENS_TABLE_E[5] = { float4(0.98, 1.1, 0.86, 1.35), float4(1.02, 0.88, 0.8, 0.9), float4(1.08, 0.76, 0.51, 1.2), float4(0.0, 1.0, 0.0, 0.0), float4(0.0, 1.0, 0.0, 0.0) };
+static const float4 LENS_TABLE_E[6] = { float4(0.98, 1.1, 0.86, 1.35), float4(1.02, 0.88, 0.8, 0.9), float4(1.08, 0.76, 0.51, 1.2), float4(0.0, 1.0, 0.0, 0.0), float4(0.0, 1.0, 0.0, 0.0), float4(0.0, 1.0, 0.0, 0.0) };
 /// discRim, discRings, discLean, squeezeEdge
-static const float4 LENS_TABLE_F[5] = { float4(0.9, 0.0, 0.4, 0.3), float4(0.9, 0.0, 0.4, 0.25), float4(0.9, 0.0, 0.4, 0.2), float4(0.0, 0.16, 0.35, 0.0), float4(0.0, 0.0, 0.0, 0.0) };
+static const float4 LENS_TABLE_F[6] = { float4(0.9, 0.0, 0.4, 0.3), float4(0.9, 0.0, 0.4, 0.25), float4(0.9, 0.0, 0.4, 0.2), float4(0.0, 0.16, 0.35, 0.0), float4(0.0, 0.0, 0.0, 0.0), float4(0.0, 0.0, 0.0, 0.0) };
 /// Strength of the glow around strong light
-static const float LENS_TABLE_GLOW[5] = { 0.5, 0.45, 0.4, 1.0, 0.7 };
+static const float LENS_TABLE_GLOW[6] = { 0.5, 0.45, 0.4, 1.0, 0.7, 0.4 };
 /// Swirl of every lens itself, in steps of the slider. The slider can go beyond it.
-static const uint LENS_OWN_SWIRL[5] = { 20, 20, 20, 20, 24 };
+static const uint LENS_OWN_SWIRL[6] = { 20, 20, 20, 20, 24, 5 };
 /// How far blur across the circle around the centre departs from blur along it, as a fraction of LENS_MAX_COC in the corner
 /// at full aperture for a swirl of 1, softness of what is in focus, and image circle
-static const float3 LENS_TABLE_G[5] = { float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.24, 0.85, 0.7) };
+static const float3 LENS_TABLE_G[6] = { float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.0, 0.0, 0.0), float3(0.24, 0.85, 0.7), float3(0.0, 0.0, 0.0) };
+/// Nearest focus in metres, how many powers of two a step of the focus is, and the size of the smallest step of the blur
+static const float3 LENS_TABLE_H[6] = { float3(0.2, 0.002433647, 0.001), float3(0.2, 0.002433647, 0.001), float3(0.2, 0.002433647, 0.001), float3(0.2, 0.002433647, 0.001), float3(0.2, 0.002433647, 0.001), float3(0.01, 0.003489063, 0.0001) };
 /// flareGain, flareLength, flareColor, flareVariant. Lenses without flares get a moderate gain, for when flares are asked for.
-static const float4 LENS_FLARE_OWN[5] = { float4(0.55, 0.8, 0.0, 3.0), float4(0.55, 0.8, 0.0, 3.0), float4(0.55, 0.8, 0.0, 3.0), float4(0.4, 0.5, 1.0, 0.0), float4(0.4, 0.5, 1.0, 0.0) };
+static const float4 LENS_FLARE_OWN[6] = { float4(0.55, 0.8, 0.0, 3.0), float4(0.55, 0.8, 0.0, 3.0), float4(0.55, 0.8, 0.0, 3.0), float4(0.4, 0.5, 1.0, 0.0), float4(0.4, 0.5, 1.0, 0.0), float4(0.4, 0.5, 1.0, 0.0) };
 /// Coating colour of every look and how much of it covers the colour of the lamp. Row 0 follows the lens.
 static const float4 LENS_LOOK_COATING[6] = { float4(1.0, 1.0, 1.0, 0.0), float4(1.0, 1.0, 1.0, 0.0), float4(1.0, 0.46, 0.1, 0.5), float4(1.0, 0.68, 0.3, 0.4), float4(0.1, 0.3, 1.0, 0.85), float4(0.08, 0.62, 1.0, 0.95) };
 /// Second colour of every look, for the secondary streaks.
@@ -262,10 +266,10 @@ static const float4 LENS_CHAIN_POOL[104] = { float4(-0.72, -0.7, 0.0095, 0.9), f
 static const int LENS_CHAIN_SETS[112] = { 15, 9, 4, 1, 16, 12, 21, 6, -1, -1, -1, -1, -1, -1, 24, 22, 10, 3, 15, 9, 17, 5, 4, 1, 16, 12, 6, 0, 25, 14, 2, 8, 20, 1, 12, 21, 7, 13, -1, -1, -1, -1, 23, 15, 19, 11, 20, 21, 6, 0, 13, -1, -1, -1, -1, -1, 25, 10, 18, 4, 16, 12, 21, 0, 7, -1, -1, -1, -1, -1, 14, 10, 15, 9, 11, 1, 16, 12, 21, 13, -1, -1, -1, -1, 24, 22, 14, 23, 10, 3, 2, 8, 11, 17, 5, 20, 6, 0, 22, 3, 12, 7, 13, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 /// Codes for LensUnpackIris: the irises of the menu and the own ones of the lenses.
 static const uint LENS_MENU_IRIS[6] = { 0, 217, 313, 529, 1537, 1561 };
-static const uint LENS_OWN_IRIS[5] = { 0, 0, 0, 0, 0 };
+static const uint LENS_OWN_IRIS[6] = { 0, 0, 0, 0, 0, 745 };
 /// The same for the apertures.
 static const uint LENS_MENU_STOP[13] = { 0, 15, 33, 49, 62, 78, 98, 114, 133, 148, 185, 217, 255 };
-static const uint LENS_OWN_STOP[5] = { 49, 49, 49, 0, 58 };
+static const uint LENS_OWN_STOP[6] = { 49, 49, 49, 0, 58, 185 };
 /// flareColor of every colour in the menu.
 static const float LENS_MENU_COLOR[10] = { 0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 11.0, 15.0, 21.0, 27.0 };
 /// distortH, distortV, chroma, vignette at 200 percent, the same for every lens
@@ -382,7 +386,7 @@ bool LensScreenIsActive(float code)
 LensScreen LensUnpackScreen(float value)
 {
 	uint rest = (uint)round(value) - 4096;
-	uint preset = LensTakeIndex(rest, 6);
+	uint preset = LensTakeIndex(rest, 7);
 	float distortion = LensTake(rest, 45, 0, 2);
 	float chroma = LensTake(rest, 45, 0, 2);
 	float vignette = LensTake(rest, 41, 0, 2);
@@ -392,7 +396,7 @@ LensScreen LensUnpackScreen(float value)
 	S.isGame = preset == 0 && S.isMoving;
 	if (preset > 0 || S.isGame)
 	{
-		uint lens = min(S.isGame ? (uint)round(distortion * 22) : preset - 1, 4u);
+		uint lens = min(S.isGame ? (uint)round(distortion * 22) : preset - 1, 5u);
 		if (S.isGame)
 			distortion = 0;
 		S.isActive = true;
@@ -464,7 +468,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 	O.isMoving = quality > 0 && quality != 3;
 	O.isGame = quality == 2;
 	O.isScene = quality > 2;
-	O.blurStrength = 0.001 * exp2(rest * 0.054250143);
+	O.blurStrength = LENS_TABLE_H[lens].z * exp2(rest * 0.054250143);
 	float4 table = LENS_TABLE_A[lens];
 	O.lens.clipShape = table.x;
 	O.lens.fringe = table.y;
@@ -486,6 +490,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 	O.lens.flareLength = LensSlide(O.lens.flare.length_, LENS_FLARE_OWN[lens].y, 1.0);
 	O.lens.opening = min(LENS_TABLE_D[lens].w / (1.3 * exp2(stop * 0.014201915)), 1);
 	O.focus = (LensFocus)0;
+	O.focus.nearest = min(LENS_TABLE_H[lens].x, 0.02);
 	if (focus < 729)
 	{
 		float trim = (focus % 81) * 0.025 - 1;
@@ -493,7 +498,7 @@ void LensUnpackLens(inout LensPhoto O, uint4 code, uint lens, uint focus, uint s
 		O.focus.scale = 1 + 0.2 * trim * (0.35 + 0.65 * abs(trim));
 	}
 	else
-		O.focus.metres = focus >= 4825 ? 100000 : 0.2 * exp2((focus - 729.0) * 0.002433647);
+		O.focus.metres = focus >= 4825 ? 100000 : LENS_TABLE_H[lens].x * exp2((focus - 729.0) * LENS_TABLE_H[lens].y);
 }
 
 void LensUnpackIris(inout LensParams L, uint iris)
@@ -520,7 +525,7 @@ LensPhoto LensUnpackPlayed(uint4 code)
 	uint rest = code.x - 4096;
 	LensUnpackIris(O.lens, LensTakeIndex(rest, 1573));
 	O.lens.squeeze = 1 + LensTakeIndex(rest, 61) * 2.0 / 40;
-	uint lens = min(LensTakeIndex(rest, 5), 4u);
+	uint lens = min(LensTakeIndex(rest, 6), 5u);
 	rest = code.y - 1;
 	O.lens.flare.strength = LensTake(rest, 21, 0, 2);
 	O.lens.flare.length_ = LensTake(rest, 21, 0, 2);
@@ -546,7 +551,7 @@ LensPhoto LensUnpackPhoto(uint4 code, float3 carried)
 	uint rest = code.x & 8388607u;
 	uint iris = LensTakeIndex(rest, 8);
 	L.squeeze = 1 + LensTakeIndex(rest, 61) * 2.0 / 40;
-	uint lens = min(LensTakeIndex(rest, 5), 4u);
+	uint lens = min(LensTakeIndex(rest, 6), 5u);
 	LensUnpackIris(L, iris > 0 ? LENS_MENU_IRIS[min(iris - 1, 5u)] : LENS_OWN_IRIS[lens]);
 	S.streak = LensTake(rest, 21, 0.0, 2.0);
 	S.halation = LensTake(rest, 21, 0.0, 2.0);
@@ -714,6 +719,44 @@ LensWindow LensUnpackWindow(float3 codes)
 	W.balance += LensTake(code, 41, -1, 1) * float3(0.2, -0.3, 0.2);
 	W.hasOutline = code > 0;
 	return W;
+}
+
+/// Colour look: which one, 0 for none, its strength from 0 to 1 and the split tone from -1 to 1.
+struct LensLook
+{
+	bool isOn;
+	uint profile;
+	float strength;
+	float split;
+};
+
+/// Contrast, its pivot, black and the way from black to white of every look, on the brightness of OKLab.
+static const float4 LENS_LOOK_TONE[10] = { float4(0.45, 0.46, 0, 1), float4(0.65, 0.45, 0.02, 0.965), float4(0.15, 0.42, 0.04, 0.96), float4(0.3, 0.4, 0, 1), float4(0.35, 0.54, 0.03, 0.9), float4(0.95, 0.44, 0, 1), float4(0, 0.5, 0.14, 0.78), float4(0.5, 0.46, 0, 0.97), float4(0.2, 0.5, 0, 0.66), float4(0.45, 0.46, 0, 1) };
+/// Matrix of the colours a and b.
+static const float4 LENS_LOOK_COLOUR[10] = { float4(0.770094, 0.222524, 0.222524, 0.949906), float4(1.01198, 0.0738606, 0.0738606, 1.03802), float4(0.792897, 0.0994845, 0.0994845, 0.927103), float4(0.511165, -0.0324076, 0.0773473, 0.533083), float4(0.558664, 0.104936, 0.104936, 0.551336), float4(0.338316, 0.0135906, 0.0652104, 0.399882), float4(0.721486, -0.0554322, 0.0718152, 0.732958), float4(0.783953, 0.147721, 0.147721, 0.836047), float4(0.224019, 0.015, 0.015, 0.275981), float4(0, 0, 0, 0) };
+/// Tint of dark and of bright parts.
+static const float4 LENS_LOOK_TINT[10] = { float4(-0.0345283, -0.0333436, 0.00732126, 0.0164438), float4(0.00207055, 0.00772741, 0.0111101, 0.0363396), float4(0.0209325, 0.0267924, 0.0201852, 0.0586222), float4(-0.0126785, -0.0271892, -0.0135446, -0.0173362), float4(-0.0280955, -0.0131012, -0.0137873, -0.00243107), float4(-0.00321394, -0.00383022, 3.67394e-19, 0.006), float4(0.00362347, -0.013523, -0.00209174, 0.0239087), float4(-0.00590404, -0.0334835, 0.0215957, 0.0406156), float4(-0.007069, -0.033257, -0.0123127, -0.0338289), float4(-0, -0, 0, 0) };
+/// Colour filter in front of the lens: colours along xy get brighter. z is added to the share of the colour in the brightest parts.
+/// w is the share of a cold tint that skin does not take.
+static const float4 LENS_LOOK_FILTER[10] = { float4(0, 0, -0.15, 0.65), float4(0, 0, -0.25, 0.65), float4(0, 0, -0.05, 0.65), float4(0, 0, -0.3, 0.65), float4(0, 0, -0.2, 0.8), float4(0, 0, -0.5, 0.65), float4(0, 0, -0.2, 0.65), float4(0, 0, 0.05, 0.8), float4(0.0569402, 0.212504, -0.2, 0), float4(0.15, 0.259808, -1, 0.65) };
+/// Tint of dark and of bright parts at the left and at the right end of the split tone slider.
+static const float4 LENS_LOOK_SPLIT[2] = { float4(0.0335516, 0.0497423, -0.0335516, -0.0497423), float4(-0.0359961, -0.0428985, 0.0293893, 0.0404508) };
+/// The same share for the split tone alone.
+static const float LENS_LOOK_GUARD = 0.65;
+/// Direction of the colour of skin.
+static const float2 LENS_LOOK_SKIN = float2(0.615661, 0.788011);
+
+/// The look in the colour tint of the full-screen pass, which sits a few steps of 2^-20 above 1 then. Every other tint is one of the game.
+LensLook LensUnpackLook(float3 tint)
+{
+	LensLook O = (LensLook)0;
+	float3 sent = (tint - 1) * 1048576.0;
+	float3 code = round(sent);
+	O.isOn = all(abs(sent - code) < 0.25) && all(code >= float3(64, 0, 0)) && all(code <= float3(74, 100, 200));
+	O.profile = O.isOn ? (uint)code.x - 64 : 0;
+	O.strength = code.y / 100.0;
+	O.split = (code.z - 100.0) / 100.0;
+	return O;
 }
 // </pack>
 
@@ -886,7 +929,7 @@ LensFrame LensMakeFrame(float2 size, float focusDistance, float blurStrength, bo
 {
 	LensFrame F = (LensFrame)0;
 	F.size = size;
-	F.focusDistance = max(focusDistance, 0.1);
+	F.focusDistance = max(focusDistance, 0.005);
 	F.blur = 0.5 * blurStrength / F.focusDistance;
 	F.isMoving = isMoving;
 	F.isGame = isGame;
@@ -950,9 +993,10 @@ float LensFocusDistance(Texture2D<float4> depthTex, SamplerState pointClamp, flo
 	[unroll] for (i = 0; i < 25; i++)
 	{
 		float together = 0, sum = 0;
+		float slack = min(0.02, 0.06 * depth[i]);
 		[unroll] for (int k = 0; k < 25; k++)
 		{
-			float isSame = depth[k] >= depth[i] && depth[k] <= depth[i] * 1.06 + 0.02 ? 1 : 0;
+			float isSame = depth[k] >= depth[i] && depth[k] <= depth[i] * 1.06 + slack ? 1 : 0;
 			together += isSame;
 			sum += depth[k] * isSame;
 		}
@@ -961,8 +1005,8 @@ float LensFocusDistance(Texture2D<float4> depthTex, SamplerState pointClamp, flo
 	}
 	float distance = max((nearest < 1e8 ? nearest : depth[12]) * P.focus.scale, 1e-3);
 	if (P.isGame)
-		return clamp(distance * (1 + 0.6 * P.lens.fieldCurve * LensSpread(LensField(at - depthOffset, F))), 0.15, 100000);
-	return clamp(1 / max(1 / distance - 2 * LensCurveBlur(at - depthOffset, P.lens, F) / P.blurStrength, 1e-5), 0.15, 100000);
+		return clamp(distance * (1 + 0.6 * P.lens.fieldCurve * LensSpread(LensField(at - depthOffset, F))), P.focus.nearest, 100000);
+	return clamp(1 / max(1 / distance - 2 * LensCurveBlur(at - depthOffset, P.lens, F) / P.blurStrength, 1e-5), P.focus.nearest, 100000);
 }
 
 /// While playing, everything closer than the first distance stays sharp and blurs fully from the second one on, in metres.
@@ -5397,6 +5441,72 @@ float3 LensDoFilm(LensGraded G)
 	return LensEncode(saturate(lerp(c / over, 1, saturate((over - 1) / 0.2158))));
 }
 
+/// OKLab: x the brightness from 0 to 1, yz the colour with 0 as grey. The cube root keeps the steps of dark parts apart.
+float3 LensToLab(float3 c)
+{
+	float3 cones = pow(max(float3(dot(c, float3(0.41222147, 0.53633254, 0.05144599)), dot(c, float3(0.2119035, 0.68069955, 0.10739696)), dot(c, float3(0.08830246, 0.28171884, 0.6299787))), 0), 1 / 3.0);
+	return float3(dot(cones, float3(0.21045426, 0.79361779, -0.00407205)), dot(cones, float3(1.9779985, -2.42859221, 0.45059371)), dot(cones, float3(0.02590404, 0.78277177, -0.80867577)));
+}
+
+float3 LensFromLab(float3 lab)
+{
+	float3 cones = float3(lab.x + 0.39633779 * lab.y + 0.21580376 * lab.z, lab.x - 0.10556134 * lab.y - 0.06385417 * lab.z, lab.x - 0.08948418 * lab.y - 1.29148554 * lab.z);
+	cones *= cones * cones;
+	return float3(dot(cones, float3(4.07674166, -3.30771159, 0.23096993)), dot(cones, float3(-1.26843800, 2.60975740, -0.34131940)), dot(cones, float3(-0.00419609, -0.70341861, 1.70761470)));
+}
+
+/// How far a colour is from grey of the same luma: 1 at the end of what the screen shows.
+float LensReach(float3 c, float luma)
+{
+	return max((LensMax(c) - luma) / max(1 - luma, 1e-5), (luma - min(c.r, min(c.g, c.b))) / max(luma, 1e-5));
+}
+
+/// LensReach that no colour look goes beyond. The last bit would lose a channel in dark warm rooms.
+static const float LENS_LOOK_STRONGEST = 0.96;
+
+/// Tint of dark parts and of bright ones. Both leave black and white alone.
+float2 LensLookTint(float bright, float4 tint)
+{
+	return 6.75 * bright * (1 - bright) * ((1 - bright) * tint.xy + bright * tint.zw);
+}
+
+/// The finished picture in a colour look. It changes the brightness by a curve that is never flat, turns and pales the colours by a
+/// matrix and tints dark and bright parts apart, weaker where a cold tint meets skin. A colour that gets stronger than
+/// the screen can show is held back softly instead of losing a channel. What a brighter screen shows above white stays on top.
+float3 LensColourLook(float3 display, LensLook O, float2 pixel)
+{
+	float3 shown = saturate(display), grain = LensGrain(pixel + 17);
+	float3 c = saturate(shown + grain * saturate(255 * shown));
+	c = lerp(c / 12.92, pow((c + 0.055) / 1.055, 2.4), step(0.04045, c));
+	float3 lab = LensToLab(c);
+	float bright = lab.x;
+	float guard = LENS_LOOK_GUARD;
+	float2 colour = lab.yz, tint = 0;
+	[branch] if (O.profile > 0)
+	{
+		uint row = O.profile - 1;
+		float4 tone = LENS_LOOK_TONE[row], turn = LENS_LOOK_COLOUR[row], filter = LENS_LOOK_FILTER[row];
+		float light = saturate(lab.x + dot(lab.yz, filter.xy) * sqrt(saturate(lab.x)));
+		light = saturate(light + tone.x * light * (1 - light) * (light - tone.y));
+		float2 turned = float2(dot(lab.yz, turn.xy), dot(lab.yz, turn.zw)) * (light * tone.w / max(lab.x, 1e-3)) * (1 + filter.z * smoothstep(0.55, 1, light));
+		bright = lerp(lab.x, tone.z + tone.w * light, O.strength);
+		colour = lerp(lab.yz, turned, O.strength);
+		tint = O.strength * tone.w * LensLookTint(light, LENS_LOOK_TINT[row]);
+		guard = lerp(guard, filter.w, O.strength);
+	}
+	bright = saturate(bright);
+	tint += abs(O.split) * LensLookTint(bright, LENS_LOOK_SPLIT[O.split > 0 ? 1 : 0]);
+	float strong = length(lab.yz);
+	float skin = smoothstep(0.6, 0.95, dot(lab.yz, LENS_LOOK_SKIN) / max(strong, 1e-5)) * smoothstep(0.015, 0.06, strong);
+	tint *= 1 + guard * skin * min(dot(tint, LENS_LOOK_SKIN) / max(length(tint), 1e-6), 0);
+	float3 graded = LensFromLab(float3(bright, colour + tint));
+	float luma = saturate(LensLuma(graded));
+	float before = min(LensReach(c, LensLuma(c)), 1), after = LensReach(graded, luma), room = max(LENS_LOOK_STRONGEST - before, 1e-3);
+	if (after > before)
+		graded = luma + (graded - luma) * (before + room * (1 - exp(-(after - before) / room))) / after;
+	return LensEncode(saturate(graded)) + grain.gbr + (display - shown);
+}
+
 /// Outline while the window is being set: a line where half of the effect is left, dashes where it begins and ends, a cross in
 /// the centre.
 float3 LensDrawWindow(float3 display, LensWindow W, float2 uv, float2 size)
@@ -5420,8 +5530,8 @@ float3 LensDrawWindow(float3 display, LensWindow W, float2 uv, float2 size)
 static const int LENS_EXACT_WINDOWS = 2;
 
 /// The finished picture with the vignette and the power windows, in one trip through the light. share is what the vignette
-/// leaves. Where no window reaches, the result is that of LensDim.
-float3 LensWindows(float3 display, float share, float3 codes[LENS_WINDOWS], float2 uv, float2 size)
+/// leaves. Where no window reaches, the result is that of LensDim. The colour look comes last, only the outlines keep their colour.
+float3 LensWindows(float3 display, float share, float3 codes[LENS_WINDOWS], LensLook look, float2 uv, float2 size)
 {
 	LensWindow windows[LENS_WINDOWS];
 	float masks[LENS_WINDOWS];
@@ -5454,6 +5564,8 @@ float3 LensWindows(float3 display, float share, float3 codes[LENS_WINDOWS], floa
 	else if (share < 1)
 		display = LensDim(display, share);
 	display += LensGrain(pixel) * max(touched, saturate(64 - 64 * share));
+	[branch] if (look.isOn)
+		display = LensColourLook(display, look, pixel);
 	[unroll] for (int k = 0; k < LENS_WINDOWS; k++)
 	{
 		[branch] if (windows[k].hasOutline)
@@ -5746,15 +5858,17 @@ float3 LensThroughGlass(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, 
 
 /// Full-screen pass after tone mapping: distortion, lateral colour, edge softness, vignetting, tone and the focus bracket.
 /// screenTex holds gamma encoded values in 0..1. windows holds the codes of the power windows, which also work without a
-/// lens but not while playing.
-float3 LensScreenPass(Texture2D<float4> screenTex, SamplerState linearClamp, float2 uv, float2 size, LensScreen S, float3 windows[LENS_WINDOWS])
+/// lens but not while playing. The same goes for the colour look.
+float3 LensScreenPass(Texture2D<float4> screenTex, SamplerState linearClamp, float2 uv, float2 size, LensScreen S, float3 windows[LENS_WINDOWS], LensLook look)
 {
 	bool hasWindows = max(max(windows[0].x, windows[1].x), max(windows[2].x, windows[3].x)) >= LENS_WINDOW_TAG;
 	if (!S.isActive)
 	{
 		float3 plain = screenTex.SampleLevel(linearClamp, uv, 0).rgb;
 		[branch] if (hasWindows)
-			plain = LensWindows(plain, 1, windows, uv, size);
+			plain = LensWindows(plain, 1, windows, look, uv, size);
+		else if (look.isOn)
+			plain = LensColourLook(plain, look, floor(uv * size));
 		return plain;
 	}
 	[branch] if (S.isGame)
@@ -5798,9 +5912,13 @@ float3 LensScreenPass(Texture2D<float4> screenTex, SamplerState linearClamp, flo
 	}
 	float3 display = LensToDisplay(LensGrade(light, S));
 	[branch] if (hasWindows)
-		display = LensWindows(display, vignette, windows, uv, size);
+		display = LensWindows(display, vignette, windows, look, uv, size);
 	else
+	{
 		display = LensDim(display, vignette) + LensGrain(floor(uv * size)) * saturate(64 - 64 * vignette);
+		[branch] if (look.isOn)
+			display = LensColourLook(display, look, floor(uv * size));
+	}
 	return S.hasMark ? LensDrawMark(display, uv, size, S.mark) : display;
 }
 

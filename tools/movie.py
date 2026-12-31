@@ -1,9 +1,9 @@
-"""The two Flash movies of the window editor and their description for the game, put together without a Flash compiler. One passes keys
-and typed characters to the script and shows nothing. The other one shows three lines at the bottom of the picture and passes the
-mouse. Unlike actions of the game, both work while photo mode has stopped it."""
+"""The small Flash movies of the mod and their description for the game, put together without a Flash compiler. One passes keys and typed
+characters to the script and shows nothing. The one of the window editor shows three lines at the bottom of the picture and passes the
+mouse. The third one shows the message of a key. Unlike the actions and messages of the game, they work while the game is stopped."""
 import struct
 WIDTH,HEIGHT,BAND=1920,1080,190
-KEYS,PICTURE='CinemaLensesKeys','CinemaLensesWindows'
+KEYS,PICTURE,MESSAGE='CinemaLensesKeys','CinemaLensesWindows','CinemaLensesMessage'
 WHITE,YELLOW=b'\xff\xff\xff\xff',b'\xf6\xe8\x90\xff'
 
 def tag(code,body=b''): return struct.pack('<HI',code<<6|63,len(body))+body
@@ -31,7 +31,7 @@ def put(path,value):
     owner,_,name=path.rpartition('.')
     return (expr('$'+owner)+push(name)+expr(value)+op(0x4F)) if owner else push(name)+expr(value)+op(0x1D)
 def math(code,a,b): return expr(a)+expr(b)+op(code)
-subtract=lambda a,b: math(0x0B,a,b); multiply=lambda a,b: math(0x0C,a,b); divide=lambda a,b: math(0x0D,a,b)
+add=lambda a,b: math(0x47,a,b); subtract=lambda a,b: math(0x0B,a,b); multiply=lambda a,b: math(0x0C,a,b); divide=lambda a,b: math(0x0D,a,b)
 def unless_empty(value,*body):
     code=b''.join(body); return expr(value)+push('')+op(0x49)+op(0x9D,struct.pack('<h',len(code)))+code
 def function(params,*body,name=''):
@@ -52,6 +52,12 @@ def shade(number):
     line=lambda dx,dy: ((1,1),(1,1),(15,4),(1,1),(dx,17),(dy,17))
     edges=bits((1,4),(0,4),(0,1),(0b00010,5),(1,1),*line(0,BAND*20),*line(WIDTH*20,0),*line(0,-BAND*20),*line(-WIDTH*20,0),(0,6))
     return tag(32,struct.pack('<H',number)+rect(0,WIDTH,0,BAND)+fill+b'\0'+edges)
+def ground(number,width,height,alpha):
+    """A dark rectangle as a clip, so that a script can fit it to a text."""
+    line=lambda dx,dy: ((1,1),(1,1),(15,4),(1,1),(dx*20,17),(dy*20,17))
+    edges=bits((1,4),(0,4),(0,1),(0b00010,5),(1,1),*line(0,height),*line(width,0),*line(0,-height),*line(-width,0),(0,6))
+    drawn=tag(32,struct.pack('<H',number)+rect(0,width,0,height)+b'\x01\0'+bytes([0,0,0,alpha])+b'\0'+edges)
+    return drawn+tag(39,struct.pack('<HH',number+1,1)+place(1,number,0,0,'shape')+tag(1)+tag(0))
 def movie(parts,*script):
     body=rect(0,WIDTH,0,HEIGHT)+struct.pack('<HH',60<<8,1)+tag(69,b'\0'*4)+tag(9,b'\0\0\0')+tag(71,text('gfxfontlib.gfx')+b'\1\0\1\0'+struct.pack('<H',2)+text('DefaultFont'))+parts+tag(12,put('_global.gfxExtensions',True)+b''.join(script)+b'\0')+tag(1)+tag(0)
     return b'FWS\x08'+struct.pack('<I',8+len(body))+body
@@ -63,12 +69,20 @@ keys=movie(field(3,20,WHITE,True)+place(1,3,60,-100,'typed'),
 picture=movie(shade(9)+place(1,9,0,HEIGHT-BAND,'shade')+b''.join(field(3+i,size,color)+place(2+i,3+i,60,y,name) for i,(name,(size,color,y)) in enumerate(LINES.items())),
  function(['a','b','c'],*(put(f'_root.{name}.htmlText',f'${p}') for name,p in zip(LINES,'abc')),name='fc_setLines'),
  function(['w','h'],put('narrow',divide(multiply('$h',1600),multiply('$w',9))),*(put(f'_root.{name}._xscale','$narrow')+put(f'_root.{name}._x',subtract(960,multiply('$narrow',9))) for name in LINES),name='cry_onResize'),
- *listen('Mouse','mouse',onMouseMove=function([],send('onMouse','$_root._xmouse','$_root._ymouse')),onMouseDown=function(['b'],send('onButton','$b',True)),onMouseUp=function(['b'],send('onButton','$b',False)),onMouseWheel=function(['d'],send('onWheel','$d'))))
+ *listen('Mouse','mouse',onMouseMove=function([],send('onMouse','$_root._xmouse','$_root._ymouse')),onMouseDown=function(['b'],send('onMouse','$_root._xmouse','$_root._ymouse'),send('onButton','$b',True)),onMouseUp=function(['b'],send('onButton','$b',False)),onMouseWheel=function(['d'],send('onWheel','$d'))))
+
+#: The message: its upper edge and the room beside the text. A wide screen stretches the movie, so the text is narrowed again.
+MESSAGE_TOP,MESSAGE_ROOM=790,70
+message=movie(ground(5,100,50,150)+place(1,6,0,MESSAGE_TOP,'ground')+field(3,28,YELLOW)+place(2,3,60,MESSAGE_TOP+5,'line'),put('narrow',100),
+ function([],put('_root.ground._width',divide(multiply(add('$_root.line.textWidth',MESSAGE_ROOM),'$narrow'),100)),put('_root.ground._x',subtract(960,divide('$_root.ground._width',2))),name='fit'),
+ function(['a'],put('_root.line.htmlText','$a'),do('fit'),name='fc_setText'),
+ function(['w','h'],put('narrow',divide(multiply('$h',1600),multiply('$w',9))),put('_root.line._xscale','$narrow'),put('_root.line._x',subtract(960,multiply('$narrow',9))),do('fit'),name='cry_onResize'))
 
 def event(name,**params): return f'<event name="{name}" fscommand="{name[0].lower()+name[1:]}">'+''.join(f'<param name="{n}" type="{t}" />' for n,t in params.items())+'</event>'
-def element(name,file,options,inner): return f'\t<UIElement name="{name}" {options}>\n\t\t<GFx file="{file}" layer="60"><Constraints><Align mode="fullscreen" scale="1" /></Constraints></GFx>\n\t\t{inner}\n\t</UIElement>\n'
+def element(name,file,options,inner,layer=60): return f'\t<UIElement name="{name}" {options}>\n\t\t<GFx file="{file}" layer="{layer}"><Constraints><Align mode="fullscreen" scale="1" /></Constraints></GFx>\n\t\t{inner}\n\t</UIElement>\n'
 #: Files of the movies by their place in the pak of the mod.
-FILES={'Libs/UI/cinema_lenses_keys.gfx':keys,'Libs/UI/cinema_lenses_windows.gfx':picture,'Libs/UI/UIElements/CinemaLenses.xml':'<UIElements name="CinemaLenses">\n'
+FILES={'Libs/UI/cinema_lenses_keys.gfx':keys,'Libs/UI/cinema_lenses_windows.gfx':picture,'Libs/UI/cinema_lenses_message.gfx':message,'Libs/UI/UIElements/CinemaLenses.xml':'<UIElements name="CinemaLenses">\n'
  +element(KEYS,'cinema_lenses_keys.gfx','keyevents="1" cursor="0"','<events>'+event('OnKey',Code='int',IsDown='bool')+event('OnText',Text='string')+'</events>')
  +element(PICTURE,'cinema_lenses_windows.gfx','mouseevents="1" cursor="1"','<functions><function name="SetLines" funcname="fc_setLines">'+''.join(f'<param name="{n}" type="string" />' for n in LINES)+'</function></functions><events>'+event('OnMouse',X='float',Y='float')+event('OnButton',Button='int',IsDown='bool')+event('OnWheel',Delta='float')+'</events>')
+ +element(MESSAGE,'cinema_lenses_message.gfx','mouseevents="0" cursor="0"','<functions><function name="SetText" funcname="fc_setText"><param name="Text" type="string" /></function></functions>',59)
  +'</UIElements>\n'}

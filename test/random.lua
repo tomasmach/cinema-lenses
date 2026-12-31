@@ -4,6 +4,11 @@ local first, last = arg[4]:match("(%d+)%-(%d+)")
 local steps = tonumber(arg[5]) or 400
 local items, selected, dead = {}, nil, false
 ALONE = function(element, name, a, b, c, d, e, f)
+	if element == "CinemaLensesHands" then
+		if FAULT and math.random() < FAULT then FAULTS = FAULTS + 1 error("a call of the movie fails") end
+		if name == "SetWindow" then assert(a >= 1 and a <= 4 and c >= 0 and c <= 2) for _, v in ipairs({ d, e, f }) do assert(v == v and math.abs(v) < 1e5) end end
+		return not dead and name == "IsReady" and "1" or nil
+	end
 	if element == "CinemaLensesPanel" then
 		if FAULT and math.random() < FAULT then FAULTS = FAULTS + 1 error("a call of the movie fails") end
 		if name == "ClearRows" or name == "Start" then PANEL_ROWS = 0 elseif name == "AddRow" then PANEL_ROWS = PANEL_ROWS + 1 assert(PANEL_ROWS <= 12) elseif name == "SetRow" or name == "ChooseRow" then assert(FAULT or a >= 0 and a < PANEL_ROWS, name .. " " .. a) end
@@ -24,6 +29,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 	local function check(ok, what) if not ok then error(what .. " | seed " .. SEED .. " step " .. STEP .. " | photo " .. tostring(game.photo) .. " page " .. tostring(game.menu) .. " shown " .. tostring(visible.CinemaLensesPanel) .. " hidden " .. tostring(M.panel.isHidden) .. " edit " .. tostring(M.edit ~= nil) .. " done: " .. table.concat(DONE, " ", math.max(1, #DONE - 25)), 0) end end
 	local opened, photos, away = 0, 0, 0
 	FAULT, FAULTS = tonumber(os.getenv("FAULT")), 0
+	local dragged = 0
 	for seed = tonumber(first), tonumber(last) do
 		SEED, DONE = seed, {}
 		math.randomseed(seed)
@@ -34,12 +40,20 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 			STEP = step
 			local dice = math.random()
 			if not game.photo and not M.still then
-				if dice < 0.5 then act("frame", 3) M.SetPlay(0, 3) M.StopPlaying() act("frame", 60) commands.snapshot() if dice < 0.3 then act("enter") act("frame", 3) else act("down", "F3") end else act("frame", 2) end
+				if dice < 0.5 then act("frame", 3) act("frame", 60) commands.snapshot() if dice < 0.3 then act("enter") act("frame", 3) else act("down", "F3") end else act("frame", 2) end
 			elseif dice < 0.55 then
 				local k = M.still and math.random() < 0.3 and pick({ "F1", "F1", "x", "WheelUp", "WheelDown" }) or pick(keys)
 				act("down", k) act("frame", pick({ 1, 1, 2, 3, 30, 70 })) act("up", k)
 			elseif dice < 0.75 and visible.CinemaLensesPanel then local what = pick(events) act("event", "CinemaLensesPanel", "OnPanel", what, math.random(0, 13), what == "place" and math.random() or what == "part" and math.random(0, 3) or pick({ -1, 1 }))
-			elseif dice < 0.78 then act("down", "F4") elseif dice < 0.8 then act("down", "F3")
+			elseif dice < 0.77 and visible.CinemaLensesPanel then
+				if math.random() < 0.6 then for i, one in ipairs(M.panel.tabs) do if M.panel.tabName ~= "windows" then act("event", "CinemaLensesPanel", "OnPanel", "tab", i - 1) act("frame", 1) end end end
+				local x, y = math.random(0, 1920), math.random(0, 1080)
+				act("event", "CinemaLensesPanel", "OnPointer", "move", x, y, tostring(x > 1300)) act("event", "CinemaLensesPanel", "OnPointer", pick({ "down", "down", "up", "move" }), x, y, tostring(x > 1300))
+				for _ = 1, math.random(0, 5) do x, y = x + math.random(-90, 90), y + math.random(-90, 90) act("event", "CinemaLensesPanel", "OnPointer", "move", x, y, tostring(x > 1300)) act("frame", math.random(0, 2)) end
+				if math.random() < 0.7 then act("event", "CinemaLensesPanel", "OnPointer", "up", x, y, tostring(x > 1300)) end
+			elseif M.edit and dice < 0.7 then
+				act("event", "CinemaLensesWindows", "OnMouse", math.random(0, 1920), math.random(0, 1080)) act("event", "CinemaLensesWindows", "OnButton", math.random(1, 2), pick({ "true", "false" })) act("event", "CinemaLensesWindows", "OnWheel", pick({ -1, 1 }))
+			elseif dice < 0.783 then act("down", "F4") elseif dice < 0.79 then act("down", "F2") elseif dice < 0.8 then act("down", "F3")
 			elseif dice < 0.805 then dead = true elseif dice < 0.83 then dead = false
 			elseif dice < 0.835 then cv.g_language = pick({ "Czech", "English", "German" })
 			elseif dice < 0.837 then act("load") if game.photo then act("leave") end
@@ -50,6 +64,10 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 				act("frame", 90)
 				check(not M.lastError, "error " .. tostring(M.lastError))
 				local P = M.panel
+				check(not visible.CinemaLensesHands or M.edit or visible.CinemaLensesPanel and P.tabName == "windows", "handles outside of the tab and the editor")
+				if visible.CinemaLensesHands then dragged = dragged + 1 end
+				check(M.hands.grab == nil or visible.CinemaLensesHands or M.hands.isBroken, "a drag without handles")
+				for _, w in ipairs(M.windows) do check(w.width >= 0 and w.width <= 100 and w.height >= 0 and w.height <= 100 and w.feather >= 0 and w.feather <= 100 and math.abs(w.x) <= 100 and math.abs(w.y) <= 100 and math.abs(w.rotation) <= 90, "a window behind the ends of its sliders") end
 				if game.photo and not M.still then
 					local wanted = game.menu and not P.isBroken and not P.isHidden and not P.isAway and not M.edit
 					check(visible.CinemaLensesPanel == wanted or not visible.CinemaLensesPanel and not wanted, "the panel and the page differ")
@@ -70,14 +88,14 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 		if M.still then act("down", "F3") end
 		if game.photo then act("leave") end
 		act("frame", 5)
-		M.SetPlay(0, 3) M.StopPlaying() act("frame", 60)
+		act("frame", 60)
 		for n, t in pairs({ c = cv, f = fx, e = engine }) do
 			for k, v in pairs(t) do
 				local before = SNAP[n .. k]
-				if type(v) == "number" and before then check(math.abs(v - before) < 1e-6 or k:find("g_debugDirectMPMenu") or k:find("r_RC_AutoInvoke") or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
+				if type(v) == "number" and before then check(math.abs(v - before) < 1e-6 or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
 			end
 		end
 	end
-	print("ok, away at a check " .. away .. " times, faults " .. FAULTS .. ", open " .. opened .. " times, photos " .. photos)
+	print("ok, away at a check " .. away .. " times, faults " .. FAULTS .. ", open " .. opened .. " times, photos " .. photos .. ", handles " .. dragged)
 end
 dofile(arg[1] .. "/host.lua")

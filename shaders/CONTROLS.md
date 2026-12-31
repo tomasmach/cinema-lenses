@@ -44,6 +44,8 @@
 | `astigmatism` | jen v tabulce objektivu | | 0 |  |  | disky za ostrostí se ke kraji zplošťují do kružnice, disky před ní do paprsků; 0 = pevné protažení |
 | `softness` | jen v tabulce objektivu | | 0 |  |  | měkkost a jemná záře ostré kresby při plné díře |
 | `imageCircle` | jen v tabulce objektivu | | 0 |  |  | kam až sahá změřená vinětace, čtverec vzdálenosti od středu, 1 = roh 16:9; dál už obraz skoro netmavne a disky astigmatického objektivu se dál nezužují; 0 = bez hranice |
+| `nearest` | jen v tabulce objektivu | | 0.2 |  |  | nejbližší ostření v metrech |
+| `blurScale` | jen v tabulce objektivu | | 1 |  |  | nejmenší krok velikosti rozostření proti ostatním objektivům; sonda má malou čočku a ostří na centimetry |
 
 | posuvník odlesků | rozsah | krok | výchozí | význam |
 |---|---|---|---|---|
@@ -91,52 +93,54 @@
 | `accent` | (0.35, 0.9, 1) | (0.35, 0.9, 1) | (1, 0.6, 0.35) | (0.6, 1, 0.7) | (1, 0.45, 0.8) | (0.4, 0.6, 1) |
 | `torchColor` | (1, 1, 1) | (1, 1, 1) | (1, 1, 1) | (1, 0.78, 0.45) | (1, 1, 1) | (1, 1, 1) |
 
-| ovladač | DZOFilm Arcana 32mm | DZOFilm Arcana 45mm | DZOFilm Arcana 75mm | Helios 44-2 58mm | Petzval 85mm |
-|---|---|---|---|---|---|
-| `shape` | 0 | 0 | 0 | 0 | 0 |
-| `blades` | 14 | 14 | 14 | 8 | 16 |
-| `curvature` | 1 | 1 | 1 | 1 | 1 |
-| `rotation` | 0 | 0 | 0 | 0 | 0 |
-| `squeeze` | 1.9 | 1.95 | 1.9 | 1 | 1 |
-| `swirl` | 1 | 1 | 1 | 1 | 1.2 |
-| `edge` | 0 | 0 | 0 | 0.45 | 0.5 |
-| `highlight` | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
-| `flareColor` | 0 | 0 | 0 | 1 | 1 |
-| `flareVariant` | 3 | 3 | 3 | 0 | 0 |
-| `flareGain` | 0.55 | 0.55 | 0.55 | 0 | 0 |
-| `flareLength` | 0.8 | 0.8 | 0.8 | 0.5 | 0.5 |
-| `clipShape` | 0 | 0 | 0 | 0 | 0 |
-| `fringe` | 0.3 | 0.3 | 0.3 | 0.5 | 0.4 |
-| `fieldCurve` | 0.25 | 0.2 | 0.15 | 0.6 | 0.85 |
-| `flareThreshold` | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 |
-| `flareThickness` | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
-| `distortH` | 0.23 | 0.087 | 0.03 | 0.01 | -0.0104 |
-| `distortV` | 0.19 | 0.064 | 0.01 | 0.01 | -0.0104 |
-| `bowV` | 1.1 | 0 | 0.2 | 1 | 1 |
-| `stretchV` | 0 | 0 | 0 | 1 | 1 |
-| `frontRadius` | 0.98 | 1.02 | 1.08 | 0 | 0 |
-| `frontAspect` | 1.1 | 0.88 | 0.76 | 1 | 1 |
-| `frontMoveX` | 0.86 | 0.8 | 0.51 | 0 | 0 |
-| `frontMoveY` | 1.35 | 0.9 | 1.2 | 0 | 0 |
-| `fullStop` | 2.1 | 2.1 | 2.1 | 1.3 | 2.3 |
-| `flareLens` | 1 | 2 | 3 | 0 | 0 |
-| `chroma` | 0.21 | 0.18 | 0.15 | 0.24 | 0.14 |
-| `chromaAxis` | 0.65 | 0.65 | 0.65 | 0 | 0 |
-| `edgeSoft` | 0.25 | 0.15 | 0.1 | 0.6 | 0.85 |
-| `vignette` | 0.38 | 0.36 | 0.23 | 0.5 | 1.2 |
-| `vignetteOpen` | 2.1 | 2.1 | 2.1 | 2.2 | 2.3 |
-| `vignetteStops` | 4 | 4 | 4 | 1 | 1.15 |
-| `vignetteRest` | 0.5 | 0.45 | 0.35 | 0.1 | 0.12 |
-| `veil` | 0 | 0 | 0 | 0.045 | 0 |
-| `warmth` | 0.08 | 0.08 | 0.08 | 0.4 | 0.05 |
-| `discRim` | 0.9 | 0.9 | 0.9 | 0 | 0 |
-| `discRings` | 0 | 0 | 0 | 0.16 | 0 |
-| `discLean` | 0.4 | 0.4 | 0.4 | 0.35 | 0 |
-| `squeezeEdge` | 0.3 | 0.25 | 0.2 | 0 | 0 |
-| `glow` | 0.5 | 0.45 | 0.4 | 1 | 0.7 |
-| `astigmatism` | 0 | 0 | 0 | 0 | 0.24 |
-| `softness` | 0 | 0 | 0 | 0 | 0.85 |
-| `imageCircle` | 0 | 0 | 0 | 0 | 0.7 |
+| ovladač | DZOFilm Arcana 32mm | DZOFilm Arcana 45mm | DZOFilm Arcana 75mm | Helios 44-2 58mm | Petzval 85mm | DZOFilm X-Tract 18-28mm T8 Probe |
+|---|---|---|---|---|---|---|
+| `shape` | 0 | 0 | 0 | 0 | 0 | 0 |
+| `blades` | 14 | 14 | 14 | 8 | 16 | 10 |
+| `curvature` | 1 | 1 | 1 | 1 | 1 | 0.75 |
+| `rotation` | 0 | 0 | 0 | 0 | 0 | 0 |
+| `squeeze` | 1.9 | 1.95 | 1.9 | 1 | 1 | 1 |
+| `swirl` | 1 | 1 | 1 | 1 | 1.2 | 0.25 |
+| `edge` | 0 | 0 | 0 | 0.45 | 0.5 | -0.2 |
+| `highlight` | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
+| `flareColor` | 0 | 0 | 0 | 1 | 1 | 1 |
+| `flareVariant` | 3 | 3 | 3 | 0 | 0 | 0 |
+| `flareGain` | 0.55 | 0.55 | 0.55 | 0 | 0 | 0 |
+| `flareLength` | 0.8 | 0.8 | 0.8 | 0.5 | 0.5 | 0.5 |
+| `clipShape` | 0 | 0 | 0 | 0 | 0 | 0 |
+| `fringe` | 0.3 | 0.3 | 0.3 | 0.5 | 0.4 | 0.1 |
+| `fieldCurve` | 0.25 | 0.2 | 0.15 | 0.6 | 0.85 | 0 |
+| `flareThreshold` | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 | 1.5 |
+| `flareThickness` | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
+| `distortH` | 0.23 | 0.087 | 0.03 | 0.01 | -0.0104 | 0 |
+| `distortV` | 0.19 | 0.064 | 0.01 | 0.01 | -0.0104 | 0 |
+| `bowV` | 1.1 | 0 | 0.2 | 1 | 1 | 1 |
+| `stretchV` | 0 | 0 | 0 | 1 | 1 | 1 |
+| `frontRadius` | 0.98 | 1.02 | 1.08 | 0 | 0 | 0 |
+| `frontAspect` | 1.1 | 0.88 | 0.76 | 1 | 1 | 1 |
+| `frontMoveX` | 0.86 | 0.8 | 0.51 | 0 | 0 | 0 |
+| `frontMoveY` | 1.35 | 0.9 | 1.2 | 0 | 0 | 0 |
+| `fullStop` | 2.1 | 2.1 | 2.1 | 1.3 | 2.3 | 8 |
+| `flareLens` | 1 | 2 | 3 | 0 | 0 | 0 |
+| `chroma` | 0.21 | 0.18 | 0.15 | 0.24 | 0.14 | 0.06 |
+| `chromaAxis` | 0.65 | 0.65 | 0.65 | 0 | 0 | 0 |
+| `edgeSoft` | 0.25 | 0.15 | 0.1 | 0.6 | 0.85 | 0.1 |
+| `vignette` | 0.38 | 0.36 | 0.23 | 0.5 | 1.2 | 0.15 |
+| `vignetteOpen` | 2.1 | 2.1 | 2.1 | 2.2 | 2.3 | 8 |
+| `vignetteStops` | 4 | 4 | 4 | 1 | 1.15 | 1 |
+| `vignetteRest` | 0.5 | 0.45 | 0.35 | 0.1 | 0.12 | 0.7 |
+| `veil` | 0 | 0 | 0 | 0.045 | 0 | 0.01 |
+| `warmth` | 0.08 | 0.08 | 0.08 | 0.4 | 0.05 | 0 |
+| `discRim` | 0.9 | 0.9 | 0.9 | 0 | 0 | 0 |
+| `discRings` | 0 | 0 | 0 | 0.16 | 0 | 0 |
+| `discLean` | 0.4 | 0.4 | 0.4 | 0.35 | 0 | 0 |
+| `squeezeEdge` | 0.3 | 0.25 | 0.2 | 0 | 0 | 0 |
+| `glow` | 0.5 | 0.45 | 0.4 | 1 | 0.7 | 0.4 |
+| `astigmatism` | 0 | 0 | 0 | 0 | 0.24 | 0 |
+| `softness` | 0 | 0 | 0 | 0 | 0.85 | 0 |
+| `imageCircle` | 0 | 0 | 0 | 0 | 0.7 | 0 |
+| `nearest` | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.01 |
+| `blurScale` | 1 | 1 | 1 | 1 | 1 | 0.1 |
 
 ## Clona: `focus.stop`
 
@@ -144,11 +148,11 @@
 
 - **Hodnota:** číslo T tak, jak ho ukazuje menu, například `2.1`. Bez jednotky, není to index ani f/.
 - **Rozsah:** 1.3 až 16. Hodnoty mimo se oříznou na kraj.
-- **Když chybí** (`nil`): plná díra daného objektivu (DZOFilm Arcana 32mm T2.1, DZOFilm Arcana 45mm T2.1, DZOFilm Arcana 75mm T2.1, Helios 44-2 58mm T1.3, Petzval 85mm T2.3). Stejně se zachová i číslo místo tabulky `focus`.
+- **Když chybí** (`nil`): plná díra daného objektivu (DZOFilm Arcana 32mm T2.1, DZOFilm Arcana 45mm T2.1, DZOFilm Arcana 75mm T2.1, Helios 44-2 58mm T1.3, Petzval 85mm T2.3, DZOFilm X-Tract 18-28mm T8 Probe T8). Stejně se zachová i číslo místo tabulky `focus`.
 - **Jemnost:** 256 stupňů, jeden je 1.0 %. Seznam z menu se přenese jako 1.3 jako 1.30, 1.5 jako 1.51, 1.8 jako 1.80, 2.1 jako 2.11, 2.4 jako 2.39, 2.8 jako 2.80, 3.4 jako 3.41, 4 jako 3.99, 4.8 jako 4.81, 5.6 jako 5.58, 8 jako 8.03, 11 jako 11.01, 16 jako 16.00.
 - **Co dělá:** u tří objektivů Arcana zmenší řez disků a zkrátí čárky a závoj flare. Otevřenější clona než plná díra objektivu se počítá jako plná díra. Ostatním objektivům tvar nemění.
 - **Co nedělá:** velikost rozostření. Tu dál určuje `blurMetres`, tedy `Lens.blurStrength(fov, T, boost)`. Posílejte stejné T do obou.
 
 ## Pořadí objektivů
 
-0 vypnuto, 1 `arcana32`, 2 `arcana45`, 3 `arcana75`, 4 `helios44`, 5 `petzval85`.
+0 vypnuto, 1 `arcana32`, 2 `arcana45`, 3 `arcana75`, 4 `helios44`, 5 `petzval85`, 6 `xtract24`.

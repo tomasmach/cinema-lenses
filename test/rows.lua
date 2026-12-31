@@ -1,6 +1,7 @@
 -- rows.lua HERE LANGUAGE sdr|hdr x : the rows of every tab as they stand in the menu, photo mode and frozen scene
 local items = {}
 ALONE = function(element, name, a, b, c, d, e, f)
+	if element == "CinemaLensesHands" then return name == "IsReady" and "1" or nil end
 	if element == "CinemaLensesPanel" then
 		if name == "AddRow" then LIST[#LIST + 1] = b elseif name == "AddPart" then LIST[#LIST] = LIST[#LIST] .. " <" .. a .. ">" elseif name == "AddKey" then KEYS[#KEYS + 1] = a .. " " .. b end
 		return name == "IsReady" and "1" or nil
