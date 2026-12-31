@@ -26,27 +26,32 @@ Zkopíruješ dvě složky a jednu smažeš. Nic nespouštíš a žádný soubor 
 6. Jen když máš mod RainLightingFix: zkopíruj ještě jeden soubor podle části RAINLIGHTINGFIX níž.
 7. Spusť hru a stiskni F1. Ve fotomódu už je zapnutá Arcana 45, ostatní objektivy a všechno
    nastavení najdeš pod klávesou M.
-Když Windows složku z kroku 5 nenajde, máš Uložené hry přesunuté jinam. Najdi v nich
-kingdomcome2\shaders.
+Když Windows složku z kroku 5 nenajde, buď jsi hru ještě nespustil a není co mazat, nebo máš
+Uložené hry přesunuté jinam. Pak v nich najdi kingdomcome2\shaders.
 Soubor Data\pak.cfg, který jiné návody chtějí upravit, nech být. Tenhle mod v něm nic nepotřebuje.
 
 AKTUALIZACE
 Z verze 1.8.1 a novější: vypni hru a zkopíruj složky Mods a Engine z nového zipu přes staré.
 Potvrď přepsání. S RainLightingFix zkopíruj znovu i jeho soubor, viz níž.
-Proč: obě složky patří k sobě, z různých verzí by objektivy nefungovaly.
+Proč: tyhle soubory patří k sobě, z různých verzí by objektivy nefungovaly.
 Mezipaměť shaderů mazat nemusíš. Smaž ji, jen kdyby se objektivy nebo okna neukázaly.
 
 Z verze 1.8.0 a starší udělej jednou navíc tohle, než spustíš hru:
 1. Ve složce Engine smaž cinema_lenses_shaders.pak a cinema_lenses_rain.pak.
    Proč: staré objektivy by měly přednost před novými a mod by po startu napsal, že nesedí verze.
-2. V Data\pak.cfg smaž v Poznámkovém bloku řádky engine\cinema_lenses_shaders.pak
+2. Smaž ve složce hry staré soubory CinemaLenses-*, nebo je přepiš těmi z nového zipu.
+   Proč: starý CinemaLenses-UNINSTALL.bat nové soubory nezná.
+3. V Data\pak.cfg smaž v Poznámkovém bloku řádky engine\cinema_lenses_shaders.pak
    a engine\cinema_lenses_rain.pak. Ostatní řádky nech být. Smaž i Data\pak.cfg.before_cinema_lenses.
    Proč: jen úklid. Řádky bez souborů hra přeskočí a druhý soubor je stará záloha.
-3. Smaž mezipaměť shaderů jako v kroku 5 instalace.
+4. Smaž mezipaměť shaderů jako v kroku 5 instalace.
    Proč: můžou v ní být obrazové efekty přeložené se starou verzí.
 
 Po aktualizaci hry ani po "Ověřit integritu souborů" nemusíš nic opakovat. Kdyby mod zmizel,
 zkopíruj obě složky znovu. Kdyby objektivy po větší aktualizaci hry zlobily, počkej na novou verzi.
+Jen s RainLightingFix: Steam vrátí původní Data\pak.cfg, takže v něm zmizí řádek toho modu a naše
+okna by přestala fungovat. Připiš jeho řádek znovu podle jeho návodu a smaž mezipaměť shaderů.
+INSTALL.bat ten řádek nepřidá.
 
 RAINLIGHTINGFIX
 Oba mody fungují zároveň. Oba ale mění stejný obrazový efekt, a proto potřebují malý soubor navíc:

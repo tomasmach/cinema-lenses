@@ -271,7 +271,7 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 
 ### Aktualizace hry
 
-Po nové verzi hry zkontroluj: soubory hry, ze kterých se staví pak shaderů (`toolchain/`), tabulku fotomódu, seznam počasí ve všech třech mapách, priority v `defaultProfile.xml`, nosiče a `<version>1.5*</version>` v manifestu. Tabulka shaderů v paku je úplná kopie z 1.5.6 a novou by zakryla.
+Po nové verzi hry zkontroluj: jestli nezačala dodávat vlastní `Engine/IPL_ShadersBin*.pak` (jména by se srazila a odinstalace by smazala soubor hry), soubory hry, ze kterých se staví pak shaderů (`toolchain/`), tabulku fotomódu, seznam počasí ve všech třech mapách, priority v `defaultProfile.xml`, nosiče a `<version>1.5*</version>` v manifestu. Tabulka shaderů v paku je úplná kopie z 1.5.6 a novou by zakryla.
 
 ## Volání, která hru shodí, zatuhnou nebo rozbijí
 

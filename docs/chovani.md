@@ -197,7 +197,7 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 - Když shadery chybí nebo jsou z jiné verze, mod to po startu napíše na obrazovku (`M.ShaderProblem`).
 - Ve hře (Linux, AMD, fotomód) zkoušeno 1.8.1: ruční instalace bez RainLightingFix i s ním vypadá stejně jako 1.8.0. Když se cache nesmaže a jsou v ní původní shadery hry, rozmaže se i obličej a viněta nic nedělá.
 - Mimo hru zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
-- Po aktualizaci hry nebo po ověření souborů ve Steamu se nic neopakuje, `pak.cfg` už mod nepotřebuje. Že Steam cizí soubory v `Engine` nechá, jsme nezkoušeli.
+- Po aktualizaci hry nebo po ověření souborů ve Steamu se nic neopakuje, `pak.cfg` už mod nepotřebuje. Výjimka je RainLightingFix: Steam vrátí původní `pak.cfg`, řádek toho modu zmizí, náš `IPL_ShadersBin-part1.pak` zůstane a okna tiše přestanou fungovat. Hráč musí vrátit jeho řádek a smazat cache, návod to říká. Že Steam cizí soubory v `Engine` nechá, jsme nezkoušeli.
 
 ## Soužití s modem RainLightingFix
 

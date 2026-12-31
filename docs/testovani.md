@@ -36,7 +36,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `languages` | každý text ve všech 16 jazycích: nic nechybí, nezůstalo anglicky ani ze staré angličtiny, klávesy a čísla sedí, písmo hry má všechny znaky a text se vejde. `WIDE=1` vypíše zúžené texty. |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
-`test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle kroků v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. Když změníš kroky v návodu, změň i `by_hand` v testu.
+`test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle kroků v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. `test/run.sh` ho nepouští, před vydáním ho pusť zvlášť. Když změníš kroky v návodu, změň i `by_hand` v testu.
 
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.
 

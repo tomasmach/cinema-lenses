@@ -28,28 +28,33 @@ You copy two folders and delete one. You run nothing, and no file of the game is
    Do NOT delete the folder kingdomcome2\saves, those are your saves. profiles has your settings.
 6. Only if you use the mod Rain Lighting Fix: copy one more file, see RAIN LIGHTING FIX below.
 7. Start the game and press F1, then M for the menu.
-If Windows does not find the folder of step 5, your Saved Games were moved. Find kingdomcome2\shaders
-in them.
+If Windows does not find the folder of step 5, either the game has not run yet and there is nothing to
+delete, or your Saved Games were moved. Then find kingdomcome2\shaders in them.
 Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
 
 UPDATE
 From version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new zip over
 the old ones. Agree to overwrite. With Rain Lighting Fix copy its file again too, see below.
-Why: the two folders belong together, the lenses do not work with parts of different versions.
+Why: these files belong together, the lenses do not work with parts of different versions.
 The shader cache can stay. Delete it only if the lenses or windows do not show.
 
 From version 1.8.0 or older do this once as well, before you start the game:
 1. In the folder Engine delete cinema_lenses_shaders.pak and cinema_lenses_rain.pak.
    Why: the old lenses would win over the new ones, and the mod would report a wrong version.
-2. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
+2. Delete the old files CinemaLenses-* in the game folder, or replace them with those from the new zip.
+   Why: the old CinemaLenses-UNINSTALL.bat does not know the new files.
+3. In Data\pak.cfg delete the lines engine\cinema_lenses_shaders.pak and engine\cinema_lenses_rain.pak
    in Notepad. Keep all other lines. Delete Data\pak.cfg.before_cinema_lenses too.
    Why: only to tidy up. The game skips lines without a file, and the other file is an old backup.
-3. Delete the shader cache as in step 5 of INSTALL.
+4. Delete the shader cache as in step 5 of INSTALL.
    Why: it may hold picture effects compiled with the old version.
 
 After an update of the game or after verifying its files in Steam there is nothing to repeat. If the
 mod is gone, copy both folders again. If the lenses misbehave after a bigger game update, wait for a
 new version of the mod.
+Only with Rain Lighting Fix: Steam puts the original Data\pak.cfg back, so the line of that mod is gone
+and our windows would stop working. Add its line again as its own guide says and delete the shader
+cache. INSTALL.bat does not add that line.
 
 RAIN LIGHTING FIX
 Both mods work together. They change the same picture effect though, so they need one more small file:
