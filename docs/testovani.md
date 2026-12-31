@@ -71,7 +71,7 @@ game/rig.sh free
 - `free` hru opravdu zastaví, vrátí profil i pozice a zavře jen ten Steam, který pustil `take`, a to jen když z něj neběží jiná hra. Volej ho vždycky, jinak hra běží dál a bere kartu.
 - Soubory nikdy nekopíruj do běžící hry.
 
-Tuhle podobu skriptu `rig.sh` ještě nikdo celou nepustil: vznikla při stěhování do repozitáře sloučením skriptů, které fungovaly. Vyzkoušené je `install` a `status`. Příkazy `take`, `run`, `free` a `unlock` ověř při prvním použití a tenhle odstavec pak smaž.
+Příkazy `install`, `take`, `run`, `free` a `status` jsou vyzkoušené, `unlock` zatím ne.
 
 Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` z `game/lib/sc.py` je jen na čtení hodnot a přípravu scény:
 

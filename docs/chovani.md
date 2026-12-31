@@ -195,7 +195,8 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 - Zkompilovaná kopie shaderů ve složce Uložené hry má přednost před modem, proto se při instalaci maže, taky po verzi 1.8.0 a starší a po změně RainLightingFix. První start hry je pak delší. Složky `saves` se nikdo nedotkne. INSTALL ji smaže pokaždé.
 - Po verzi 1.8.0 a starší musí pryč `Engine/cinema_lenses_shaders.pak` a `cinema_lenses_rain.pak`, jinak vyhrají staré objektivy. Mod to po startu ohlásí jako jinou verzi.
 - Když shadery chybí nebo jsou z jiné verze, mod to po startu napíše na obrazovku (`M.ShaderProblem`).
-- Zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
+- Ve hře (Linux, AMD, fotomód) zkoušeno 1.8.1: ruční instalace bez RainLightingFix i s ním vypadá stejně jako 1.8.0. Když se cache nesmaže a jsou v ní původní shadery hry, rozmaže se i obličej a viněta nic nedělá.
+- Mimo hru zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
 - Po aktualizaci hry nebo po ověření souborů ve Steamu se nic neopakuje, `pak.cfg` už mod nepotřebuje. Že Steam cizí soubory v `Engine` nechá, jsme nezkoušeli.
 
 ## Soužití s modem RainLightingFix
