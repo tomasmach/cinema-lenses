@@ -58,7 +58,7 @@ Everything is in one menu with seven tabs. In 1.8.0 it is in English and Czech, 
 
 You need Kingdom Come: Deliverance II on PC, version 1.5.6. Other versions are not tested. No other mod is needed. Do not use a mod manager, it may not handle the `Engine` folder.
 
-[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), the file named `CinemaLenses-<version>.zip`. The green Code button gives you only source code, which does not work in the game.
+[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), now `CinemaLenses-1.8.0.zip`. The green Code button gives you only source code, which does not work in the game.
 
 There are two ways and both end the same.
 
