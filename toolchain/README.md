@@ -28,7 +28,9 @@ Output: `photomode_shaders.pak` (only changed files), `pak.cfg`, `report.json`, 
 
 1. Copy `photomode_shaders.pak` to `Engine/` and the line `engine\photomode_shaders.pak` into `Data/pak.cfg`
    (the generated `pak.cfg` is the shipped file plus that line).
-2. Or replace `Engine/ShaderCache.pak` with the `--full` output.
+2. Or name it `Engine/IPL_ShadersBin-part0.pak`, which the game opens without a change of `pak.cfg`. The release does this, see
+   `docs/hra.md`.
+3. Or replace `Engine/ShaderCache.pak` with the `--full` output.
 
 `Mods/<id>/Data/*.pak` is mounted under `data\`, the shader cache is read from `engine\`.
 

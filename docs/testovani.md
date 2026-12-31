@@ -34,6 +34,8 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `hands`, `grade`, `together` | okna myší, barevný profil, obojí najednou |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
+`test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle kroků v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. Když změníš kroky v návodu, změň i `by_hand` v testu.
+
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.
 
 ### 2. Menu bez hry (`game/movies/`)
@@ -62,7 +64,7 @@ game/rig.sh run photo
 game/rig.sh free
 ```
 
-- `install` vrátí kopii hry do původního stavu a zipy na ni postupně nainstaluje jejich vlastní instalací, jako hráč při aktualizaci. Přidá malý mod, přes který do hry mluví skripty. `--clean` ho vynechá.
+- `install` vrátí kopii hry do původního stavu a zipy na ni postupně nainstaluje jejich vlastní instalací, jako hráč při aktualizaci. Přidá malý mod, přes který do hry mluví skripty. `--clean` ho vynechá. `--copy` zipy jen rozbalí, jako při ruční instalaci.
 - `take` zamkne hru pro tenhle checkout, pustí Steam, němý zvukový výstup a hru v češtině a načte poslední pozici. Trvá to 2 až 4 minuty, po instalaci déle, protože hra znovu překládá shadery.
 - `take` odmítne začít, když běží Machova hra nebo je volných méně než 12 GB paměti. Když se start nepovede, všechno po sobě uklidí. Uvízlý zámek po smazaném checkoutu uvolní `unlock`.
 - `free` hru opravdu zastaví, vrátí profil i pozice a zavře jen ten Steam, který pustil `take`, a to jen když z něj neběží jiná hra. Volej ho vždycky, jinak hra běží dál a bere kartu.
@@ -82,6 +84,7 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `still OBJEKTIV JMÉNO [full]` | obraz zmrazený při hraní, porovnání přes F4, film přes F3 |
 | `eye front` nebo `eye behind` | let sondy k oku a zezadu k hlavě |
 | `fps JMÉNO` | snímky za sekundu na jednom místě. Srovnávej střídavě dvě verze. |
+| `install JMÉNO` | jestli se po instalaci kreslí objektiv, viněta a okno, a které paky hra otevřela |
 | `release` | jen klávesy a obrázky pro `--clean` instalaci |
 
 Obrázky jsou v `game/out/raw`. Hodnoty vrácené funkcí `back()` musí hlásit "everything as before".
@@ -100,6 +103,6 @@ Ve verzi 1.8.0 HDR, Windows s NVIDIA, příběhové filmečky se střihy a jejic
 6. Hraní po každém z toho, i po odchodu uprostřed něčeho.
 7. Ostatní objektivy vedle předchozí verze na stejném místě.
 8. Rychlost proti předchozí verzi, střídavě.
-9. Instalace přes předchozí verzi vedle RainLightingFix i bez něj, čeština a angličtina.
+9. Instalace ručně i přes INSTALL, přes předchozí verzi, vedle RainLightingFix i bez něj, čeština a angličtina.
 
 Nezávislý tester, který změnu nedělal, našel při každém vydání chybu, kterou autor neviděl. U větší verze ho použij.

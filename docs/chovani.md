@@ -189,19 +189,22 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 
 ## Instalace a aktualizace
 
-- Zip se rozbalí do složky hry a spustí se `CinemaLenses-INSTALL.bat`, i při aktualizaci. Nic se neodinstalovává. Jen přes složku `Mods` to nejde: shadery se načítají přes `Data/pak.cfg`.
-- INSTALL maže zkompilovanou kopii shaderů ve složce Uložené hry. Ta má přednost před modem, takže bez smazání by hráč viděl starou verzi. Složky `saves` se nedotkne. První start hry je proto delší.
+- Hlavní cesta je ruční: do složky hry se zkopírují složky `Mods` a `Engine`. Nic se nespouští a nic v souborech hry se neupravuje. Přál si to Mach kvůli Nexusu: spouštět `.bat` od cizího člověka je "dost strašidelné".
+- `INSTALL.bat` a `UNINSTALL.bat` jsou dobrovolná zkratka se stejným výsledkem a s anglickými komentáři. Hlídá to `test/install.sh`.
+- Jen přes složku `Mods` to nejde, shadery musí ležet v `Engine`. Zbylé podmíněné kroky odstranit nejde: `mod_order.txt` vybírá mody a RainLightingFix potřebuje jiné číslo v tabulce shaderů než hra bez něj.
+- Zkompilovaná kopie shaderů ve složce Uložené hry má přednost před modem. Od 1.8.1 mají naše objektivy vlastní jména, takže se maže jen po verzi 1.8.0 a starší a po změně RainLightingFix. První start hry je pak delší. Složky `saves` se nikdo nedotkne.
+- Po verzi 1.8.0 a starší musí pryč `Engine/cinema_lenses_shaders.pak` a `cinema_lenses_rain.pak`, jinak vyhrají staré objektivy. Mod to po startu ohlásí jako jinou verzi.
 - Když shadery chybí nebo jsou z jiné verze, mod to po startu napíše na obrazovku (`M.ShaderProblem`).
-- Zkoušeno: čistá instalace, přechod přes 1.7.0, 1.6.3 a 1.3.0, řetěz verzí, složka s mezerami a závorkami, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
-- Po větší aktualizaci hry nebo po ověření souborů ve Steamu se INSTALL pouští znovu.
+- Zkoušeno: ručně i přes INSTALL čistá instalace, přechod z 1.8.0, 1.7.0, 1.6.3 a 1.3.0, RainLightingFix od začátku, přidaný i odebraný, složka s mezerami a závorkami, soubory jen pro čtení, odinstalace. Vše ve wine, ne ve skutečných Windows. Po verzi 1.3 zůstane po odinstalaci v `pak.cfg` jeden neškodný prázdný řádek.
+- Po aktualizaci hry nebo po ověření souborů ve Steamu se nic neopakuje, `pak.cfg` už mod nepotřebuje. Že Steam cizí soubory v `Engine` nechá, jsme nezkoušeli.
 
 ## Soužití s modem RainLightingFix
 
 - Mazi ho používá a oba mody musí fungovat zároveň. Ten mod nahrazuje soubor celoobrazovkových efektů, a hra pak naše shadery z toho souboru zahodí. Projevilo se to tak, že soudek "jen zoomoval" a viněta nedělala nic.
-- Soudek, aberace a viněta se proto kreslí společně s rozostřením. Okna a profily potřebují `cinema_lenses_rain.pak`, který INSTALL zapíše jen vedle RainLightingFix.
-- Po přidání, aktualizaci nebo odebrání RainLightingFix se musí INSTALL spustit znovu.
+- Soudek, aberace a viněta se proto kreslí společně s rozostřením. Okna a profily potřebují `Engine/IPL_ShadersBin-part1.pak`, který si hráč zkopíruje (nebo INSTALL) jen vedle RainLightingFix.
+- Po přidání nebo odebrání RainLightingFix se musí ten soubor přidat nebo smazat a k tomu smazat cache shaderů.
 - Pak platí jen pro jednu verzi toho modu, její číslo je v `tools/rain.py`. Jiná verze by bez hlášky vypnula okna a nejspíš i profily. `[kód]`
-- `cinema_lenses_rain.pak` se musí stavět vždy z vydávaného paku shaderů. Starý kus z jiné verze rozbije všechny objektivy. `tools/release_game.py` to dělá sám.
+- Ten soubor se musí stavět vždy z vydávaného paku shaderů. Starý kus z jiné verze rozbije všechny objektivy. `tools/release_game.py` to dělá sám.
 
 ## Známá omezení 1.8.0
 
@@ -256,7 +259,7 @@ Seřazeno podle důležitosti.
 Mazi posílá krátké klipy ze streamu, na kterých mluví, nebo pár vět bez diakritiky. Mach je přepošle, někdy se svým výkladem. Hraje česky na širokém monitoru 21:9 a na Windows.
 
 Postup u nové připomínky:
-1. Zjisti verzi modu a jestli po rozbalení spustil INSTALL. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
+1. Zjisti verzi modu a jestli zkopíroval `Mods` i `Engine`, u přechodu z 1.8.0 i jestli smazal staré soubory. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
 2. Projdi klip po snímcích: která záložka je otevřená, jaká čísla mají řádky, jaký je objektiv a stav, jestli je to fotomód, běžící scéna nebo F3.
 3. Přepis řeči ber s rezervou. Z viněty udělal "Minitace", ze swirly "svrly". Důležitá slova si ověř podle obrazu.
 4. Odděl, co řekl Mazi, od Machova odhadu příčiny. Pozorování bývá přesné, odhad ne vždy.

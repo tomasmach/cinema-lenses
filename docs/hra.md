@@ -247,10 +247,13 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 ### Mods a Engine
 
 - `Mods/cinema_lenses/Data/*.pak` se připojí pod `data\`. Skript `Scripts/Mods/cinema_lenses.lua` hra spustí sama. Volné soubory vydaná hra nečte, kromě `mod.manifest` a `mod.cfg`.
-- Shadery čte hra jen z `engine\`, ze složky `Mods` je dodat nejde. Pak proto leží v `Engine/` a jeho řádek v `Data/pak.cfg`, což dělá `CinemaLenses-INSTALL.bat`. Později uvedený pak vyhrává.
-- Když `Mods/mod_order.txt` existuje, mod v něm musí být také.
+- Shadery čte hra jen z `engine\`, ze složky `Mods` je dodat nejde. Pak proto leží v `Engine/`. Později otevřený pak vyhrává.
+- Ke každému řádku `X.pak` v `Data/pak.cfg` hra nejdřív zkusí `IPL_X.pak` a pak teprve `X.pak`, obojí i po částech `-part0`, `-part1` až do první chybějící. Tak má sama rozdělené `Characters` nebo `Objects`. `Engine/IPL_ShadersBin-part0.pak` se proto otevře bez úpravy `pak.cfg`. Celý `IPL_ShadersBin.pak` vedle částí být nesmí, hra to hlásí jako chybu. (kód hry `1804d45c4` a `1804d46fc`, hra)
+- Řádek v `pak.cfg` bez souboru hra přeskočí, sama jich tam pár má. S vykřičníkem na začátku by byl povinný.
+- Když `Mods/mod_order.txt` existuje, hra načte jen mody, které jsou v něm. Říká to i oficiální wiki. Mod v něm proto musí být také.
 - Tabulku fotomódu smí měnit jen jeden mod, celé soubory se neslučují.
-- Kompilovaná kopie v `Saved Games/kingdomcome2/shaders/cache` může vyhrát nad novým pakem. Po každé změně shaderů ji smaž, složku `saves` nech být. První start pak trvá déle.
+- Hotový shader hledá hra nejdřív v `Saved Games/kingdomcome2/shaders/cache` a teprve potom v pacích. Ukládá si tam varianty, které v pacích chybí, tedy i původní shadery bez modu, a ty by naše zakryly. Přeskočit tu složku umí jen `r_ShadersAllowCompilation 0`, a to by hra nepřeložila ani to, co jí chybí. (kód hry, hra)
+- Shadery efektu `depthoffield` proto mají vlastní jména (`tools/own_names.py`), která v cizí cache být nemůžou. `posteffectsgame` si jméno nechává kvůli RainLightingFix. Jeho varianta je ta s prokládáním obrazu, kterou si hra bez modu nevyžádá, takže stará kopie vzniká jen po verzi 1.2 a starší a při změně RainLightingFix. Jen tehdy se cache maže.
 - Pak shaderů a `lens_pack.lua` jsou dvojice z jednoho sestavení. Skript kontroluje číslo verze v `cinema_lenses_version.txt` a při neshodě vypíše hlášku (`M.ShaderProblem`).
 - Soubory neměň pod běžící hrou. Jednou po tom přestala odpovídat, příčina je pravděpodobná, ne prokázaná.
 
@@ -258,8 +261,8 @@ Shader nemá vlastní vstupy. Hodnoty nesou proměnné a parametry, které hra n
 
 - Hra porovná kontrolní číslo zdroje shaderu v `lookupdata.bin` s načteným `.cfxb`. Když nesedí, zahodí všechny hotové varianty z toho souboru a přeloží si zdroj sama.
 - RainLightingFix nahrazuje `posteffectsgame.cfxb`. Bez opravy obraz jen zoomoval a zkreslení, aberace ani viněta nefungovaly, rozostření ano. Příznaky ukázal Mazi na videu, příčina je z kódu hry a oprava je vyzkoušená v testovací hře vedle toho modu.
-- `cinema_lenses_rain.pak` z `tools/rain.py` dá číslo toho modu jen řádku našeho shaderu. Musí vzniknout z téhož paku shaderů, jinak hra nenajde ani objektivy. Řádek v `pak.cfg` musí být za naším hlavním.
-- Číslo RainLightingFix je v `tools/rain.py` napevno. Jeho jiná verze okna, profily a zkreslení tiše vypne. Po přidání, aktualizaci nebo odebrání toho modu se pouští INSTALL znovu.
+- Malý pak z `tools/rain.py` dá číslo toho modu jen řádku našeho shaderu. Musí vzniknout z téhož paku shaderů, jinak hra nenajde ani objektivy. Musí se otevřít až po hlavním, proto je z něj `IPL_ShadersBin-part1.pak`. V zipu leží ve složce `CinemaLenses-RainLightingFix`, bez toho modu v `Engine` být nesmí.
+- Číslo RainLightingFix je v `tools/rain.py` napevno. Jeho jiná verze okna, profily a zkreslení tiše vypne. Po přidání nebo odebrání toho modu se ten soubor zkopíruje nebo smaže a k tomu se smaže cache.
 
 ### Aktualizace hry
 
