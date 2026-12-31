@@ -6,53 +6,58 @@
 
 One shot, split in two: photo mode without a lens on the left, the DZO Arcana 45 with stronger blur, flares and halation on the right.
 
-[Download](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest) · [Installation](#installation) · [Controls](#controls) · [What has not been tested](#what-has-been-tested-and-what-has-not) · [Full guide](mod/package/CinemaLenses-README.txt) · [Návod v češtině](mod/package/CinemaLenses-NAVOD.txt)
+[Download](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest) · [Installation](#installation) · [Controls](#controls) · [More pictures](#more-pictures) · [What has not been tested](#what-has-been-tested-and-what-has-not) · [Full guide](mod/package/CinemaLenses-README.txt) · [Návod v češtině](mod/package/CinemaLenses-NAVOD.txt)
 
 > [!NOTE]
 > The latest release is **1.8.0**. Three things described here come with **1.8.1**, which is not out yet: gamepad support, the menu in all 16 languages of the game, and installation by hand. They are marked with (1.8.1). Both guides linked above already describe 1.8.1.
 
 ## What it does
 
-- **Six lenses.** DZO Arcana 32, 45 and 75 with oval anamorphic bokeh, Helios 44-2 and Petzval 85 with swirly bokeh, and the DZO X-Tract 18-28 macro probe for coins, rings and eyes.
+Every picture shows one shot twice, first without our lens and then with it.
+
+<table align="left"><tr><td width="412">
+<img src="docs/readme/commander.jpg" width="384" alt="A man in front of a dark field with torches. With the lens every torch turns into a golden oval."><br>
+<b>Anamorphic lenses</b><br>
+DZO Arcana 32, 45 and 75 turn distant lights into ovals. Here the Arcana 45, T2.1, 50 mm.
+</td></tr></table>
+<table align="left"><tr><td width="412">
+<img src="docs/readme/marigold.jpg" width="384" alt="An orange marigold. With the lens the garden behind it turns into round soap bubbles."><br>
+<b>Vintage lenses</b><br>
+Helios 44-2 and Petzval 85 draw soap bubbles and swirls. Here the Helios, T1.5, 65 mm.
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td width="412">
+<img src="docs/readme/torch.jpg" width="384" alt="A man in armour with a torch at night. With the lens the torch makes long horizontal streaks and the night is teal."><br>
+<b>Flares</b><br>
+Streaks, ghosts and glow from strong lights. Here with the profile Teal &amp; Orange.
+</td></tr></table>
+<table align="left"><tr><td width="412">
+<img src="docs/readme/eye.jpg" width="384" alt="A close-up of a human eye. With the lens the wall behind the face is blurred."><br>
+<b>Macro probe</b><br>
+The DZO X-Tract 18-28 goes close to coins, rings and eyes. Here it is two centimetres from the eye.
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td width="412">
+<img src="docs/readme/lantern.jpg" width="384" alt="A woman beside a glowing lantern at night. The half with the lens is teal and the background is blurred."><br>
+<b>Ten colour profiles and a split tone</b><br>
+Warm film, Nordic noir, Day for night and more. Here Teal &amp; Orange with halation.
+</td></tr></table>
+<table align="left"><tr><td width="412">
+<img src="docs/readme/dialogue.jpg" width="384" alt="A woman in a blue dress in a dialogue. On the left the blur of the game, on the right the lens with the Teal and Orange profile."><br>
+<b>Frozen dialogues and cutscenes</b><br>
+F3 frees the camera. Left the blur of the game, right our lens with Teal &amp; Orange.
+</td></tr></table>
+<br clear="all">
+
 - **Photo mode with a lens from the start.** Press F1 and it is on. Aperture, focal length, focus, bokeh shape, barrel distortion, chromatic aberration, vignette, halation and flares all have their own settings.
 - **Freeze a scene.** The game does not allow photo mode in dialogues and cutscenes. F3 stops the scene with its sound, frees the camera and gives you the same menu. Press F3 again and the scene goes on.
 - **Lenses in running cutscenes and dialogues.** The lens is on there by default with a very light blur, and wide shots stay completely sharp. You can make it stronger, go back to the blur of the game, or turn all blur off.
 - **Power windows.** Four soft masks that brighten a face or darken a background. You drag them by mouse right in the picture.
-- **Ten colour profiles and a split tone.** Teal & Orange, Warm film, Nordic noir, Day for night, Black and white and more.
 - **Weather for your photo.** Clear, fog, rain or storm. The weather of your game comes back when you leave.
 
 While you play, the mod draws no lens, blur or flares. It writes nothing into your saves. Its settings last until you close the game.
-
-## Before and after
-
-All pictures were taken in the game with version 1.8.0. "Before" is photo mode without a lens, the eye is a frozen scene without a lens.
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/readme/hunter.jpg" width="100%" alt="Portrait of an old hunter. With the lens the yard behind him is blurred and the colours are warmer."><br><b>Portrait</b><br>DZO Arcana 75, T2.1, 75 mm, profile Warm film</td>
-<td width="50%" valign="top"><img src="docs/readme/marigold.jpg" width="100%" alt="An orange marigold. With the lens the garden behind it turns into round soap bubbles."><br><b>Soap bubbles and swirl</b><br>Helios 44-2, T1.5, 65 mm, Swirly bokeh 150</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/readme/torch.jpg" width="100%" alt="A man in armour with a torch at night. With the lens the torch makes long horizontal streaks and the night is teal."><br><b>Streaks from a single torch</b><br>DZO Arcana 45, T2.1, 50 mm, flares From lens, profile Teal &amp; Orange</td>
-<td valign="top"><img src="docs/readme/abbey-sunset.jpg" width="100%" alt="A knight in a field below an abbey at sunset. The half with the lens has a flare and golden colours."><br><b>Sunset</b><br>DZO Arcana 45, T4, 40 mm, flares Gentle Arcana, profile Golden hour</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/readme/eye.jpg" width="100%" alt="A close-up of a human eye. With the lens the wall behind the face is blurred."><br><b>Two centimetres from an eye</b><br>DZO X-Tract 18-28 probe, T8, scene frozen with F3</td>
-<td valign="top"><img src="docs/readme/candles.jpg" width="100%" alt="A woman in a room lit by candles. With the lens the candlestick behind her melts into soft discs."><br><b>Candlelight through an old lens</b><br>Petzval 85, T2.4, 75 mm, Swirly bokeh 150</td>
-</tr>
-</table>
-
-### In a dialogue
-
-<img src="docs/readme/dialogue.jpg" width="100%" alt="A woman in a blue dress in a dialogue. On the left the blur of the game, on the right the lens with the Teal and Orange profile.">
-
-A real dialogue frozen with F3. On the left the blur the game itself uses, on the right the Arcana 45 at full strength with halation, flares and the profile Teal & Orange.
-
-### The menu
-
-<img src="docs/readme/menu.jpg" width="100%" alt="The menu of the mod over a picture in photo mode, with the tabs Lens, Character, Flares, Windows, Picture, Light and Format.">
-
-Everything is in one menu with seven tabs. In 1.8.0 it is in English and Czech, from 1.8.1 in all 16 languages of the game.
 
 ## Installation
 
@@ -152,6 +157,40 @@ The hints in the menu show the buttons of whatever you are using, Xbox or PlaySt
 | **Sticks**, **LT**, **RT** | sticks, L2, R2 | Camera of the game | | Fly, turn, up and down |
 
 While you play the mod takes no button, so only the F3 key freezes the picture there. Windows are dragged only by mouse, on a gamepad the rows under "Place and size" do the same.
+
+### The menu
+
+<img src="docs/readme/menu.jpg" width="100%" alt="The menu of the mod over a picture in photo mode, with the tabs Lens, Character, Flares, Windows, Picture, Light and Format.">
+
+Everything is in one menu with seven tabs. In 1.8.0 it is in English and Czech, from 1.8.1 in all 16 languages of the game.
+
+## More pictures
+
+<table align="left"><tr><td width="412">
+<img src="docs/readme/hunter.jpg" width="384" alt="Portrait of an old hunter. With the lens the yard behind him is blurred and the colours are warmer."><br>
+<b>Portrait</b><br>
+DZO Arcana 75, T2.1, 75 mm, profile Warm film
+</td></tr></table>
+<table align="left"><tr><td width="412">
+<img src="docs/readme/market.jpg" width="384" alt="A man in a busy street. With the lens only he is sharp and the street behind him is blurred."><br>
+<b>One face in a busy street</b><br>
+DZO Arcana 75, T2.1, 65 mm, profile Warm film
+</td></tr></table>
+<br clear="all">
+
+<table align="left"><tr><td width="412">
+<img src="docs/readme/abbey-sunset.jpg" width="384" alt="A knight in a field below an abbey at sunset. The half with the lens has a flare and golden colours."><br>
+<b>Sunset</b><br>
+DZO Arcana 45, T4, flares, profile Golden hour
+</td></tr></table>
+<table align="left"><tr><td width="412">
+<img src="docs/readme/candles.jpg" width="384" alt="A woman in a room lit by candles. With the lens the candlestick behind her melts into soft discs."><br>
+<b>Candlelight</b><br>
+Petzval 85, T2.4, 75 mm, Swirly bokeh 150
+</td></tr></table>
+<br clear="all">
+
+All pictures on this page were taken in the game with version 1.8.0. "Before" is photo mode without a lens. For the eye it is a frozen scene without a lens, for the dialogue the blur of the game itself.
 
 ## Good to know
 
