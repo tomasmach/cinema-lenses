@@ -1,6 +1,11 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
 1.8.1
+- Mod jde ovládat ovladačem, Xbox i PlayStation. View a Menu zároveň otevřou fotomód jako dosud
+  a Menu otevře nastavení. V běžícím filmečku nebo rozhovoru X zastaví scénu, LB přepíná
+  rozostření hry a úplně vypnuto a RB sílu našeho objektivu. V zastavené scéně páčky řídí kameru
+  a kříž ostří. Nápověda dole v menu ukazuje tlačítka podle toho, co zrovna držíš v ruce. Klávesy
+  a myš fungují stejně jako dřív. Celý přehled je v návodu, část OVLADAČ.
 - Instalace má dvě rovnocenné možnosti se stejným výsledkem. Jednoduchá: rozbalíš zip do složky hry
   a spustíš CinemaLenses-INSTALL.bat. Ruční, pro toho, kdo nechce spouštět cizí soubor: zkopíruješ
   složky Mods a Engine a smažeš mezipaměť shaderů. Úprava Data\pak.cfg odpadla v obou.

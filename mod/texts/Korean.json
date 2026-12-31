@@ -188,6 +188,8 @@
 "key_tab": ["tab", "탭"],
 "key_reset": ["reset tab", "탭 초기화"],
 "key_reset_all": ["reset all", "모두 초기화"],
+"key_hold_reset_all": ["hold: reset all", "길게 누르기: 모두 초기화"],
+"key_shoot": ["take photo", "사진 촬영"],
 "key_hide": ["hide", "숨기기"],
 "key_mouse": ["no menu", "메뉴 없이"],
 "cap_mouse": ["Mouse", "마우스"],

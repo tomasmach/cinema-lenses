@@ -8,6 +8,20 @@ do
 	local MAPS = { base = "photomode_base", camera = "photomode_camera", menu = "photomode_menu" }
 	local ESCAPE, BACKSPACE = 27, 8
 	local ARROWS = { [37] = "less", [38] = "previous", [39] = "more", [40] = "next" }
+	local PAD = {
+		graph = "CinemaLensesPad", openingSeconds = 0.25,
+		letters = { lb = "q", rb = "e", y = "r", x = "x", start = "m" },
+		codes = { left = 37, up = 38, right = 39, down = 40, b = ESCAPE },
+		icons = {
+			xi = { lb = "xi_shoulderl", rb = "xi_shoulderr", a = "xi_a", b = "xi_b", x = "xi_x", y = "xi_y" },
+			pad = { lb = "pad_l1", rb = "pad_r1", a = "pad_cross", b = "pad_circle", x = "pad_square", y = "pad_triangle" },
+		},
+		hints = {
+			{ "@ui_lens_key_tab", "lb", "rb" }, { "@ui_lens_key_reset", "y" }, { "@ui_lens_key_hold_reset_all", "y" }, { "@ui_lens_key_hide", "x" },
+			photo = { { "@ui_lens_key_shoot", "a" }, { "@ui_lens_key_close", "b" } },
+			still = { { "@ui_lens_key_close", "b" } },
+		},
+	}
 	local LETTERS = { q = "tabBack", e = "tabOn", r = "reset", t = "resetAll", x = "hide" }
 	--- Letters that move the camera elsewhere or belong to the editor of the windows. Every other one goes on to the game.
 	local QUIET_LETTERS = "wasdcfo0123456789+ěšč "
@@ -252,8 +266,20 @@ do
 		still = { { "F4", "@ui_lens_key_compare" }, { "F3", "@ui_lens_key_end" } },
 	}
 
+	function P.NameButtons()
+		local icons = PAD.icons[P.device]
+		for _, keys in ipairs({ PAD.hints, PAD.hints[P.mode] }) do
+			for _, key in ipairs(keys) do
+				local names = {}
+				for i = 2, #key do names[#names + 1] = icons[key[i]] end
+				draw("AddButtons", table.concat(names, " "), key[1])
+			end
+		end
+	end
+
 	local function nameKeys()
 		draw("ClearKeys")
+		if P.device then return P.NameButtons() end
 		draw("AddKey", "Q / E", "@ui_lens_key_tab")
 		draw("AddKey", "R", "@ui_lens_key_reset")
 		draw("AddKey", "T", "@ui_lens_key_reset_all")
@@ -283,7 +309,7 @@ do
 
 	--- Fills the movie with the tabs that have rows here.
 	local function start(mode)
-		P.mode, P.queue, P.held, P.letters = mode, {}, {}, {}
+		P.mode, P.queue, P.held, P.letters, P.device = mode, {}, {}, {}, M.pad.Device()
 		if mode == "still" then P.isHdr = M.IsHdr() end
 		P.hasComma = string.lower(tostring(System.GetCVar("g_language"))) == "czech"
 		draw("Start", mode == "still" and "@ui_lens_panel_still" or "@ui_lens_panel_photo")
@@ -404,6 +430,11 @@ do
 
 	--- What every step of the open panel does: answers to the keys and the mouse, the handles in the picture and the numbers.
 	local function follow()
+		if P.device ~= M.pad.Device() then
+			P.device = M.pad.Device()
+			M.hands.cursor = nil
+			nameKeys()
+		end
 		answer()
 		M.hands.Step()
 		if P.isStale then
@@ -454,7 +485,6 @@ do
 		local now, before = os.clock(), P.letters[letter] or -1
 		P.letters[letter] = now
 		local name = LETTERS[letter]
-		if P.isShown and not P.hasKeys and name and name ~= "hide" then takeKeys(true) end
 		if now - before < ((name == "hide" or letter == "m") and HIDE_SECONDS or LETTER_SECONDS) then return end
 		if P.isAway then
 			if letter == "m" then comeBack() end
@@ -471,14 +501,7 @@ do
 		end
 	end
 
-	--- Keys in photo mode, where the game passes no actions to scripts: special ones with their code, letters as typed characters.
-	function P:OnKeys(element, instance, event, values)
-		if not P.isOpen or P.mode ~= "photo" or M.edit or M.handedBack then return end
-		if event == "OnText" then
-			for letter in string.gmatch(tostring(values[0]), "[%z\1-\127\194-\244][\128-\191]*") do onLetter(string.lower(letter)) end
-			return
-		end
-		local code, isDown = values[0], values[1]
+	function P.OnCode(code, isDown)
 		if code == ESCAPE or code == BACKSPACE then
 			if isDown and P.isShown then
 				stepAside()
@@ -493,12 +516,55 @@ do
 		P.held[name] = isDown and (P.held[name] or os.clock() + HOLD_SECONDS) or nil
 	end
 
+	--- Keys in photo mode, where the game passes no actions to scripts: special ones with their code, letters as typed characters.
+	function P:OnKeys(element, instance, event, values)
+		if not P.isOpen or P.mode ~= "photo" or M.edit or M.handedBack then return end
+		if event == "OnText" then
+			for letter in string.gmatch(tostring(values[0]), "[%z\1-\127\194-\244][\128-\191]*") do
+				local name = LETTERS[string.lower(letter)]
+				if P.isShown and not P.hasKeys and name and name ~= "hide" then takeKeys(true) end
+				onLetter(string.lower(letter))
+			end
+			return
+		end
+		if P.isShown and not P.hasKeys and values[0] == ESCAPE then takeKeys(true) end
+		P.OnCode(values[0], values[1])
+	end
+
+	function P:OnPad(element, instance, event, values)
+		if not M.photo then return end
+		local button, isDown = values[0], values[1]
+		if M.pad.IsEcho(button, isDown) then return end
+		if button == "a" then
+			if P.isShooting and not isDown then P.passUntil = os.clock() + PASS_SECONDS end
+			P.isShooting = isDown
+		end
+		if not P.isOpen or P.mode ~= "photo" or M.edit or M.handedBack then return end
+		if button == "start" and isDown and os.clock() - P.openedAt < PAD.openingSeconds then return end
+		if P.isBorrowing ~= button and isDown and (button == "b" and P.isShown or button == "start" and P.isAway) then
+			P.isBorrowing = button
+			takeKeys(true)
+		elseif P.isBorrowing == button and not isDown then
+			P.isBorrowing, P.keysAt = nil, os.clock() + PASS_BACK_SECONDS
+		end
+		if PAD.codes[button] then return P.OnCode(PAD.codes[button], isDown) end
+		if button == "y" then M.pad.HoldToResetAll(isDown and P.isShown and function() ask("resetAll") end or nil) end
+		if not isDown then return end
+		if button == "a" then
+			if P.isShown then pass() end
+		elseif PAD.letters[button] then
+			P.letters[PAD.letters[button]] = nil
+			onLetter(PAD.letters[button])
+		end
+	end
+
 	function P:OnPanel(element, instance, event, values)
-		if P.isOpen and ACTIONS[values[0]] then ask(values[0], values[1], values[2]) end
+		if P.isOpen and not M.pad.Device() and ACTIONS[values[0]] then ask(values[0], values[1], values[2]) end
 	end
 
 	--- The mouse in the whole picture, with whether it is over the panel.
 	function P:OnPointer(element, instance, event, values)
+		if M.pad.Device() and values[0] ~= "up" then return end
 		if P.isOpen and P.isShown and not M.edit then M.hands.Take(values[0], values[1], values[2], values[3]) end
 	end
 
@@ -564,8 +630,8 @@ do
 		takePage(first)
 		start("photo")
 		coverHints()
-		P.isHidden = false
-		takeKeys(true)
+		P.isHidden, P.isBorrowing, P.openedAt = false, nil, os.clock()
+		takeKeys(not P.device)
 	end
 
 	--- Takes the panel away and shows the page of the game again, which the pause menu shares with photo mode.
@@ -573,13 +639,17 @@ do
 		if P.isAsked or P.isOpen and P.mode == "photo" or P.isBroken then UIAction.SetVisible(PAGE, 0, "_root", true) end
 		if P.hasHints then UIAction.SetVisible("hud", 0, "Hints", true) end
 		if P.hasKeys then ActionMapManager.EnableActionMap(STILL_MOVE_MAP, false) end
+		M.pad.HoldToResetAll(nil)
 		UIAction.HideElement(PANEL, 0)
 		if not M.edit then M.hands.Hide() end
 		P.isAsked, P.isOpen, P.isShown, P.isHidden, P.isAway, P.hasHints, P.hasKeys, P.passUntil, P.keysAt, P.cameraAt = false, false, false, false, false, false, false, nil, nil, nil
 	end
 
 	--- Photo mode begins: rows without a value of the lens return to what they hold from now on.
-	function P.Forget() P.usual, P.isBroken, P.lampsBefore, P.isCameraResting = {}, false, nil, false end
+	function P.Forget()
+		pcall(UIAction.StartAction, PAD.graph, {})
+		P.usual, P.isBroken, P.lampsBefore, P.isCameraResting, P.isShooting = {}, false, nil, false, false
+	end
 
 	--- The menu or the editor has closed in the middle of a drag: the game turns the camera again only after a moment.
 	function P.RestCamera()
@@ -596,7 +666,7 @@ do
 		P.RestCamera()
 		if not P.isOpen then return end
 		if M.edit or M.handedBack then
-			P.hasKeys = false
+			P.hasKeys = nil
 			return show(false)
 		end
 		if P.isAway then
@@ -609,12 +679,14 @@ do
 			return
 		end
 		if P.passUntil and now > P.passUntil then P.passUntil = nil end
-		if P.passUntil or P.isHidden then
+		if P.isShooting or P.passUntil or P.isHidden then
+			show(false)
 			ActionMapManager.EnableActionMap(MAPS.menu, false)
 			return
 		end
 		show(true)
-		if not P.hasKeys and now >= (P.keysAt or 0) then takeKeys(true) end
+		local wantsKeys = not M.pad.Device() or P.isBorrowing ~= nil
+		if P.hasKeys ~= wantsKeys and now >= (P.keysAt or 0) then takeKeys(wantsKeys) end
 		ActionMapManager.EnableActionMap(MAPS.menu, false)
 		for name, at in pairs(P.held) do
 			if now >= at then
@@ -640,6 +712,7 @@ do
 		UIAction.RegisterElementListener(P, PANEL, -1, "OnPointer", "OnPointer")
 		UIAction.RegisterElementListener(P, KEYS, -1, "OnKey", "OnKeys")
 		UIAction.RegisterElementListener(P, KEYS, -1, "OnText", "OnKeys")
+		UIAction.RegisterElementListener(P, KEYS, -1, "OnPad", "OnPad")
 		UIAction.RegisterElementListener(P, PAGE, -1, "OnShow", "OnPageShow")
 		UIAction.RegisterElementListener(P, PAGE, -1, "OnHide", "OnPageHide")
 	end

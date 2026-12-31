@@ -2291,6 +2291,7 @@ function M.StartStill()
 	M.PauseSound(true)
 	M.hasStepped = false
 	M.PauseFilm()
+	M.pad.LetGo()
 	M.still.isShotAngle = shot ~= nil and not M.still.isFilm
 	ActionMapManager.EnableActionMap(STILL_MOVE_MAP, true)
 	for _, name in ipairs(STILL_PARAMS) do M.still.params[name] = get(name) end
@@ -2343,6 +2344,7 @@ end
 function M.StopStill()
 	local still = M.still
 	if not still then return end
+	M.pad.LetGo()
 	M.GiveBack(M.LeaveEdit)
 	M.GiveBack(M.CloseStillMenu, still)
 	M.GiveBack(M.ShowTexts, still, true)
@@ -2388,7 +2390,7 @@ do
 
 	function M.IsSteered(still)
 		local held = still.held
-		return held.forward or held.back or held.left or held.right or held.up or held.down or false
+		return held.forward or held.back or held.left or held.right or held.up or held.down or still.stick ~= nil
 	end
 
 	--- How far the frozen camera goes in this step: ahead, aside and up. Slowed down it starts and stops softly, in turns as well.
@@ -2400,9 +2402,13 @@ do
 			still.turning[name] = left - part
 			still[name] = name == "yaw" and still.yaw + part or math.max(-STILL_PITCH, math.min(STILL_PITCH, still.pitch + part))
 		end
-		local held, speed = still.held, STILL_SPEED * factor * (still.held.fast and STILL_FAST or 1)
+		local held, speed = still.held, STILL_SPEED * factor * ((still.held.fast or still.isSprinting) and STILL_FAST or 1)
 		local close = factor < 1 and M.FollowMiddle(still) / CLOSE_METRES or 1
 		local wanted = { (held.forward and 1 or 0) - (held.back and 1 or 0), (held.right and 1 or 0) - (held.left and 1 or 0), (held.up and 1 or 0) - (held.down and 1 or 0) }
+		if still.stick then
+			wanted[1] = math.max(-1, math.min(1, wanted[1] + still.stick.ahead))
+			wanted[2] = math.max(-1, math.min(1, wanted[2] + still.stick.aside))
+		end
 		for i, direction in ipairs(wanted) do
 			local now = still.moving[i] + (direction * speed * math.max(CLOSE_LEAST[i], math.min(1, close)) - still.moving[i]) * share(SOFT_MOVE)
 			still.moving[i] = direction == 0 and math.abs(now) < MOVE_REST and 0 or now
@@ -2715,6 +2721,7 @@ function M.HoldStill()
 	if still.menu then still.menu.Draw() end
 	M.SettleWeather()
 	M.DriveRig("still")
+	M.pad.Steer(still, math.min(now - still.at, 0.1))
 	local isWaiting = still.take ~= nil or not still.hasFlown
 	local ahead, aside, rise = M.Glide(isWaiting and 0 or math.min(now - still.at, 0.1))
 	still.at = now
@@ -3065,6 +3072,8 @@ end
 
 --@HANDS@
 
+--@PAD@
+
 local function hasPhotoMarker()
 	return math.abs(get(MARKER) - MARKER_VALUE) < 0.01
 end
@@ -3113,6 +3122,7 @@ function M.Step()
 	local now = os.clock()
 	M.isReturning = false
 	M.SettleOwed()
+	M.pad.Step()
 	M.WatchFilm(now)
 	M.ClearStuckText(M.still ~= nil or M.photo)
 	if now >= (M.hushAt or now + 1) then M.Hush() end
@@ -3166,6 +3176,7 @@ function M.Step()
 		for _, c in pairs(GAME) do M.idle[c.cvar] = cvar(c.cvar) end
 	end
 	M.photo = photo
+	M.pad.FollowScene()
 	if M.Dev then M.Dev() end
 end
 
@@ -3225,7 +3236,7 @@ function M.OnKey(action, activation, value)
 		if activation == "press" then M.SwitchStill() end
 		return true
 	end
-	if M.OnStillKey(action, activation, value) then return true end
+	if M.OnStillKey(action, activation, value) or M.pad.OnAction(action, activation, value) then return true end
 	local switch = action == GAME_BLUR_ACTION and M.SwitchGameBlur or action == LENS_ACTION and M.SwitchLens
 	if not switch then return false end
 	if activation == "press" and not M.photo and (M.still or not hasPhotoMarker()) then switch() end
@@ -3241,6 +3252,7 @@ function M.BindKey()
 	ActionMapManager.EnableActionMap(KEY_MAP, true)
 	ActionMapManager.EnableActionMap(STILL_KEY_MAP, true)
 	ActionMapManager.EnableActionMap(STILL_MOVE_MAP, false)
+	M.pad.LeaveScene()
 	if player and player.OnAction ~= M.playerOnAction then
 		local inherited = player.OnAction
 		M.playerOnAction = function(self, action, activation, value)
@@ -3307,6 +3319,7 @@ function M:OnUnloadStart()
 	pcall(M.DropWeather)
 	pcall(M.KeepHook, true)
 	M.hook, M.hasStepped, M.filmAt, M.isFilm, M.isCutscene, M.shot, M.view = nil, false, nil, false, false, nil, nil
+	pcall(M.pad.FollowScene)
 end
 
 UIAction.RegisterEventSystemListener(CinemaLenses, "System", "OnGameplayStarted", "OnGameplayStarted")

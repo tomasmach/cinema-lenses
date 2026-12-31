@@ -25,6 +25,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 	COMMANDS = commands
 	local M = CinemaLenses
 	local keys = { "q", "e", "r", "t", "t", "x", "m", "o", "w", "n", "Left", "Right", "Up", "Down", "Left", "Right", "Escape", "Control" }
+	local buttons = { "up", "down", "left", "right", "a", "b", "x", "y", "lb", "rb", "lb", "rb", "lt", "rt", "l3", "start", "start" }
 	local events = { "tab", "row", "place", "step", "wheel", "place", "row", "part" }
 	local function check(ok, what) if not ok then error(what .. " | seed " .. SEED .. " step " .. STEP .. " | photo " .. tostring(game.photo) .. " page " .. tostring(game.menu) .. " shown " .. tostring(visible.CinemaLensesPanel) .. " hidden " .. tostring(M.panel.isHidden) .. " edit " .. tostring(M.edit ~= nil) .. " done: " .. table.concat(DONE, " ", math.max(1, #DONE - 25)), 0) end end
 	local opened, photos, away = 0, 0, 0
@@ -41,6 +42,9 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 			local dice = math.random()
 			if not game.photo and not M.still then
 				if dice < 0.5 then act("frame", 3) act("frame", 60) commands.snapshot() if dice < 0.3 then act("enter") act("frame", 3) else act("down", "F3") end else act("frame", 2) end
+			elseif dice < 0.2 then
+				local button, code = pick(buttons), pick({ "2", "4" })
+				act("pad", button, "true", code) act("frame", pick({ 1, 1, 2, 3, 30, 70 })) act("pad", button, "false", code)
 			elseif dice < 0.55 then
 				local k = M.still and math.random() < 0.3 and pick({ "F1", "F1", "x", "WheelUp", "WheelDown" }) or pick(keys)
 				act("down", k) act("frame", pick({ 1, 1, 2, 3, 30, 70 })) act("up", k)
@@ -71,7 +75,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 				if game.photo and not M.still then
 					local wanted = game.menu and not P.isBroken and not P.isHidden and not P.isAway and not M.edit
 					check(visible.CinemaLensesPanel == wanted or not visible.CinemaLensesPanel and not wanted, "the panel and the page differ")
-					if wanted then opened = opened + 1 check(not maps.photomode_base and not maps.photomode_menu and not maps.photomode_camera and maps.cinema_lenses_still_move and not clips["Menu._root"], "keys of the open panel")
+					if wanted then opened = opened + 1 local hasPad = M.pad.Device() ~= nil check((maps.photomode_base or false) == hasPad and not maps.photomode_menu and not maps.photomode_camera and (maps.cinema_lenses_still_move or false) ~= hasPad and not clips["Menu._root"], "keys of the open panel, base " .. tostring(maps.photomode_base) .. " menu " .. tostring(maps.photomode_menu) .. " camera " .. tostring(maps.photomode_camera) .. " ours " .. tostring(maps.cinema_lenses_still_move) .. " root " .. tostring(clips["Menu._root"]) .. " gamepad " .. tostring(hasPad))
 					elseif P.isAway and not M.edit then away = away + 1 check(maps.photomode_base and maps.photomode_camera and not maps.photomode_menu and not maps.cinema_lenses_still_move and not clips["Menu._root"] and clips["hud.Hints"], "keys of the panel put away by Escape")
 					elseif not M.edit then check(maps.photomode_base, "the game has no keys") check(not maps.cinema_lenses_still_move, "the map of the frozen scene stays on") check(game.menu or clips["Menu._root"] and clips["hud.Hints"] and maps.photomode_camera, "camera mode, root " .. tostring(clips["Menu._root"]) .. " hints " .. tostring(clips["hud.Hints"]) .. " map " .. tostring(maps.photomode_camera) .. " handed back " .. tostring(M.handedBack and M.handedBack.at or M.handedBack)) end
 					if game.menu and P.isBroken and not M.edit then check(clips["Menu._root"], "the page of the game is invisible") end
@@ -92,7 +96,7 @@ ALONE_RUN = function(commands, game, visible, clips, maps, cv, fx, engine)
 		for n, t in pairs({ c = cv, f = fx, e = engine }) do
 			for k, v in pairs(t) do
 				local before = SNAP[n .. k]
-				if type(v) == "number" and before then check(math.abs(v - before) < 1e-6 or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
+				if type(v) == "number" and before and k ~= "wh_ui_InputDevice" then check(math.abs(v - before) < 1e-6 or k:find("^t_"), "left behind " .. k .. " " .. before .. " -> " .. v) end
 			end
 		end
 	end

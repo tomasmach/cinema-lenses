@@ -188,6 +188,8 @@
 "key_tab": ["tab", "分頁"],
 "key_reset": ["reset tab", "重設本頁"],
 "key_reset_all": ["reset all", "全部重設"],
+"key_hold_reset_all": ["hold: reset all", "按住：全部重設"],
+"key_shoot": ["take photo", "拍照"],
 "key_hide": ["hide", "隱藏"],
 "key_mouse": ["no menu", "無選單"],
 "cap_mouse": ["Mouse", "滑鼠"],

@@ -188,6 +188,8 @@
 "key_tab": ["tab", "sekme"],
 "key_reset": ["reset tab", "sekmeyi sıfırla"],
 "key_reset_all": ["reset all", "tümünü sıfırla"],
+"key_hold_reset_all": ["hold: reset all", "basılı tut: tümünü sıfırla"],
+"key_shoot": ["take photo", "fotoğraf çek"],
 "key_hide": ["hide", "gizle"],
 "key_mouse": ["no menu", "menüsüz"],
 "cap_mouse": ["Mouse", "Fare"],

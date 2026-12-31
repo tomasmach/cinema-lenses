@@ -65,6 +65,7 @@ def movie(parts,*script):
 LINES={'first':(28,WHITE,898),'second':(20,WHITE,950),'third':(20,WHITE,988)}
 keys=movie(field(3,20,WHITE,True)+place(1,3,60,-100,'typed'),
  *listen('Key','keys',onKeyDown=function([],send('onKey',call('Key.getCode'),True)),onKeyUp=function([],send('onKey',call('Key.getCode'),False))),
+ function(['button','isDown'],send('onPad','$button','$isDown'),name='fc_pad'),
  put('_root.typed.onChanged',function([],unless_empty('$_root.typed.text',send('onText','$_root.typed.text'),put('_root.typed.text','')))),do('Selection.setFocus','_root.typed'))
 picture=movie(shade(9)+place(1,9,0,HEIGHT-BAND,'shade')+b''.join(field(3+i,size,color)+place(2+i,3+i,60,y,name) for i,(name,(size,color,y)) in enumerate(LINES.items())),
  function(['a','b','c'],*(put(f'_root.{name}.htmlText',f'${p}') for name,p in zip(LINES,'abc')),name='fc_setLines'),
@@ -82,7 +83,7 @@ def event(name,**params): return f'<event name="{name}" fscommand="{name[0].lowe
 def element(name,file,options,inner,layer=60): return f'\t<UIElement name="{name}" {options}>\n\t\t<GFx file="{file}" layer="{layer}"><Constraints><Align mode="fullscreen" scale="1" /></Constraints></GFx>\n\t\t{inner}\n\t</UIElement>\n'
 #: Files of the movies by their place in the pak of the mod.
 FILES={'Libs/UI/cinema_lenses_keys.gfx':keys,'Libs/UI/cinema_lenses_windows.gfx':picture,'Libs/UI/cinema_lenses_message.gfx':message,'Libs/UI/UIElements/CinemaLenses.xml':'<UIElements name="CinemaLenses">\n'
- +element(KEYS,'cinema_lenses_keys.gfx','keyevents="1" cursor="0"','<events>'+event('OnKey',Code='int',IsDown='bool')+event('OnText',Text='string')+'</events>')
+ +element(KEYS,'cinema_lenses_keys.gfx','keyevents="1" cursor="0"','<functions><function name="Pad" funcname="fc_pad"><param name="Button" type="string" /><param name="IsDown" type="bool" /></function></functions><events>'+event('OnKey',Code='int',IsDown='bool')+event('OnText',Text='string')+event('OnPad',Button='string',IsDown='bool')+'</events>')
  +element(PICTURE,'cinema_lenses_windows.gfx','mouseevents="1" cursor="1"','<functions><function name="SetLines" funcname="fc_setLines">'+''.join(f'<param name="{n}" type="string" />' for n in LINES)+'</function></functions><events>'+event('OnMouse',X='float',Y='float')+event('OnButton',Button='int',IsDown='bool')+event('OnWheel',Delta='float')+'</events>')
  +element(MESSAGE,'cinema_lenses_message.gfx','mouseevents="0" cursor="0"','<functions><function name="SetText" funcname="fc_setText"><param name="Text" type="string" /></function></functions>',59)
  +'</UIElements>\n'}

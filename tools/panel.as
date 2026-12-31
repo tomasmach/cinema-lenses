@@ -26,6 +26,8 @@ var TRACK_WIDTH = 255;
 var KEYS_GAP = 30;
 var KEYS_LINE = 42;
 var KEYS_SMALLEST = 0.8;
+var ICON_HEIGHT = 40;
+var ICON_TOP = -4;
 var DOUBLE_CLICK = 600;
 var PART_GAP = 30;
 var FADED = 6047278;
@@ -424,10 +426,32 @@ function fc_addKey(uiKey, uiText)
    var width = cap.tf.textWidth + 22;
    cap._x = width / 2 - 60;
    fillBox(key, 0, 0, width, 31, PAPER, 100);
+   finishKey(key, width, uiText);
+}
+function finishKey(key, width, uiText)
+{
    var what = addText(key, "KeyText", "what", width + 8, 0, uiText, QUIET);
    key.size = width + 14 + what.tf.textWidth;
    g_keys.push(key);
    placeKeys();
+}
+function fc_addButtons(uiIcons, uiText)
+{
+   var key = g_panel.createEmptyMovieClip("key" + g_next, g_next++);
+   var names = uiIcons.split(" ");
+   var width = 0;
+   var i = 0;
+   while(i < names.length)
+   {
+      var icon = key.attachMovie(names[i], "icon" + i, key.getNextHighestDepth());
+      icon._x = width;
+      icon._y = ICON_TOP;
+      icon._xscale = ICON_HEIGHT / 64 * 100;
+      icon._yscale = icon._xscale;
+      width += icon._width + 2;
+      i++;
+   }
+   finishKey(key, width - 4, uiText);
 }
 function keysWidth(from, to)
 {

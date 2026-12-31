@@ -19,7 +19,7 @@ local visible, clips, listeners = { hud = true }, { ["Menu._root"] = true, ["hud
 local function fire(element, event, values)
 	for _, l in ipairs(listeners[element .. event] or {}) do l[1][l[2]](l[1], element, 0, event, values or {}) end
 end
-UIAction = { StartAction = function(name, a) X.action(name, a) end, EndAction = function() end,
+UIAction = { StartAction = function(name, a) if name == "CinemaLensesPad" then PAD.isListening = true end X.action(name, a) end, EndAction = function() end,
 	CallFunction = function(element, instance, name, ...)
 		if element == "CinemaLensesMessage" then (...):gsub("@[%w_]+", function(l) assert(texts[l], "no text for " .. l) end) return end
 		if element == "hud" or element == "CinemaLensesWindows" or element == "Overlay" then return end
@@ -127,7 +127,7 @@ end
 local clock, timer, cv, fx, engine, maps, view = 0, nil, {}, {}, {}, {}, { p = { x = 0, y = 0, z = 0 }, d = { x = 0, y = 1, z = 0 }, u = { x = 0, y = 0, z = 1 }, fov = 1 }
 os.clock = function() return clock end
 setmetatable(cv, { __index = function() return 0 end })
-cv.g_language = LANGUAGE; cv.t_Scale = 1; cv.r_DepthOfField = 2; cv.wh_photomode_CameraFoV = 60; cv.cl_fov = 60; cv.cl_hfov = 60; cv.gfx_draw = 1; cv.r_PostProcessParamsBlending = 1
+cv.wh_ui_InputDevice = 1; cv.g_language = LANGUAGE; cv.t_Scale = 1; cv.r_DepthOfField = 2; cv.wh_photomode_CameraFoV = 60; cv.cl_fov = 60; cv.cl_hfov = 60; cv.gfx_draw = 1; cv.r_PostProcessParamsBlending = 1
 System = { SpawnEntity = X.spawn, GetEntity = function(id) return X.ents[id] end, RemoveEntity = X.remove, GetPostProcessFxParam = function(n, d) return fx[n] or d end, SetPostProcessFxParam = function(n, v) if n == "clr_VisualArtifacts_ColorTint" then assert(v.x and v.y and v.z, n) v = { x = v.x, y = v.y, z = v.z } else assert(type(v) == "number" and v == v, n) end fx[n] = v end,
 	GetCVar = function(n) return cv[n] end, SetCVar = function(n, v) assert(type(v) == "number" and v == v, n) cv[n] = v if n == "cl_fov" then cv.cl_hfov = v elseif n == "cl_hfov" then cv.cl_fov = v end end, GetViewport = function() return { width = 3440, height = 1440 } end,
 	GetViewCameraPos = function() return view.p end, GetViewCameraDir = function() return view.d end, GetViewCameraUpDir = function() return view.u end, GetViewCameraFov = function() return view.fov end, SetViewCameraFov = function(f) view.fov = f end,
@@ -225,10 +225,13 @@ local function release(k)
 		for id, r in pairs(map) do store(r)[key(r)] = tonumber(r.Default) or entry[r] menu(r.isChoice and "SetChoice" or "SetValue", id, 0, store(r)[key(r)]) end
 	end
 end
+PAD = dofile(HERE .. "/pads.lua")(HERE, player, cv, maps, visible, game, fire, release)
+function commands.pad(button, isDown, device) PAD.set(button, isDown == true or isDown == "true", tonumber(device)) end
 local CODES = { Left = 37, Up = 38, Right = 39, Down = 40, Escape = 27, Control = 17 }
 local STILL = { w = "forward", x = "hide", F1 = "menu", Escape = "leave", r = "reset", t = "reset_all", Up = "previous", Down = "next", Left = "less", Right = "more", q = "tab_back", e = "tab_on", WheelUp = "further", WheelDown = "nearer" }
 local FUNCTION_KEYS = { F2 = "toggle", F3 = "still", F4 = "compare" }
 function commands.down(k)
+	cv.wh_ui_InputDevice = 1
 	if FUNCTION_KEYS[k] then player.OnAction(player, "cinema_lenses_" .. FUNCTION_KEYS[k], "press", 1) return end
 	if visible.CinemaLensesKeys then fire("CinemaLensesKeys", CODES[k] and "OnKey" or "OnText", CODES[k] and { [0] = CODES[k], [1] = true } or { [0] = k }) end
 	if M.still and maps.cinema_lenses_still_move and STILL[k] then player.OnAction(player, "cinema_lenses_still_" .. STILL[k], "press", 1) end
@@ -249,6 +252,7 @@ function commands.event(element, name, ...)
 		if r and name:find("Interactive") then store(r)[key(r)] = tonumber(list[2]) end
 		return fire("Menu", name, { [0] = list[1], [1] = tonumber(list[2]) })
 	end
+	cv.wh_ui_InputDevice = 1
 	fire(element, name, { [0] = tonumber(list[1]) or list[1], [1] = list[2] == "true" or list[2] ~= "false" and tonumber(list[2]), [2] = tonumber(list[3]), [3] = tostring(list[4]) == "true" })
 end
 function commands.get(name) send("value", name, cv[name] ~= 0 and cv[name] or fx[name] or engine[name] or 0) end

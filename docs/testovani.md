@@ -25,7 +25,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 
 ### 1. Simulovaná hra (`test/run.sh`)
 
-`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 40 běhů: pojmenované testy česky i anglicky, s HDR i bez, kontrolu návodů v zipu a kontrolu všech jazyků, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
+`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 44 běhů: pojmenované testy česky i anglicky, s HDR i bez, kontrolu návodů v zipu a kontrolu všech jazyků, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
 
 | Test | Co hlídá |
 |---|---|
@@ -35,6 +35,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `hands`, `grade`, `together` | okna myší, barevný profil, obojí najednou |
 | `package` | návod a seznam změn jsou v zipu česky i anglicky, mají stejné verze a začínají verzí modu |
 | `languages` | každý text ve všech 16 jazycích: nic nechybí, nezůstalo anglicky ani ze staré angličtiny, klávesy a čísla sedí, písmo hry má všechny znaky a text se vejde. `WIDE=1` vypíše zúžené texty. |
+| `gamepad` | ovladač Xbox i PlayStation ve všech stavech, přes skutečné mapy kláves hry (`pads.lua`) |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
 `test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle možnosti B v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. `test/run.sh` ho nepouští, před vydáním ho pusť zvlášť. Když změníš kroky v návodu, změň i `by_hand` v testu.
@@ -51,6 +52,7 @@ node tabs.mjs ../out/menu Czech 3440 1440   # všechny záložky a jejich část
 node messages.mjs ../out/menu Czech 3440 1440 # nápověda oken a nejdelší zprávy
 node keys.mjs ../out/menu English 1920 1080 # řádek kláves ve třech menu
 node clicks.mjs                             # rychlá kliknutí
+node pad.mjs ../out/menu Czech 1920 1080    # nápověda pro ovladač, Xbox a PlayStation
 ```
 
 Vždy zkontroluj češtinu i angličtinu na 3440x1440 a 1920x1080, nejdelší texty přetékají první. Přehrávač kreslí písmem, které hra pro daný jazyk používá, po změně textů proto projdi i němčinu, ukrajinštinu a japonštinu.
@@ -74,7 +76,7 @@ game/rig.sh free
 - `free` hru opravdu zastaví, vrátí profil i pozice a zavře jen ten Steam, který pustil `take`, a to jen když z něj neběží jiná hra. Volej ho vždycky, jinak hra běží dál a bere kartu.
 - Soubory nikdy nekopíruj do běžící hry.
 
-Příkazy `install`, `take`, `run`, `free` a `status` jsou vyzkoušené, `unlock` zatím ne.
+`GAME_ARGS="-lua_storedebug 1"` před `take` dá chybám skriptu čísla řádků, jinak hra hlásí jen "Lua error". Příkazy `install`, `take`, `run`, `free` a `status` jsou vyzkoušené, `unlock` zatím ne.
 
 Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` z `game/lib/sc.py` je jen na čtení hodnot a přípravu scény:
 
@@ -85,6 +87,7 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `shots KDO POČET` | střihy v rozhovoru běžící i zmrazené, ostrost obličeje v číslech (`ttro_katerina`) |
 | `cutscene` | filmeček v pěti stavech rozostření |
 | `play` | klávesy při hraní, menu a inventář, odchod uprostřed tažení okna nebo letu |
+| `gamepad [photo talk film play]` | celý mod jen s virtuálním ovladačem Xbox (`game/lib/pad.py`). Ovladač při tom vidí celý počítač, i Steam. Až hra běží, zapoj ho přes `setsid python3 game/lib/pad.py &`, drží do konce hry. Pod stejným číslem ho hra podruhé nevezme, proto má pokaždé nové. |
 | `still OBJEKTIV JMÉNO [full]` | obraz zmrazený při hraní, porovnání přes F4, film přes F3 |
 | `eye front` nebo `eye behind` | let sondy k oku a zezadu k hlavě |
 | `fps JMÉNO` | snímky za sekundu na jednom místě. Srovnávej střídavě dvě verze. |

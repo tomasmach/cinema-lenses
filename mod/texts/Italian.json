@@ -188,6 +188,8 @@
 "key_tab": ["tab", "scheda"],
 "key_reset": ["reset tab", "ripristina scheda"],
 "key_reset_all": ["reset all", "ripristina tutto"],
+"key_hold_reset_all": ["hold: reset all", "tieni premuto: ripristina tutto"],
+"key_shoot": ["take photo", "scatta foto"],
 "key_hide": ["hide", "nascondi"],
 "key_mouse": ["no menu", "senza menu"],
 "cap_mouse": ["Mouse", "Mouse"],

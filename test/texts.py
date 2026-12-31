@@ -4,6 +4,8 @@ H=os.path.dirname(os.path.abspath(__file__)); L=os.path.dirname(H); out=L+'/mod/
 sys.dont_write_bytecode=True; sys.path[:0]=[L+'/tools']
 open(H+'/menu.xml','wb').write(zipfile.ZipFile(out+'/Data/cinema_lenses.pak').read('Libs/Tables/Photomode/PhotomodeMenu.xml'))
 open(H+'/keys.xml','wb').write(zipfile.ZipFile(out+'/Data/cinema_lenses.pak').read('Libs/Config/cinema_lenses_keys.xml'))
+open(H+'/pad.xml','wb').write(zipfile.ZipFile(out+'/Data/cinema_lenses.pak').read('Libs/UI/UIActions/CinemaLensesPad.xml'))
+open(H+'/profile.xml','w').write(__import__('place').from_game('Data/IPL_GameData.pak','Libs/Config/defaultProfile.xml'))
 import hands,languages,panel,place; open(H+'/game_menu.xml','w').write(place.from_game('Data/IPL_GameData.pak','Libs/UI/UIElements/Menu.xml')); open(H+'/panel.xml','w').write(panel.XML); open(H+'/hands.xml','w').write(hands.XML)
 used=set(re.findall(r'@(ui_\w+)',open(L+'/mod/out/cinema_lenses.lua').read()))|set(re.findall(r'Label="(ui_\w+)"',open(H+'/menu.xml').read()))
 for lang in languages.ALL:

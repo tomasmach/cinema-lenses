@@ -3,6 +3,7 @@
 #   rig.sh install ZIP... [--rain] [--clean]   unmodified game, then each zip with its own installer, as a player updates. --rain: beside RainLightingFix,
 #                                              --clean: without the test channel, so only keys and pictures work, --copy: only extract the zips, as in the manual
 #   rig.sh take PURPOSE                        takes the game for this checkout, starts Steam and the game in Czech and loads the last save
+#                                              GAME_ARGS="-lua_storedebug 1" before it gives errors of the scripts their lines
 #   rig.sh run SCENE [ARGS]                    game/scenes/SCENE.py in the running game, pictures into game/out/raw
 #   rig.sh free                                stops the game for real, puts its profile back, stops the Steam and the sound sink it has started
 #   rig.sh status
@@ -46,7 +47,7 @@ Q
   : > "$G/kcd.log"; : > "$RUN/launch.log"; touch "$RUN/started"; systemctl --user reset-failed kcd2test 2>/dev/null; B=$G/Bin/Win64MasterMasterSteamPGO; W=${GW:-3440}; H=${GH:-1440}
   systemd-run --user --quiet --collect --unit=kcd2test --working-directory="$B" --property=StandardOutput=append:"$RUN/launch.log" --property=StandardError=append:"$RUN/launch.log" --setenv=PATH="$PATH" --setenv=PULSE_SINK=kcd_null --setenv=WINEDEBUG=-all \
     --setenv=STEAM_COMPAT_DATA_PATH="$DATA/compat" --setenv=STEAM_COMPAT_CLIENT_INSTALL_PATH="$STEAM" --setenv=STEAM_COMPAT_APP_ID=1771300 --setenv=SteamAppId=1771300 --setenv=SteamGameId=1771300 --setenv=STEAM_COMPAT_INSTALL_PATH="$G" --setenv=STEAM_COMPAT_MOUNTS="$DATA" \
-    gamescope --backend headless -W "$W" -H "$H" -w "$W" -h "$H" -r "${GR:-60}" -- "$STEAM/steamapps/common/SteamLinuxRuntime_4/_v2-entry-point" --verb=waitforexitandrun -- "$STEAM/steamapps/common/Proton - Experimental/proton" waitforexitandrun "$B/KingdomCome.exe"
+    gamescope --backend headless -W "$W" -H "$H" -w "$W" -h "$H" -r "${GR:-60}" -- "$STEAM/steamapps/common/SteamLinuxRuntime_4/_v2-entry-point" --verb=waitforexitandrun -- "$STEAM/steamapps/common/Proton - Experimental/proton" waitforexitandrun "$B/KingdomCome.exe" $GAME_ARGS
   sleep 2; until_log 'Sequence Music Engine runs' 180 || exit 1
   printf 'KD=%s GWD=%s\n' "$(grep -aoP 'Starting Xwayland on \K:\d+' "$RUN/launch.log" | tail -1)" "$(grep -aoP "wayland display '\K[^']+" "$RUN/launch.log" | tail -1)" > "$RUN/env"; echo "menu $(date +%T)"; sleep 6
   "$0" key e 0.3; until_log 'Loading (last )?saved game' 30 || exit 1

@@ -188,6 +188,8 @@
 "key_tab": ["tab", "thẻ"],
 "key_reset": ["reset tab", "đặt lại thẻ"],
 "key_reset_all": ["reset all", "đặt lại hết"],
+"key_hold_reset_all": ["hold: reset all", "giữ: đặt lại hết"],
+"key_shoot": ["take photo", "chụp ảnh"],
 "key_hide": ["hide", "ẩn"],
 "key_mouse": ["no menu", "bỏ menu"],
 "cap_mouse": ["Mouse", "Chuột"],

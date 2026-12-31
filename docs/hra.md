@@ -1,6 +1,6 @@
 # Jak se chová hra
 
-Chování hry Kingdom Come: Deliverance II 1.5.6 (CryEngine, DX12), o které může změna skriptů zakopnout. Skripty modu jsou `mod/lenses.lua.in` (hlavní, tabulka `M`), `mod/panel.lua.in` (menu, tabulka `P`) a `mod/hands.lua.in` (okna myší, tabulka `H`). Klávesy, řádky menu a texty vyrábí `tools/buildgame.py`.
+Chování hry Kingdom Come: Deliverance II 1.5.6 (CryEngine, DX12), o které může změna skriptů zakopnout. Skripty modu jsou `mod/lenses.lua.in` (hlavní, tabulka `M`), `mod/panel.lua.in` (menu, tabulka `P`), `mod/hands.lua.in` (okna myší, tabulka `H`) a `mod/pad.lua.in` (ovladač, tabulka `M.pad`). Klávesy, řádky menu a texty vyrábí `tools/buildgame.py`.
 
 Odkud tvrzení je:
 
@@ -13,7 +13,7 @@ Slovník: "fotomód" je fotomód hry (F1), "zmrazená scéna" je zastavení mode
 ## Co Lua umí a neumí
 
 - Je to Lua 5.1. Chybí `io`, z `os` zbyly jen `clock` a `time`, `loadlib` je prázdný. Skript nemá kam zapsat, volby modu proto končí s vypnutím hry. (kód hry)
-- Hlavní blok skriptu smí mít nejvýš 200 lokálních proměnných. V 1.8.0 je jich na nejplnějším místě 187, počítá je `tools/locals.py`. Nové věci dávej do tabulek nebo do bloku `do ... end`.
+- Hlavní blok skriptu smí mít nejvýš 200 lokálních proměnných. Teď je jich na nejplnějším místě 188, počítá je `tools/locals.py`. Nové věci dávej do tabulek nebo do bloku `do ... end`.
 - `loadfile` ve hře funguje i na cestu mimo hru a hodí se k vývoji. Ve vydání být nesmí, hlídá to `tools/release_game.py`.
 - `System.GetPostProcessFxParam` a `System.GetCVar` vracejí číslo nebo text, proto kód všude volá `tonumber(...) or 0`. Volání filmů Flash vracejí text také.
 - `clr_VisualArtifacts_ColorTint` jde zapsat, ale ne přečíst. Vstupem je tabulka `{ x, y, z }`. (mod)
@@ -105,6 +105,7 @@ Priority jsou v `Libs/Config/defaultProfile.xml` hry. Zapnutá mapa s `exclusivi
 | `menu` | 11 | menu hry, konec hry (výlučné) |
 | `overlays` | 12 | nahrávání, `photomode_base`, `photomode_camera`, `photomode_menu` (výlučné) |
 | `cheats` | 13 | mod: `cinema_lenses_f2`, `cinema_lenses_f3` (nevýlučné) |
+| `minigames`, `cutscenes` | 5, 10 | mod: `cinema_lenses_pad_talk`, `cinema_lenses_pad_film` (nevýlučné, jen v běžící scéně) |
 | `fader` | 15 | `fader`, `fader_fading`, `no_input` (výlučné) |
 | `platform_interrupt` | 16 | mod: `cinema_lenses_still_move` (výlučná, jen za F3 a při otevřeném panelu nebo editoru) |
 
@@ -125,6 +126,23 @@ Priority jsou v `Libs/Config/defaultProfile.xml` hry. Zapnutá mapa s `exclusivi
 - Fotomód jedná při puštění klávesy: E fotí, X skryje nápovědu, M přepne menu, Esc zavře. Kdo klávesu spotřebuje při stisku, musí ji hře zatajit až do puštění (`M.EndEdit`, `pass` a `stepAside` v panelu).
 - Mapy `photomode_*` po odchodu z fotomódu nezapínej. Jsou výlučné a hráč by přišel o ovládání hry.
 - Tři ze zhruba 75 stisků M jednou nezavřely menu fotomódu, v dalším kole z asi 125 žádný. Příčina není známá.
+
+### Ovladač
+
+Zkoušeno ve hře s virtuálním ovladačem Xbox, u ostatního je napsáno (kód hry).
+
+- Tlačítka mají v mapách atributy `xboxpad` (`xi_a`, `xi_back`, `xi_triggerl_btn`, páčky `xi_thumblx`) a `pspad` (`pad_cross`, `pad_touch`, `pad_l2`, `pad_sticklx`). Platí obojí naráz. Seznam drží `tools/pad.py`.
+- Fotomód otevírá View a Menu zároveň (`photomode_enable`). Uvnitř hra používá A fotka, X nápověda, Menu nastavení, B konec, Y výchozí, LT a RT nahoru a dolů, obě páčky a kříž.
+- V rozhovoru hra používá Menu, A, B, Y (zločiny) a kříž s páčkami, ve filmečku jen Menu a B. LB, RB, X a stisky páček jsou tam volné. View není: otevírá nápovědu (`help_dialog`) a zavírá rady (`close_tutorial`), a tyhle mapy nejsou výlučné, takže by tlačítko dostal i mod.
+- Při hraní není volné žádné tlačítko. (data hry)
+- `wh_ui_InputDevice` říká, co hráč právě drží: 1 klávesnice a myš, 2 Xbox, 4 nebo 16 PlayStation (kód hry). Mění ji každý vstup, i ve fotomódu. Skript ji jen čte.
+- Ve fotomódu do `OnAction` nepřijde nic, protože hra je v pauze a hráčova obsluha akcí pak končí hned na začátku. Tlačítka tam proto čte graf `CinemaLensesPad`: uzel `Input:ActionMaps:ActionListener` hlásí stisk i puštění tlačítek přiřazených akci `mapa:akce`, i když mapa není zapnutá a hra stojí, a volá funkci `Pad` filmu `CinemaLensesKeys`. Poslouchat začne až po `UIAction.StartAction`, spouští ho `P.Forget`. (hra)
+- Uzel `Input:Key` ve vydané hře nehlásí nic, ani s `NonDevMode`. (hra)
+- **Po přepnutí map pošle hra stisk ještě jednou**, i hned po puštění, a to skriptu i mapám, které se právě zapnuly. Tlačítko, které ukončilo pauzu, tak při hraní spustilo svou akci ve hře, View třeba otevřelo čekání. Pauzu proto `M.pad` začíná a končí až 0.03 s po puštění a opakovaný stisk zahazuje `Pad.IsEcho`. (hra)
+- **Hra přijme tlačítko jen v mapě, která byla zapnutá už při stisku.** Vzor z klávesnice, předat klávesu mezi stiskem a puštěním, u A a Menu nefunguje. Při ovladači proto zůstává `photomode_base` zapnutá i pod otevřeným menu a panel se před fotkou jen schová. (hra)
+- Filmy samy ovladač nerozliší: klávesovou událost dostanou i pro něj, ale s kódem 0. (kód hry) `cry_onController` volá jen hra sama pro svoje obrazovky.
+- **Levá páčka hýbe kurzorem myši** (`r_MouseControllerEmulation` 1), dokud je kurzor zapnutý. Menu by si jí samo vybíralo řádky, proto panel při ovladači události myši kromě puštění tlačítka zahazuje.
+- Ikony tlačítek jsou v `Libs/UI/Textures/buttons`, panel si je bere stejně jako filmy hry.
 
 ## Filmy Flash a grafy UIAction
 

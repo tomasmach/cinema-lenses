@@ -11,6 +11,9 @@ SHADE_WIDTH,HEIGHT,ROW_WIDTH,RIBBON_HEIGHT,RIBBON_LEFT=1350,1080,900,58,48
 RIBBON_OVERLAP=2
 #: Textures of the menu of the game with the size its own movie gives them.
 RIBBON={11:('Textures/menu_selector_small_fancy_left',77,94),12:('Textures/menu_selector_small_middle',72,94)}
+#: Buttons in the line of keys, textures of the game.
+ICONS=['xi_shoulderl','xi_shoulderr','xi_a','xi_b','xi_x','xi_y','pad_l1','pad_r1','pad_cross','pad_circle','pad_square','pad_triangle']
+ICON_SIZE=64
 TEXTS={'Title':(REGULAR,48,0,840),'TextLeft':(REGULAR,28,0,620),'TextRight':(REGULAR,28,1,420),'StrongLeft':(STRONG,28,0,620),'StrongRight':(STRONG,28,1,420),'KeyCap':(STRONG,21,2,120),'KeyText':(REGULAR,25,0,420)}
 
 def number(v,bits_=16): return round(v*2**bits_)
@@ -39,6 +42,9 @@ def movie(script,picture=picture):
     parts+=shape(14,ROW_WIDTH-RIBBON_LEFT+RIBBON_OVERLAP,RIBBON_HEIGHT,b'\x40'+struct.pack('<H',12)+matrix(scale,scale))
     parts+=sprite(15,'Ribbon',place(1,13)+place(2,14,RIBBON_LEFT-RIBBON_OVERLAP))
     for i,(name,(face,size,align,width)) in enumerate(TEXTS.items()): parts+=field(20+2*i,face,size,align,width)+sprite(21+2*i,name,place(1,20+2*i,name='tf'))
+    for i,name in enumerate(ICONS):
+        char=40+3*i
+        parts+=picture(char,'Textures/buttons/'+name,ICON_SIZE,ICON_SIZE)+shape(char+1,ICON_SIZE,ICON_SIZE,b'\x41'+struct.pack('<H',char)+matrix(20,20))+sprite(char+2,name,place(1,char+1))
     body=rect(0,1920,0,1080)+struct.pack('<HH',60<<8,1)+tag(69,b'\0'*4)+tag(9,b'\0\0\0')+parts+tag(12,script)+tag(1)+tag(0)
     return b'FWS\x08'+struct.pack('<I',8+len(body))+body
 
@@ -70,7 +76,7 @@ if os.path.exists(COMPILED):
     SCRIPT=base64.b64decode(''.join(rest))
 
 def function(name,**params): return f'<function name="{name}" funcname="fc_{name[0].lower()+name[1:]}">'+''.join(f'<param name="{n}" type="{t}" />' for n,t in params.items())+'</function>'
-FUNCTIONS=[function('Start',Title='string'),function('IsReady'),function('AddTab',Text='string'),function('ChooseTab',Index='int'),function('ClearKeys'),function('AddKey',Key='string',Text='string'),
+FUNCTIONS=[function('Start',Title='string'),function('IsReady'),function('AddTab',Text='string'),function('ChooseTab',Index='int'),function('ClearKeys'),function('AddKey',Key='string',Text='string'),function('AddButtons',Icons='string',Text='string'),
  function('ClearRows'),function('AddRow',Kind='int',Text='string'),function('SetRow',Index='int',Text='string',Share='float',Mark='float',From='float'),function('AddPart',Text='string'),function('ChooseRow',Index='int')]
 XML=f'''<UIElements name="{PANEL}">
 	<UIElement name="{PANEL}" mouseevents="1" cursor="1">
