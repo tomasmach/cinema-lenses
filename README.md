@@ -35,7 +35,7 @@ Streaks, ghosts and glow from strong lights. Here with the profile Teal &amp; Or
 <table align="left"><tr><td width="412">
 <img src="docs/readme/eye.jpg" width="384" alt="A close-up of a human eye. With the lens the wall behind the face is blurred."><br>
 <b>Macro probe</b><br>
-The DZO X-Tract 18-28 goes close to coins, rings and eyes. Here two centimetres from an eye, after F3.
+The DZO X-Tract 18-28 goes close to coins, rings and eyes. Here 2 cm from an eye, after F3.
 </td></tr></table>
 <br clear="all">
 
