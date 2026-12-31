@@ -13,17 +13,17 @@ One shot, split in two: photo mode without a lens on the left, the DZO Arcana 45
 
 ## What it does
 
-Every picture shows one shot twice, first without our lens and then with it.
+The mod adds six lenses. Every picture in this part compares a shot without our lens and with it.
 
 <table align="left"><tr><td width="412">
 <img src="docs/readme/commander.jpg" width="384" alt="A man in front of a dark field with torches. With the lens every torch turns into a golden oval."><br>
 <b>Anamorphic lenses</b><br>
-DZO Arcana 32, 45 and 75 turn distant lights into ovals. Here the Arcana 45, T2.1, 50 mm.
+DZO Arcana 32, 45 and 75 turn distant lights into ovals. Here the Arcana 45, T2.1, with stronger blur.
 </td></tr></table>
 <table align="left"><tr><td width="412">
 <img src="docs/readme/marigold.jpg" width="384" alt="An orange marigold. With the lens the garden behind it turns into round soap bubbles."><br>
 <b>Vintage lenses</b><br>
-Helios 44-2 and Petzval 85 draw soap bubbles and swirls. Here the Helios, T1.5, 65 mm.
+Helios 44-2 and Petzval 85 draw soap bubbles and swirls. Here the Helios, T1.5, Swirly bokeh 150.
 </td></tr></table>
 <br clear="all">
 
@@ -35,19 +35,19 @@ Streaks, ghosts and glow from strong lights. Here with the profile Teal &amp; Or
 <table align="left"><tr><td width="412">
 <img src="docs/readme/eye.jpg" width="384" alt="A close-up of a human eye. With the lens the wall behind the face is blurred."><br>
 <b>Macro probe</b><br>
-The DZO X-Tract 18-28 goes close to coins, rings and eyes. Here it is two centimetres from the eye.
+The DZO X-Tract 18-28 goes close to coins, rings and eyes. Here two centimetres from an eye, after F3.
 </td></tr></table>
 <br clear="all">
 
 <table align="left"><tr><td width="412">
 <img src="docs/readme/lantern.jpg" width="384" alt="A woman beside a glowing lantern at night. The half with the lens is teal and the background is blurred."><br>
 <b>Ten colour profiles and a split tone</b><br>
-Warm film, Nordic noir, Day for night and more. Here Teal &amp; Orange with halation.
+Warm film, Nordic noir, Day for night and more. Here Teal &amp; Orange on the right.
 </td></tr></table>
 <table align="left"><tr><td width="412">
 <img src="docs/readme/dialogue.jpg" width="384" alt="A woman in a blue dress in a dialogue. On the left the blur of the game, on the right the lens with the Teal and Orange profile."><br>
 <b>Frozen dialogues and cutscenes</b><br>
-F3 frees the camera. Left the blur of the game, right our lens with Teal &amp; Orange.
+F3 frees the camera. Left the blur of the game, right our lens at full strength, Teal &amp; Orange.
 </td></tr></table>
 <br clear="all">
 
