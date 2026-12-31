@@ -113,8 +113,8 @@
 "edit_all_off": ["All windows are off, H turns them on", "Tất cả các vùng đang tắt, nhấn H để bật"],
 "edit_place": ["<Drag>: inside the window moves it, the edge and the dots size it, the thin line is the feather, the ring on the stick turns it   <Click> another window to pick it, or press <1-4>", "<Kéo>: bên trong vùng để di chuyển, viền và các chấm để đổi kích thước, đường mảnh là độ mềm viền, vòng tròn trên cần để xoay   <Nhấp> vào vùng khác để chọn, hoặc nhấn <1-4>"],
 "edit_switch": ["<Wheel> size, <Shift> width, <Ctrl> height, <F> feather   <Q E> turn   <Up Down> exposure   <Space> window off, <H> all   <C> copy   <Delete> remove   <O> done", "<Con lăn> kích thước, <Shift> chiều rộng, <Ctrl> chiều cao, <F> độ mềm viền   <Q E> xoay   <Lên Xuống> phơi sáng   <Phím cách> tắt vùng, <H> tất cả   <C> sao chép   <Delete> xóa   <O> xong"],
-"compare1": ["Depth of field of the game", "Độ sâu trường ảnh của game"],
-"compare2": ["No depth of field", "Không có độ sâu trường ảnh"],
+"compare1": ["Depth of field of the game", "Xóa phông của game"],
+"compare2": ["No depth of field", "Không xóa phông"],
 "compare0": ["Picture with the lens", "Hình ảnh qua ống kính"],
 "compare3": ["Picture with the lens, without flares and halation", "Hình ảnh qua ống kính, không có flare và halation"],
 "head_scene": ["Cutscenes and dialogues (F2, F4)", "Cắt cảnh và hội thoại (F2, F4)"],
@@ -244,7 +244,7 @@
 "scene_lens": ["Blur in scenes: {lens} {strength}", "Xóa phông trong cảnh: {lens} {strength}"],
 "scene_no_lens": ["Blur in scenes: {strength}, but without a lens the game blurs", "Xóa phông trong cảnh: {strength}, nhưng không có ống kính thì game tự xóa phông"],
 "scene_probe": ["{text}. The aperture rules a frozen picture.", "{text}. Khi đứng hình, khẩu độ quyết định độ xóa phông."],
-"scene_wide": ["{text}. A wide shot stays sharp.", "{text}. Toàn cảnh vẫn nét."]
+"scene_wide": ["{text}. A wide shot stays sharp.", "{text}. Cảnh góc rộng vẫn nét."]
 },
 "same": ["halation", "look4", "panel_split", "zoom", "grade_teal", "grade_bleach"],
 "game": {

@@ -113,7 +113,7 @@
 "edit_all_off": ["All windows are off, H turns them on", "Все окна выключены, H включает их"],
 "edit_place": ["<Drag>: inside the window moves it, the edge and the dots size it, the thin line is the feather, the ring on the stick turns it   <Click> another window to pick it, or press <1-4>", "<Перетаскивание>: внутри окна двигает его, край и точки меняют размер, тонкая линия растушевку, кольцо на стержне поворот   <Клик> по другому окну или <1-4> выбирает его"],
 "edit_switch": ["<Wheel> size, <Shift> width, <Ctrl> height, <F> feather   <Q E> turn   <Up Down> exposure   <Space> window off, <H> all   <C> copy   <Delete> remove   <O> done", "<Колесо> размер, <Shift> ширина, <Ctrl> высота, <F> растушевка   <Q E> поворот   <Вверх вниз> экспозиция   <Space> выключить окно, <H> все   <C> копия   <Delete> удалить   <O> готово"],
-"compare1": ["Depth of field of the game", "Глубина резкости игры"],
+"compare1": ["Depth of field of the game", "Размытие игры"],
 "compare2": ["No depth of field", "Без размытия"],
 "compare0": ["Picture with the lens", "Кадр с объективом"],
 "compare3": ["Picture with the lens, without flares and halation", "Кадр с объективом, без бликов и халации"],

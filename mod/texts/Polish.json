@@ -113,7 +113,7 @@
 "edit_all_off": ["All windows are off, H turns them on", "Wszystkie okna są wyłączone, H je włącza"],
 "edit_place": ["<Drag>: inside the window moves it, the edge and the dots size it, the thin line is the feather, the ring on the stick turns it   <Click> another window to pick it, or press <1-4>", "<Przeciąganie>: wewnątrz okna przesuwa je, krawędź i punkty zmieniają rozmiar, cienka linia wtapianie, pierścień na pręcie obraca   <Klik> w inne okno wybiera je, tak jak <1-4>"],
 "edit_switch": ["<Wheel> size, <Shift> width, <Ctrl> height, <F> feather   <Q E> turn   <Up Down> exposure   <Space> window off, <H> all   <C> copy   <Delete> remove   <O> done", "<Kółko> rozmiar, <Shift> szerokość, <Ctrl> wysokość, <F> wtapianie   <Q E> obrót   <Góra dół> ekspozycja   <Spacja> wyłącz okno, <H> wszystkie   <C> kopiuj   <Delete> usuń   <O> gotowe"],
-"compare1": ["Depth of field of the game", "Głębia ostrości z gry"],
+"compare1": ["Depth of field of the game", "Rozmycie z gry"],
 "compare2": ["No depth of field", "Bez rozmycia"],
 "compare0": ["Picture with the lens", "Obraz z obiektywem"],
 "compare3": ["Picture with the lens, without flares and halation", "Obraz z obiektywem, bez flar i halacji"],
