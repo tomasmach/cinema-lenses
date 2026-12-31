@@ -4,7 +4,7 @@
 
 <img src="docs/readme/knight.jpg" width="100%" alt="One shot of a knight with a torch. On the left photo mode of the game, on the right the same shot with an anamorphic lens: the candles behind the knight melt into golden ovals.">
 
-One shot, split in the middle: photo mode without a lens on the left, the DZO Arcana 45 with stronger blur, flares and halation on the right.
+One shot, split in two: photo mode without a lens on the left, the DZO Arcana 45 with stronger blur, flares and halation on the right.
 
 [Download](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest) · [Installation](#installation) · [Controls](#controls) · [What has not been tested](#what-has-been-tested-and-what-has-not) · [Full guide](mod/package/CinemaLenses-README.txt) · [Návod v češtině](mod/package/CinemaLenses-NAVOD.txt)
 
@@ -37,7 +37,7 @@ All pictures were taken in the game with version 1.8.0. "Before" is photo mode w
 <td valign="top"><img src="docs/readme/abbey-sunset.jpg" width="100%" alt="A knight in a field below an abbey at sunset. The half with the lens has a flare and golden colours."><br><b>Sunset</b><br>DZO Arcana 45, T4, 40 mm, flares Gentle Arcana, profile Golden hour</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/readme/eye.jpg" width="100%" alt="A human eye that fills the picture. With the lens the wall behind the face is blurred."><br><b>Two centimetres from an eye</b><br>DZO X-Tract 18-28 probe, T8, scene frozen with F3</td>
+<td valign="top"><img src="docs/readme/eye.jpg" width="100%" alt="A close-up of a human eye. With the lens the wall behind the face is blurred."><br><b>Two centimetres from an eye</b><br>DZO X-Tract 18-28 probe, T8, scene frozen with F3</td>
 <td valign="top"><img src="docs/readme/candles.jpg" width="100%" alt="A woman in a room lit by candles. With the lens the candlestick behind her melts into soft discs."><br><b>Candlelight through an old lens</b><br>Petzval 85, T2.4, 75 mm, Swirly bokeh 150</td>
 </tr>
 </table>
@@ -58,7 +58,7 @@ Everything is in one menu with seven tabs. In 1.8.0 it is in English and Czech, 
 
 You need Kingdom Come: Deliverance II on PC, version 1.5.6. Other versions are not tested. No other mod is needed. Do not use a mod manager, it may not handle the `Engine` folder.
 
-[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), now `CinemaLenses-1.8.0.zip`. The green Code button gives you only source code, which does not work in the game.
+[Download the zip of the latest release](https://github.com/tomasmach/kcd2-cinema-lenses/releases/latest), now `CinemaLenses-1.8.0.zip`. The "Source code" files on that page and the green Code button give you something else, which does not work in the game.
 
 There are two ways and both end the same.
 
@@ -79,7 +79,7 @@ For everyone who does not want to run a file from somebody they do not know. You
 2. Copy the folders `Mods` and `Engine` from the zip into it, next to `Bin` and `Data`. If Windows asks to merge folders, agree. `Mods` holds the mod itself, `Engine` holds the lenses. Do not rename the file in `Engine`, the game looks for that name.
 3. Only if you already have the file `Mods\mod_order.txt`: add the line `cinema_lenses` to it. The game loads only the mods written there. If you do not have the file, do not create it.
 4. Delete the shader cache. Press Win+R, paste `%USERPROFILE%\Saved Games\kingdomcome2\shaders`, press Enter and delete the folder `cache`. The game prefers what it has stored there, so the lenses might not show. It builds the folder again. If the folder is not there, that is fine. If your Saved Games were moved, look for `kingdomcome2` there. Leave the folder `saves` alone.
-5. Only if you use Rain Lighting Fix: copy `IPL_ShadersBin-part1.pak` from the folder `CinemaLenses-RainLightingFix` in the zip into `Engine`. Without it the game drops our windows and colour profiles.
+5. Only if you use Rain Lighting Fix: copy `IPL_ShadersBin-part1.pak` from the folder `CinemaLenses-RainLightingFix` in the zip into `Engine`. Without it the game drops the power windows and colour profiles of this mod.
 6. Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 
 <details>
@@ -89,7 +89,7 @@ For everyone who does not want to run a file from somebody they do not know. You
 
 **By hand (1.8.1):** close the game and copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. From 1.8.0 or older two old files have to go first, see UPDATE in the [guide](mod/package/CinemaLenses-README.txt).
 
-**After a game update or after verifying the files in Steam:** with 1.8.0 run INSTALL.bat again. From 1.8.1 there is nothing to repeat, except with Rain Lighting Fix, see the guide. After a bigger game update the mod may need an update too.
+**After a game update or after verifying the files in Steam:** with 1.8.0 run INSTALL.bat again. From 1.8.1 there is nothing to repeat for this mod, and if it is gone, install it again. With Rain Lighting Fix, verifying the files removes the line of that mod from `Data\pak.cfg`. Add it again as its own guide says before you run INSTALL.bat, or, if you installed by hand, before you delete the shader cache. After a bigger game update the mod may need an update too.
 
 **Lenses or windows do not show?** With INSTALL.bat run it again. By hand, close the game and delete the shader cache again.
 
@@ -100,7 +100,7 @@ For everyone who does not want to run a file from somebody they do not know. You
 
 **With INSTALL.bat:** close the game, run `CinemaLenses-UNINSTALL.bat` in the game folder and then delete the files `CinemaLenses-*` that are left.
 
-**By hand (1.8.1):** close the game, delete the folder `Mods\cinema_lenses` and the files `Engine\IPL_ShadersBin-part0.pak` and `Engine\IPL_ShadersBin-part1.pak`. If you have `Mods\mod_order.txt`, remove the line `cinema_lenses` from it.
+**By hand (1.8.1):** close the game, delete the folder `Mods\cinema_lenses`, the file `Engine\IPL_ShadersBin-part0.pak` and, if it is there, `Engine\IPL_ShadersBin-part1.pak`. If you have `Mods\mod_order.txt`, remove the line `cinema_lenses` from it. If the game folder has files `CinemaLenses-*` and the folder `CinemaLenses-RainLightingFix`, delete them too.
 
 Your saves go on working.
 
@@ -129,6 +129,7 @@ Your saves go on working.
 | **Arrows**, **mouse** | In the menu: choose a row and change it. |
 | **R**, **T** | In the menu: reset the open tab, reset everything. |
 | **X** | In the menu: hides it. |
+| **Esc** | Closes the menu. In photo mode a second press leaves it. |
 | **O** | In the Windows tab: edit the windows by mouse without the menu. |
 | **E** | Takes the photo in photo mode, but only while the menu is closed or hidden. |
 
@@ -166,7 +167,7 @@ Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo
 
 For 1.8.1, installation by hand was checked in photo mode on the same PC, with and without Rain Lighting Fix. The gamepad was tried in the game with a virtual Xbox controller in photo mode, a dialogue, a short cutscene and a frozen scene.
 
-Not tested:
+Not tested, among other things:
 
 - **Windows.** Earlier versions have been used on Windows with an NVIDIA card, but there is no confirmed result for 1.8.0 or 1.8.1. INSTALL.bat ran only in Wine on Linux.
 - **A real gamepad in hand.** The PlayStation layout was tried only in a simulation outside the game.
@@ -200,7 +201,7 @@ This is a free fan mod. It is not official and has nothing to do with Warhorse S
 ```sh
 shaders/build.sh game            # compile the shaders
 python3 tools/release_game.py    # build the zip into mod/out/
-test/run.sh rules                # run the tests outside the game
+test/run.sh rules                # run the named tests outside the game
 ```
 
 The build also needs unmodified files of the game and compilers that are not in this repository. They are listed in [docs/testovani.md](docs/testovani.md).
