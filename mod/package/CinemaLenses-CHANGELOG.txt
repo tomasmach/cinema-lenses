@@ -1,0 +1,180 @@
+CINEMA LENSES - CHANGELOG
+
+1.8.1
+- The English guide and the list of changes have their own files now: CinemaLenses-README.txt
+  and CinemaLenses-CHANGELOG.txt.
+
+1.8.0
+- Windows by mouse, right in the picture. In the Windows tab you see the shape of the window next
+  to the menu and grab it by mouse: inside it you move it, the edge and the dots change the size,
+  the thin line the softness of the edge and the ring turns it. A click picks another window. It
+  works in photo mode and in a scene frozen with F3. O leaves only the window in the picture,
+  without the menu. Moving the mouse alone does not move the window any more.
+- Colour profiles. In the Picture tab you pick one of ten ready looks, such as Teal & Orange, Warm
+  film or Day for night, and set its strength. Below it is Split tone, which colours the shadows and
+  the highlights separately. Both work without a lens too and in a scene frozen with F3. They are
+  not used while you play or in running scenes. The looks were made on a normal screen and have not
+  been tried in HDR.
+- New lens DZO X-Tract 18-28: a macro probe for coins, rings, eyes or the edge of a sword. It focuses
+  at a few centimetres. You get closest, about a centimetre, after F3. In a dialogue only with the
+  focal length of the shot, with another one the camera stops about 30 cm away. In photo mode the
+  game itself keeps the camera further from walls and people.
+- In a frozen scene (F3) things close to the camera are not cut open any more, with any lens. The
+  camera does not fly into them either: it stops in front of them or slides along. That goes for
+  people too, their hair, hats and clothes.
+- Camera speed: a new row in the Lens tab slows moving and turning down to 2 percent, in photo mode
+  and after F3. After F3 the camera slows down even more right in front of things. The macro probe
+  slows it by itself, another lens brings the speed back.
+- Light on the lens: a small lamp at the end of the lens for dark close-ups.
+- Focus now also has 20 and 30 cm, the macro probe 2 to 10 cm.
+- The menu does not lose quick clicks any more. Before, only three of six quick clicks on a switch
+  counted.
+- The key hints at the bottom of the menu are bigger and take two lines when they do not fit on one.
+- In cutscenes and dialogues the blur is ultra subtle from the start and comes on by itself when the
+  scene begins. It used to start at full. Ultra subtle blurs about half as much as subtle.
+- Wide shots are completely sharp. When more than about three quarters of a body is visible, the
+  blur goes away by itself, ours and the one of the game. Wide views without people are sharp too.
+  The dark corners stay.
+- A face in a dialogue or cutscene does not stay blurred any more. In some shots the game focuses
+  next to the face and hides it, our lens now focuses right on it.
+- F2 switches between the blur of the game and completely off. The first press turns on the blur of
+  the game, the second turns everything off.
+- F4 changes the strength of our lens: ultra subtle, subtle, full. The game starts at ultra subtle,
+  so the first press gives subtle.
+- F2 and F4 work in a running and in a frozen scene. While you play they choose what the next scene
+  will have, only completely off counts at once. Menus, lock picking and pickpocketing keep the blur
+  of the game. The choice lasts until you close the game.
+- While you play the mod draws no lens and no blur any more. The tab Playing is gone, the menu has
+  seven tabs.
+- Photo mode starts clean: Arcana 45 at 21 mm, halation at zero, flares and grid off. T brings it back
+  to this too.
+- Flares that are off switch on by themselves in photo mode when you change any of their rows.
+- "Lens strength in scenes" in the menu of a frozen scene has five choices, the same as the keys:
+  completely off, as in the game, ultra subtle, subtle and full. R and T return to ultra subtle.
+- Windows and other rows that have nothing to do with blur do not switch the blur on in a frozen
+  scene. Before, every change of a window did.
+- A cutscene with the blur of the game does not flash sharp for a moment after the second F3.
+- The flare look "Arcana subtle" is now called "Gentle Arcana", so that it is not mistaken for the
+  strength of the lens.
+- Comparing three pictures with F4 stays only in a picture you froze with F3 while playing.
+- F3 pressed at the end of a dialogue, right before the game fades out (for example after a paid
+  lesson), does not freeze the game for good any more. Before, no key worked then, not even F3.
+
+1.7.0
+- Weather: in the Light tab you can switch to clear, partly cloudy, cloudy, overcast, fog, rain or
+  storm, in photo mode and after F3. "From the game", R or leaving photo mode brings back the weather
+  you had. Nothing is written into the saved game.
+- A cutscene or dialogue frozen with F3 looks the same as the running one: the same blur, dark corners
+  and framing. Grass in front does not get blurred and the picture does not flash after the second F3.
+- Wheat and grass in a frozen scene do not disappear when you turn the camera or zoom in.
+- F2 and every change in the menu show at once in a frozen scene, also while comparing with F4.
+- Full blurs cutscenes and dialogues about as much as the game does, only with the look of our glass.
+  It used to be too much and looked like two blurs on top of each other.
+- Barrel distortion, aberration, flares and halation start switched off in a frozen cutscene, because
+  the running one does not have them. You switch them on in the menu. The rows for the direction of the
+  three lights are gone from there, they did nothing.
+- Trees against the sky and torches flicker much less when the camera stands still. The flame of a
+  torch in focus is sharp in a night photo too.
+- The lens costs less performance while playing and in photo mode.
+- Halation has a smoother edge.
+- F4 does not flash any more and changes only the blur. Dark corners, flaws of the glass and windows stay
+  in all three pictures. F2 at off shows the picture completely without the lens.
+- Keys: T also resets the Playing tab. R and T also reset saturation, grain and the lights on the
+  character, which photo mode remembers from the last photo.
+
+1.6.3
+- Fix: in a scene frozen with F3 you can see our lens and every change from the menu again. The free
+  camera is back too. In versions 1.6.0 to 1.6.2 this did not work after F3.
+
+1.6.2
+- Halation works on the whole photo as on film: everything bright gets a warm red-orange edge towards
+  the dark, not only lights. The slider is in the Character tab next to barrel distortion. 0 is
+  nothing, 100 subtle, 200 strong.
+- The key T in the menu resets everything. R still resets only the open tab.
+
+1.6.1
+- Light: a new switch "Lights on the character" turns all three lights off and on again at once.
+  "Artificial lights" are now called "Torches and candles", because that is all they do.
+- The text on the chosen golden row is not blurry any more.
+
+1.6.0
+- New flares: fire, candles and the sun have a warm, organic glow. In the menu they have their own tab,
+  a switch, looks (Star Trek and Sci-fi are at the very end), streaks, sets of ghosts with size,
+  sharpness and blur, halation and a flashlight from outside the picture.
+- Flares follow the real lights in the scene. Lowering the exposure does not switch them on by itself
+  any more.
+- In cutscenes and dialogues the lens is on from the start of the game and has its own settings. F2
+  in a scene changes only scenes, F2 while playing only playing.
+- In cutscenes the lens blurs the background at least as much as the game. Before, it could hardly be
+  told from a picture without blur.
+- What you change in the menu of a frozen scene (F3, then F1) stays for the running scene and the next
+  ones.
+- The menu of a frozen scene also has the rows of the game: exposure, contrast, saturation, sharpness,
+  white balance, grain, time of day, sun, artificial lights, direction of the three lights, aspect
+  ratio, grid and logo.
+- The lens also works in shots the game does not blur, and F4 tells you there that they have no blur
+  of the game.
+
+1.5.4
+- After F3 you see as far as in the game. The landscape beyond a kilometre does not fade into grey any
+  more.
+
+1.5.3
+- Fixed trees against the sky: the crowns hold together and the sky does not tear them into sharp dots.
+- Petzval 85 follows the real glass: shape and edge of the discs, darker corners, and the discs turn
+  back into circles when you stop down.
+- Small fixes of the menu.
+
+1.5.2
+- The swirly bokeh goes the right way: left for no swirl, right for a stronger and stronger one with big
+  discs. It goes up to 300 %, the oval stretch too.
+- Finer chromatic aberration, mainly by day, and softer edges of sharp things.
+- Blurred candles have a blurred flame too. Nicer blur of things near the camera.
+- Faster photo mode.
+
+1.5.1
+- The menu and its text are a third smaller. Instead of a big shadow it has only a light transparent
+  background, so you can see the picture through it.
+
+1.5.0
+- New menu: eight tabs instead of one long column, numbers next to the sliders, Q and E change the tab,
+  R resets only the open one. The same menu is in a frozen scene (F3, then F1).
+- Four windows instead of two. One switch for all of them and one for each. Shape and look are separate
+  rows.
+- Windows can be set by mouse right in the picture, O turns it on.
+- Messages of the game and other mods do not stay on the screen in photo mode any more.
+
+1.4.1
+- In a scene frozen with F3, F1 opens a menu as in photo mode: lens, aperture, bokeh, flares, windows,
+  and also roll and zoom of the camera. It works in dialogues and cutscenes too.
+- Our lens also works in cutscenes when you have it on with F2. It focuses where the game does.
+  Cutscenes that are finished videos stay as they are.
+- The second F3 brings back time, sound and camera more reliably.
+- More reliable installation and removal.
+
+1.4.0
+- The mod works together with the mod RainLightingFix, including the windows (power windows).
+- Everything is in the photo mode menu only once. The second aberration, vignette, depth of field and
+  field of view of the game are gone, the rows of the lens do their work.
+- Lenses: DZO Arcana 32, 45 and 75, Helios 44-2 and new Petzval 85. The Remus lenses, Mercury, Signature
+  and Trioplan are gone.
+- Focal length has more steps, from 8 to 135 mm.
+- Windows: the light on a face sits better, saturation does not burn out colours.
+
+1.3.2
+- Barrel distortion, chromatic aberration and vignette are drawn together with the blur. Before, the mod
+  RainLightingFix blocked them and the barrel only zoomed the picture.
+- F4 switches between three pictures: our lens, the blur of the game, no blur.
+- F3 stops the sound too, a sentence in a dialogue waits.
+- Windows (power windows): two masks with their own light and colour.
+- Edges of sharp things flicker less.
+
+1.3.1
+- The lens works in dialogues too and focuses on the person in the shot.
+- F4 compares the picture with and without the lens.
+- Playing and photos have separate settings.
+
+1.3.0
+- F3 freezes the scene and gives you a free camera.
+- Finer aberration, stronger vignette, barrel distortion on wide screens too, glow around lights.
+- At T1.3 parts of the face and helmet do not disappear any more.

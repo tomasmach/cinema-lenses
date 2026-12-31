@@ -24,7 +24,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 
 ### 1. Simulovaná hra (`test/run.sh`)
 
-`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 38 běhů pojmenovaných testů česky i anglicky, s HDR i bez, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
+`test/host.lua` napodobuje hru: klávesy, fotomod, rozhovory, čas. `rules` pustí 39 běhů: pojmenované testy česky i anglicky, s HDR i bez, a kontrolu textů v zipu, `random` mačká náhodné klávesy. Test čte hotový skript z `mod/out`, takže nejdřív `python3 tools/release_game.py`.
 
 | Test | Co hlídá |
 |---|---|
@@ -32,6 +32,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `probe`, `macro` | makro sonda, zpomalená kamera, tvary lidí, souběh s okny a profilem |
 | `photo`, `keep`, `keyt`, `rows` | první otevření fotomodu, paměť řádků, R a T, obsah záložek |
 | `hands`, `grade`, `together` | okna myší, barevný profil, obojí najednou |
+| `package` | návod a seznam změn jsou v zipu česky i anglicky, mají stejné verze a končí verzí modu |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.

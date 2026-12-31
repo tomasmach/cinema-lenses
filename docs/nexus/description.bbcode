@@ -1,0 +1,89 @@
+Cinema Lenses puts film lenses into the photo mode, cutscenes and dialogues of Kingdom Come: Deliverance II. You get anamorphic and vintage glass with its own blur, distortion, flares and dark corners, and a photo mode menu to play with all of it. While you play, the mod draws nothing.
+
+[IMAGE 1: the same shot without and with the mod]
+
+[size=4][b]What it does[/b][/size]
+[list]
+[*][b]Six lenses.[/b] DZO Arcana 32, 45 and 75 with oval anamorphic bokeh, Helios 44-2 and Petzval 85 with swirly bokeh, and the DZO X-Tract 18-28 macro probe for coins, rings and eyes.
+[*][b]Photo mode with a lens from the start.[/b] Press F1 and it is on. Aperture, focal length, focus, bokeh shape, barrel distortion, chromatic aberration, vignette, halation and flares all have their own sliders.
+[*][b]Freeze a scene.[/b] The game does not allow photo mode in dialogues and cutscenes. F3 stops the scene with its sound, frees the camera and gives you the same menu. Press F3 again and the scene goes on.
+[*][b]Softer cutscenes and dialogues.[/b] The lens is on there by default with a very light blur. Wide shots stay completely sharp. You can make it stronger, go back to the blur of the game, or turn all blur off.
+[*][b]Power windows.[/b] Four soft masks that brighten a face or darken a background. You drag them by mouse right in the picture.
+[*][b]Ten colour profiles and a split tone.[/b] Teal & Orange, Warm film, Nordic noir, Day for night, Black and white and more.
+[*][b]Weather for your photo.[/b] Clear, fog, rain or storm. The weather of your game comes back when you leave.
+[*][b]Slow camera.[/b] Down to 2 percent of the normal speed for gentle moves and macro shots.
+[/list]
+
+[IMAGE 2: a dialogue frozen with F3 and the menu open]
+
+[size=4][b]What it does not do[/b][/size]
+[list]
+[*]It draws no lens, blur or flares while you play. The one exception is your own choice: "completely off" (F2) also removes the blur the game itself makes during play.
+[*]It writes nothing into your saved games.
+[*]It does not remember your settings after you close the game.
+[*]It does not change cutscenes that are finished videos.
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Kingdom Come: Deliverance II on PC, version 1.5.6. Other versions are not tested. After a bigger game update the mod may need an update too.
+[*]No other mod is needed.
+[/list]
+
+[size=4][b]Installation[/b][/size]
+Install it by hand. A mod manager will not do all of these steps.
+[list=1]
+[*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
+[*]Extract the zip right into that folder, next to Bin, Data and Engine.
+[*]Open Data\pak.cfg in Notepad and add this line at the very end:
+[code]engine\cinema_lenses_shaders.pak[/code]
+If you use Rain Lighting Fix, add a second line right below it:
+[code]engine\cinema_lenses_rain.pak[/code]
+[*]If you have the file Mods\mod_order.txt, add the line cinema_lenses to it.
+[*]Open the folder Saved Games in your Windows user folder and delete kingdomcome2\shaders\cache. Leave the folder saves alone.
+[*]Start the game. The first start takes a few minutes longer. Then press F1 for photo mode and M for the menu.
+[/list]
+The zip also has CinemaLenses-INSTALL.bat, which does steps 3 to 5 for you. You do not have to use it. It is a plain text file, so you can open it in Notepad and read it first.
+
+[b]Update:[/b] extract the new zip over the old version and delete the shaders\cache folder again. After a game update, or after verifying the files in Steam, check that the lines in Data\pak.cfg are still there.
+
+[b]Uninstall:[/b] remove the lines from Data\pak.cfg and Mods\mod_order.txt, then delete Engine\cinema_lenses_shaders.pak, Engine\cinema_lenses_rain.pak and the folder Mods\cinema_lenses. CinemaLenses-UNINSTALL.bat does the same.
+
+[size=4][b]Keys[/b][/size]
+[list]
+[*][b]F1[/b]: photo mode. In a frozen scene it opens the menu of the mod.
+[*][b]M[/b]: the menu of the mod in photo mode.
+[*][b]F2[/b]: in cutscenes and dialogues switches between the blur of the game and no blur at all.
+[*][b]F3[/b]: freezes the scene and frees the camera. Press it again to go on. It works while you play too.
+[*][b]F4[/b]: in cutscenes and dialogues changes the strength of the lens: ultra subtle, subtle, full.
+[*][b]In the menu[/b]: Q and E change the tab, R resets the tab, T resets everything, X hides the menu, O edits the windows by mouse.
+[/list]
+E takes the photo, but only while the menu is closed or hidden. Everything else is in CinemaLenses-README.txt in the zip.
+
+[IMAGE 3: windows dragged by mouse, or a colour profile before and after]
+
+[size=4][b]Compatibility[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/2077]Rain Lighting Fix[/url] by Khena123 works together with this mod. It is matched to version 1.0.2, the main file in its Files tab. With another version the lenses still work, but the windows and colour profiles may do nothing.
+[*]Mods that change the photo mode menu or the depth of field and full-screen shaders of the game will most likely clash with this one. I have not tested other photo mode or camera mods.
+[*]The mod is in English and Czech. In other languages of the game its menu is in English.
+[/list]
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]HDR is not supported. The lenses and colour profiles were made on a normal screen.
+[*]Photo mode with a lens is heavy. On the test PC it ran at about 26 fps in 3440x1440. While the camera moves you see a faster preview.
+[*]In a running scene you get only the blur and the dark corners. Distortion, flares, halation, windows and colour profiles work in photo mode and in a frozen picture.
+[*]When a cutscene opens with a wide shot, the blur of the game can be visible for its first two frames.
+[*]Very close to an eye you can see flat patches on the white. The game draws them that way.
+[*]Now and then the M key does not close the menu in photo mode. Press it again.
+[/list]
+
+[size=4][b]What has been tested[/b][/size]
+Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix. Version 1.8.1 has the same lenses, menu and controls. Earlier versions have been used on Windows with an NVIDIA card. I do not have a confirmed result from Windows for this version yet, and long story cutscenes, HDR and loading a save while a scene is frozen are not tested. If something looks wrong, tell me your version of the mod, your graphics card and what you did.
+
+[size=4][b]AI disclosure[/b][/size]
+All of the code in this mod was written by AI: the shaders, the scripts, the menu and the texts in it. The guide and this page were written with AI too. People decided what the mod should do and how it should look. The pictures on this page are real screenshots from the game, none of them are generated by AI.
+
+[size=4][b]Not official[/b][/size]
+This is a free fan mod. It is not official and has nothing to do with Warhorse Studios or PLAION. It also has nothing to do with DZO or any other maker of the lenses. Their names only say which real glass inspired the look. The zip contains modified versions of a few shader and photo mode files of the game, which belong to their owners.
