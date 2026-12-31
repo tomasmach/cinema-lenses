@@ -86,6 +86,7 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `shots KDO POČET` | střihy v rozhovoru běžící i zmrazené, ostrost obličeje v číslech (`ttro_katerina`) |
 | `cutscene` | filmeček v pěti stavech rozostření |
 | `play` | klávesy při hraní, menu a inventář, odchod uprostřed tažení okna nebo letu |
+| `gamepad [photo talk film play]` | celý mod jen s virtuálním ovladačem Xbox (`game/lib/pad.py`). Ovladač při tom vidí celý počítač, i Steam. |
 | `still OBJEKTIV JMÉNO [full]` | obraz zmrazený při hraní, porovnání přes F4, film přes F3 |
 | `eye front` nebo `eye behind` | let sondy k oku a zezadu k hlavě |
 | `fps JMÉNO` | snímky za sekundu na jednom místě. Srovnávej střídavě dvě verze. |
