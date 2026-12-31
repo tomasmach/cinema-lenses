@@ -16,15 +16,17 @@ A. SIMPLE, WITH INSTALL.BAT
 1. Close the game.
 2. In Steam right-click the game > Manage > Browse local files. This opens the game folder. You know it
    by the folders Bin, Data and Engine.
-3. Extract the whole zip right into that folder, not into a new folder of its own.
-   CinemaLenses-INSTALL.bat has to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
+3. Open the zip, select everything in it and copy it into the game folder. CinemaLenses-INSTALL.bat has
+   to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
 4. In the same folder double-click CinemaLenses-INSTALL.bat and wait until it says "installed".
+   If it says something else, do what it says and run it again.
 5. Start the game and press F1, then M for the menu. The first start takes a few minutes longer.
 What the file does: it deletes the shader cache, so that the game takes our lenses and not its own stored
 effects. If you have Mods\mod_order.txt, it adds the mod to it. If you use Rain Lighting Fix, it copies
 the one file both mods need. After an older version it cleans up. It does not touch your saves.
-It is a plain text file. You can open it in Notepad first and read what every part does, and there is
-more under INSTALL.BAT IN DETAIL below. If you do not trust it, that is fine, take way B.
+It is a plain text file. To read first what every part does, right-click it > Edit, or open it in
+Notepad. There is more under INSTALL.BAT IN DETAIL below. If you do not trust it, that is fine, take
+way B.
 
 B. BY HAND
 You copy two folders and delete one. You run nothing, and no file of the game is edited or overwritten.
@@ -52,11 +54,13 @@ delete, or your Saved Games were moved. Then find kingdomcome2\shaders in them.
 Leave Data\pak.cfg alone, the file other guides tell you to edit. This mod needs nothing in it.
 
 UPDATE
-A. With INSTALL.bat, from any older version: close the game, extract the whole new zip over the old one,
-agree to overwrite and run CinemaLenses-INSTALL.bat again. It also cleans up after version 1.8.0 or older.
+A. With INSTALL.bat, from any older version: close the game, copy everything from the new zip over the
+old files, agree to overwrite and run CinemaLenses-INSTALL.bat again. It also cleans up after version
+1.8.0 or older.
 
 B. By hand from version 1.8.1 or newer: close the game and copy the folders Mods and Engine from the new
 zip over the old ones. Agree to overwrite. With Rain Lighting Fix copy its file again too, see below.
+If the game folder has files CinemaLenses-* and the folder CinemaLenses-RainLightingFix, replace them too.
 Why: these files belong together, the lenses do not work with parts of different versions.
 The shader cache can stay. Delete it only if the lenses or windows do not show.
 
@@ -87,14 +91,15 @@ B. By hand:
 2. Delete the shader cache as in step 5 of way B.
    Why: the game may have compiled that effect without us.
 The match is made for version 1.0.2 of Rain Lighting Fix. With another version of it the lenses still
-blur, but the windows, the colour profiles and the split tone may do nothing. After you update it,
-delete the shader cache and try a window.
-When you remove Rain Lighting Fix, delete IPL_ShadersBin-part1.pak again and the shader cache too.
+blur, but the windows, the colour profiles and the split tone may do nothing.
+By hand, after you update it, delete the shader cache and try a window.
+By hand, when you remove Rain Lighting Fix, delete IPL_ShadersBin-part1.pak again and the shader
+cache too.
 Without Rain Lighting Fix that file must not be in Engine, windows and colour profiles would stop working.
 
 UNINSTALL
-A. With the file: close the game and double-click CinemaLenses-UNINSTALL.bat in the game folder. Then
-delete the files CinemaLenses-* that are left there.
+A. If you installed with INSTALL.bat: close the game and double-click CinemaLenses-UNINSTALL.bat in the
+game folder. Then delete the files CinemaLenses-* that are left there.
 B. By hand:
 1. Close the game.
 2. Delete the folder Mods\cinema_lenses, and in the folder Engine the files IPL_ShadersBin-part0.pak

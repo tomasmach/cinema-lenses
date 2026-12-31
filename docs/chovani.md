@@ -262,7 +262,7 @@ Seřazeno podle důležitosti.
 Mazi posílá krátké klipy ze streamu, na kterých mluví, nebo pár vět bez diakritiky. Mach je přepošle, někdy se svým výkladem. Hraje česky na širokém monitoru 21:9 a na Windows.
 
 Postup u nové připomínky:
-1. Zjisti verzi modu a jestli zkopíroval `Mods` i `Engine`, u přechodu z 1.8.0 i jestli smazal staré soubory. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
+1. Zjisti verzi modu a jestli instaloval přes `INSTALL.bat` a co mu napsal, nebo ručně a zkopíroval `Mods` i `Engine`. U přechodu z 1.8.0 i jestli smazal staré soubory. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
 2. Projdi klip po snímcích: která záložka je otevřená, jaká čísla mají řádky, jaký je objektiv a stav, jestli je to fotomód, běžící scéna nebo F3.
 3. Přepis řeči ber s rezervou. Z viněty udělal "Minitace", ze swirly "svrly". Důležitá slova si ověř podle obrazu.
 4. Odděl, co řekl Mazi, od Machova odhadu příčiny. Pozorování bývá přesné, odhad ne vždy.

@@ -8,7 +8,7 @@ CINEMA LENSES - SEZNAM ZMĚN
   S RainLightingFix je potřeba vrátit řádek toho modu, viz AKTUALIZACE v návodu.
 - V návodu je krok za krokem ruční instalace, aktualizace, odinstalace i postup s RainLightingFix,
   u každého kroku s důvodem.
-- INSTALL.bat a UNINSTALL.bat mají uvnitř komentáře. V Poznámkovém bloku si přečteš, co dělají.
+- INSTALL.bat a UNINSTALL.bat mají uvnitř anglické komentáře. V Poznámkovém bloku si přečteš, co dělají.
 - Po verzi 1.8.0 a starší musí pryč dva staré soubory. INSTALL.bat to udělá sám,
   ručně podle části AKTUALIZACE v návodu.
 - Menu, nápověda kláves i zprávy na obrazovce jsou ve všech jazycích, které hra má: angličtina,

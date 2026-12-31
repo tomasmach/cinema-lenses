@@ -14,6 +14,7 @@ V počítači: `python3`, `uv`, `lua5.1`, `luac5.1`, `luajit`, `wine`, `java`, `
 | `movies/` | přehrávač Ruffle a filmy hry pro zobrazení menu |
 | `mods/` | RainLightingFix |
 | `releases/` | všechny vydané zipy od 1.2.2 a ukázkové obrázky |
+| `zkusebni/` | nevydané zipy na vyzkoušení, postavené z main |
 | `run/` | zámek testovací hry, logy, dočasné věci |
 
 Stavba čte z testovací kopie i texty, menu a seznam počasí hry. Bez dat se mod postavit nedá.

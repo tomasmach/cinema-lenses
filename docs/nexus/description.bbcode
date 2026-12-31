@@ -36,29 +36,29 @@ There are two ways and both end the same. Do not use a mod manager, it may not h
 [b]A. Simple, with INSTALL.bat[/b]
 [list=1]
 [*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
-[*]Extract the whole zip right into that folder, not into a new folder of its own. CinemaLenses-INSTALL.bat has to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
-[*]Double-click CinemaLenses-INSTALL.bat in the same folder and wait until it says "installed".
+[*]Open the zip, select everything in it and copy it into the game folder. CinemaLenses-INSTALL.bat has to end up next to Bin, Data and Engine. If Windows asks to merge folders, agree.
+[*]Double-click CinemaLenses-INSTALL.bat in the same folder and wait until it says "installed". If it says something else, do what it says and run it again.
 [*]Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 [/list]
-The file deletes the shader cache, so that the game takes our lenses and not its own stored effects. It also adds the mod to Mods\mod_order.txt if you have that file, copies one more file if you use Rain Lighting Fix, and cleans up after an older version. It does not touch your saves. It is a plain text file, so you can open it in Notepad first and read what every part does. If you do not trust it, that is fine, use way B.
+The file deletes the shader cache, so that the game takes our lenses and not its own stored effects. It also adds the mod to Mods\mod_order.txt if you have that file, copies one more file if you use Rain Lighting Fix, and cleans up after an older version. It does not touch your saves. It is a plain text file. To read first what every part does, right-click it > Edit, or open it in Notepad. If you do not trust it, that is fine, use way B.
 
 [b]B. By hand[/b]
 For everyone who does not want to run a file from somebody they do not know. You copy two folders and delete one. You run nothing and you edit no game file.
 [list=1]
-[*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
-[*]Copy the folders Mods and Engine from the zip into it, next to Bin and Data. If Windows asks to merge folders, agree.
+[*]Close the game, because it keeps its files open while it runs. Then open its folder. In Steam: right-click the game > Manage > Browse local files.
+[*]Copy the folders Mods and Engine from the zip into it, next to Bin and Data. If Windows asks to merge folders, agree. Mods holds the mod itself, Engine holds the lenses. Do not rename the file in Engine, the game looks for that name.
 [*]Only if you already have the file Mods\mod_order.txt: add the line cinema_lenses to it. The game loads only the mods written there. If you do not have the file, do not create it.
-[*]Delete the shader cache: open the folder Saved Games in your Windows user folder and delete kingdomcome2\shaders\cache. The game prefers what it has stored there, so the lenses might not show. It builds the folder again. Leave the folder saves alone.
-[*]Only if you use Rain Lighting Fix: copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip into Engine.
+[*]Delete the shader cache: open the folder Saved Games in your Windows user folder and delete kingdomcome2\shaders\cache. The game prefers what it has stored there, so the lenses might not show. It builds the folder again. If the folder cache is not there, that is fine. If your Saved Games were moved, look for kingdomcome2 there. Leave the folder saves alone.
+[*]Only if you use Rain Lighting Fix: copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip into Engine. Without it the game drops our windows and colour profiles.
 [*]Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 [/list]
-[b]Update:[/b] close the game. With INSTALL.bat: extract the new zip over the old one, agree to overwrite and run the file again, from any older version. By hand: copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. You do not have to delete the shaders\cache folder again. After a game update or after verifying the files in Steam there is nothing to repeat for this mod. If it is gone, install it again. Only with Rain Lighting Fix: Steam removes the line of that mod from Data\pak.cfg. Add it again as its own guide says and delete the shaders\cache folder, or our windows stop working. By hand from version 1.8.0 or older, read UPDATE in CinemaLenses-README.txt first, two old files have to go.
+[b]Update:[/b] close the game. With INSTALL.bat: copy everything from the new zip over the old files, agree to overwrite and run the file again, from any older version. By hand: copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. You do not have to delete the shaders\cache folder again. After a game update or after verifying the files in Steam there is nothing to repeat for this mod. If it is gone, install it again. Only with Rain Lighting Fix: Steam removes the line of that mod from Data\pak.cfg. Add it again as its own guide says and delete the shaders\cache folder, or our windows stop working. If you use INSTALL.bat, run it after you have added the line. By hand from version 1.8.0 or older, read UPDATE in CinemaLenses-README.txt first, two old files have to go.
 
 [b]Rain Lighting Fix later:[/b] with INSTALL.bat, run the file again after you add, update or remove that mod. By hand: if you add it after this mod, copy its file (step 5 of way B) and delete the shaders\cache folder again. If you update it, delete the shaders\cache folder and try a window in photo mode. If you remove it, delete Engine\IPL_ShadersBin-part1.pak and the shaders\cache folder.
 
 [b]Lenses or windows do not show?[/b] Close the game and delete the shaders\cache folder again.
 
-[b]Uninstall:[/b] close the game and run CinemaLenses-UNINSTALL.bat, then delete the files CinemaLenses-* that are left. By hand: delete the folder Mods\cinema_lenses and the files Engine\IPL_ShadersBin-part0.pak and Engine\IPL_ShadersBin-part1.pak. If you added the line to Mods\mod_order.txt, remove it.
+[b]Uninstall:[/b] close the game. If you installed with INSTALL.bat, run CinemaLenses-UNINSTALL.bat in the game folder and then delete the files CinemaLenses-* that are left. By hand: delete the folder Mods\cinema_lenses and the files Engine\IPL_ShadersBin-part0.pak and Engine\IPL_ShadersBin-part1.pak. If you have Mods\mod_order.txt, remove the line cinema_lenses from it. If the game folder has files CinemaLenses-* and the folder CinemaLenses-RainLightingFix, delete them too.
 
 [size=4][b]Keys[/b][/size]
 [list]
