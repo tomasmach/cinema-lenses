@@ -1,7 +1,7 @@
 #!/bin/bash
 # The test game: a copy of the game in the shared data, drawn into nothing (gamescope headless), with its own saves. Never the game of the user.
 #   rig.sh install ZIP... [--rain] [--clean]   unmodified game, then each zip with its own installer, as a player updates. --rain: beside RainLightingFix,
-#                                              --clean: without the test channel, so only keys and pictures work
+#                                              --clean: without the test channel, so only keys and pictures work, --copy: only extract the zips, as in the manual
 #   rig.sh take PURPOSE                        takes the game for this checkout, starts Steam and the game in Czech and loads the last save
 #   rig.sh run SCENE [ARGS]                    game/scenes/SCENE.py in the running game, pictures into game/out/raw
 #   rig.sh free                                stops the game for real, puts its profile back, stops the Steam and the sound sink it has started
@@ -26,12 +26,12 @@ until_log(){ # PATTERN SECONDS
   for _ in $(seq "$2"); do grep -qaE "$1" "$G/kcd.log" && return 0; crashed && { echo CRASH; tail -3 "$G/kcd.log"; return 1; }; running || { echo "the game has ended"; tail -5 "$RUN/launch.log"; return 1; }; sleep 1; done; echo "timeout: $1"; tail -3 "$G/kcd.log"; return 1; }
 case $1 in
 install) shift; running && { echo "the game runs, never copy files over it"; exit 1; }; [ -f "$LOCK" ] && ! mine && { cat "$LOCK"; exit 1; }
-  Z=(); for a in "$@"; do case $a in --rain) RAIN=1;; --clean) CLEAN=1;; *) Z+=("$(realpath "$a")") || exit 1; [ -f "$a" ] || { echo "no $a"; exit 1; };; esac; done
-  rm -f "$G"/Engine/{photomode_shaders,cinema_lenses_shaders,cinema_lenses_rain,RainLightingFix}.pak "$G"/Data/pak.cfg.before_cinema_lenses "$G"/CinemaLenses-*; rm -rf "$G"/Mods/*; chmod u+w "$G/Data/pak.cfg"; cat "$DATA/orig/Data/pak.cfg" > "$G/Data/pak.cfg"
+  Z=(); for a in "$@"; do case $a in --rain) RAIN=1;; --clean) CLEAN=1;; --copy) COPY=1;; *) Z+=("$(realpath "$a")") || exit 1; [ -f "$a" ] || { echo "no $a"; exit 1; };; esac; done
+  rm -f "$G"/Engine/{photomode_shaders,cinema_lenses_shaders,cinema_lenses_rain,RainLightingFix,IPL_ShadersBin-part0,IPL_ShadersBin-part1}.pak "$G"/Data/pak.cfg.before_cinema_lenses; rm -rf "$G"/CinemaLenses-* "$G"/Mods/*; chmod u+w "$G/Data/pak.cfg"; cat "$DATA/orig/Data/pak.cfg" > "$G/Data/pak.cfg"
   [ -n "$RAIN" ] && { cp "$DATA/mods/RainLightingFix.pak" "$G/Engine/"; sed -i 's/^engine\\shadersbin.pak\r\?$/&\nengine\\RainLightingFix.pak/' "$G/Data/pak.cfg"; }
   T=$(mktemp -d /tmp/kcdpfx.XXXX) && [ -d "$T" ] || exit 1; export WINEPREFIX=$T WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" DISPLAY=
-  for z in "${Z[@]}"; do unzip -qo "$z" -d "$G"; (cd "$G" && echo | timeout 50 wine cmd /c CinemaLenses-INSTALL.bat 2>/dev/null | tr -d '\r' | grep -i cinema); grep -q cinema_lenses_shaders "$G/Data/pak.cfg" || { echo "the installer of $z has failed"; bad=1; }; done; wineserver -k; rm -rf "$T"
-  rm -rf "$SAVED/shaders/cache"; [ -n "$CLEAN" ] || python3 "$HERE/lib/channel.py"; grep -niE "shadersbin|rain|lens" "$G/Data/pak.cfg"; ls "$G/Mods"; [ -z "$bad" ];;
+  for z in "${Z[@]}"; do unzip -qo "$z" -d "$G"; [ -n "$COPY" ] && { [ -z "$RAIN" ] || cp "$G"/CinemaLenses-RainLightingFix/*.pak "$G/Engine/" || bad=1; continue; }; said=$(cd "$G" && echo | timeout 50 wine cmd /c CinemaLenses-INSTALL.bat 2>/dev/null | tr -d '\r' | grep -i cinema); echo "$said"; grep -q 'installed. Start' <<<"$said" || { echo "the installer of $z has failed"; bad=1; }; done; wineserver -k; rm -rf "$T"
+  rm -rf "$SAVED/shaders/cache"; [ -n "$CLEAN" ] || python3 "$HERE/lib/channel.py"; grep -niE "shadersbin|rain|lens" "$G/Data/pak.cfg"; ls "$G/Mods"; (cd "$G" && ls Engine/{IPL_,cinema_,Rain}*.pak 2>/dev/null); [ -z "$bad" ];;
 take) others && ! running && { echo "a game of the owner runs, not now"; exit 1; }; [ "$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)" -ge "${NEED_GB:-12}" ] || { echo "less than ${NEED_GB:-12} GB of memory free, the owner would feel it: ask first"; exit 1; }
   running && ! mine && { echo "a game runs"; cat "$LOCK"; exit 1; }; mkdir -p "$RUN" "$HERE"/out/{raw,sheets,log}
   mine || (set -C; printf '%s %s\n%s\n' "$(date +'%d.%m. %H:%M')" "${2:?purpose}" "$ROOT" > "$LOCK") 2>/dev/null || { echo "taken:"; cat "$LOCK"; exit 1; }

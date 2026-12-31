@@ -87,13 +87,20 @@ Okna mají po třech celých číslech pod 2^24. Okna 1 a 2 je posílají přím
 - Nový posuvník potřebuje i volnou proměnnou hry pro řádek menu (`CV` nebo `FX` v `tools/buildgame.py`).
 - Po každé změně balení pusť `codes_check.py`. Porovnává Lua, Python a shader na stejných číslech.
 
-## Číslo zdroje pro RainLightingFix a pak cinema_lenses_rain.pak
+## Jak se vyhnout mazání cache shaderů (nepovedlo se)
+
+Hra dává přednost shaderům, které si sama přeložila do Uložených her, před paky. Zkusili jsme dvě cesty, jak naše shadery z jejího dosahu dostat:
+
+- Vlastní jména shaderů efektu `depthoffield` a k nim `depthoffield.cfxb` s těmi jmény. V paku `IPL_ShadersBin` se nepoužijí, protože stejný `.cfxb` má i `ShadersBin.pak`, který se otevírá po něm. Ve hře se kreslilo původní rozostření. S řádkem v `pak.cfg` za `shadersbin.pak` by to fungovat mohlo, jenže pak se zase upravuje soubor hry a po ověření ve Steamu se to musí opakovat. (hra)
+- Jiné číslo zdroje pro celý efekt, ve verzi 1.2.3. Shadery se nepoužily vůbec. `lookupdata.bin` má za řádky shaderů ještě druhý seznam čísel po efektech, který se tehdy nezměnil. (hra, příčina je odhad)
+
+## Číslo zdroje pro RainLightingFix a pak IPL_ShadersBin-part1.pak
 
 Hra u každého shaderu porovná číslo zdroje v tabulce `lookupdata.bin` s číslem načteného souboru `.cfxb`. Když nesedí, přeložené shadery celého efektu zahodí a přeloží původní. Pro `posteffectsgame` čeká hra číslo 0x4e8ac171, s RainLightingFix 0xFA9F10B3.
 
 `tools/rain.py` vyrobí malý pak, který obsahuje kopii tabulky z našeho shader paku a mění v ní jediné číslo u `UberGamePostProcessPS`. Naše okna se tím přijmou a dešťové shadery se dál berou z cizího modu. Ve hře obojí vedle sebe funguje; samotný déšť při zkoušce nepršel.
 
-- Pak s deštěm se musí při každém vydání vyrobit z téhož shader paku (`tools/release_game.py` to dělá) a v `Data/pak.cfg` být až za naším. Starý pak s jinou tabulkou vypne čtyři z pěti shaderů, tedy všechny objektivy (ověřeno rozborem paků, ne ve hře).
+- Pak s deštěm se musí při každém vydání vyrobit z téhož shader paku (`tools/release_game.py` to dělá) a otevřít se až po našem. Starý pak s jinou tabulkou vypne čtyři z pěti shaderů, tedy všechny objektivy (ověřeno rozborem paků, ne ve hře).
 - Číslo je napevno pro jednu verzi RainLightingFix. S jinou verzí zmizí okna a profily bez hlášky, objektivy zůstanou (z kódu).
 - Tabulky jsou kopie ze hry 1.5.6. Po aktualizaci hry je potřeba všechno postavit znovu proti jejím novým shaderům; starý pak by jejich tabulku zakryl (z kódu).
 

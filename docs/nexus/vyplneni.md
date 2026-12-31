@@ -61,7 +61,7 @@ The zip contains modified versions of a few shader and photo mode files of the g
 ## Soubor
 
 - Nahrát jeden zip jako Main file, název "Cinema Lenses", verze podle zipu.
-- Když formulář nabídne skrytí tlačítka pro mod manager, zaškrtnout. Instalace potřebuje i kroky, které manager neudělá.
+- Když formulář nabídne skrytí tlačítka pro mod manager, zaškrtnout. Mod má soubory i ve složce Engine a s tím manager nemusí počítat.
 - Changelog zkopírovat z `mod/package/CinemaLenses-CHANGELOG.txt`, stačí poslední dvě verze.
 
 ## Než se stránka zveřejní

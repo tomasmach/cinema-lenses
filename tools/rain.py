@@ -2,7 +2,7 @@
 
 That mod replaces the effect file posteffectsgame.cfxb. Its source number differs, so the game throws away every compiled shader of
 the effect and compiles the original ones again. Only the row of our own shader gets the number of the mod: ours is accepted, the
-rain shaders are still compiled from the file of the mod. The pak has to come after ours in Data/pak.cfg."""
+rain shaders are still compiled from the file of the mod. The game has to open this pak after ours, so it is the next part."""
 import os, struct, sys, zipfile, zlib
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f'{W}/toolchain'); import build
 RAIN = 0xFA9F10B3

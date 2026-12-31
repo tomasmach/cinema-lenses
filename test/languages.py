@@ -7,8 +7,8 @@ sys.dont_write_bytecode=True; sys.path[:0]=[L+'/tools']
 import fonts,languages,place
 ENGLISH=json.load(open(L+'/mod/out/texts.json')); LUA=open(L+'/mod/out/cinema_lenses.lua').read()
 #: Names that stay as they are, and Latin words a text in another script may hold besides them.
-NAMES=['CinemaLenses-INSTALL.bat','Cinema Lenses','DZO','Arcana','X-Tract','Helios','Petzval','Star Trek']
-LATIN={'Esc','Shift','Ctrl','Delete','Space','zip','Teal','Orange','teal','orange','Split','tone','Bleach','bypass','Sci','fi','SF','Bokeh','bokeh','Swirly','swirly','Flares','flares','EV'}
+NAMES=['cinema_lenses','Mods','Engine','Cinema Lenses','DZO','Arcana','X-Tract','Helios','Petzval','Star Trek']
+LATIN={'MOD','Esc','Shift','Ctrl','Delete','Space','zip','Teal','Orange','teal','orange','Split','tone','Bleach','bypass','Sci','fi','SF','Bokeh','bokeh','Swirly','swirly','Flares','flares','EV'}
 CYRILLIC,EASTERN={'Russian','Ukrainian'},{'Chineses','Chineset','Japanese','Korean'}
 #: Letters that are keys in the texts. Others stand alone as words, as the article does in English.
 KEYS='QERTXHCFO'

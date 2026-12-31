@@ -1,6 +1,14 @@
 CINEMA LENSES - CHANGELOG
 
 1.8.1
+- Installing by hand is simpler: you copy the folders Mods and Engine and delete the shader cache once.
+  There is no line to add to Data\pak.cfg any more. You do not have to run any file.
+- After you verify the game files in Steam there is no line of this mod to put back. With Rain
+  Lighting Fix you have to put back the line of that mod, see UPDATE in the guide.
+- The guide shows how to install, update and remove the mod by hand, also with Rain Lighting Fix, and
+  gives the reason for every step.
+- INSTALL.bat and UNINSTALL.bat are still there as an optional shortcut. You can read them in Notepad.
+- If you have version 1.8.0 or older, read UPDATE in the guide: two old files have to go.
 - The menu, the hints of the keys and the messages on the screen are in every language the game has:
   Chinese (simplified and traditional), Czech, English, French, German, Italian, Japanese, Korean,
   Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian and Vietnamese. The mod takes the one set

@@ -1,32 +1,58 @@
 @echo off
+rem Cinema Lenses: optional helper for the installation. You do not need it, the manual shows the same by hand.
+rem You can read all of it here. It only works with files in this game folder and deletes the shader cache of the
+rem game, which the game builds again. It downloads nothing, asks for no administrator rights, does not write to
+rem the registry and never touches your saves.
 setlocal
 cd /d "%~dp0"
+
+rem 1. Is this the game folder, and is the mod extracted here?
 if not exist "Data\pak.cfg" goto wrong
-if not exist "Engine\cinema_lenses_shaders.pak" goto wrong
+if not exist "Engine\IPL_ShadersBin-part0.pak" goto wrong
 if not exist "Mods\cinema_lenses\mod.manifest" goto wrong
+
+rem 2. Stop when the game is running, its files must not change then.
 tasklist /fi "imagename eq KingdomCome.exe" 2>nul | find /i "KingdomCome.exe" >nul && goto running
-call :check "Data\pak.cfg" && goto done
-set "WITHRAIN=%RAIN%"
-set "PRESENT=%MAIN%"
-set "APPEND=1"
-if defined MAIN if not defined LAST set "APPEND="
-if defined EXTRA set "APPEND="
-if defined BAD set "APPEND="
-if not defined APPEND set "PRESENT="
+
+rem 3. Clean up after version 1.8.0 or older: its lines in Data\pak.cfg, its backup of that file and its two files.
+rem    New versions do not need any line in pak.cfg.
+call :listed "Data\pak.cfg" || goto oldfiles
 attrib -r "Data\pak.cfg"
-if defined MAIN goto build
-if exist "Data\pak.cfg.before_cinema_lenses" attrib -r "Data\pak.cfg.before_cinema_lenses"
-copy /y "Data\pak.cfg" "Data\pak.cfg.before_cinema_lenses" >nul || goto denied
-:build
-call :compose || call :compose newline || goto denied
+if exist "Data\pak.cfg.new" del /f /q "Data\pak.cfg.new"
+call :others || goto denied
 move /y "Data\pak.cfg.new" "Data\pak.cfg" >nul || goto denied
-call :check "Data\pak.cfg" || goto denied
-:done
+call :listed "Data\pak.cfg" && goto denied
+:oldfiles
+if exist "Data\pak.cfg.before_cinema_lenses" del /f /q "Data\pak.cfg.before_cinema_lenses"
+if exist "Engine\cinema_lenses_shaders.pak" del /f /q "Engine\cinema_lenses_shaders.pak"
+if exist "Engine\cinema_lenses_rain.pak" del /f /q "Engine\cinema_lenses_rain.pak"
+if exist "Engine\cinema_lenses_shaders.pak" goto denied
+if exist "Engine\cinema_lenses_rain.pak" goto denied
+
+rem 4. The mod RainLightingFix needs one more small file. Copy it when pak.cfg lists that mod, remove it when not.
+set "RAIN="
+for /f "usebackq tokens=1" %%P in ("Data\pak.cfg") do for /f "delims=!" %%R in ("%%~P") do if /i "%%~nxR"=="RainLightingFix.pak" if exist "%%~R" set "RAIN=1"
+if defined RAIN goto rain
+if not exist "Engine\IPL_ShadersBin-part1.pak" goto order
+del /f /q "Engine\IPL_ShadersBin-part1.pak"
+if exist "Engine\IPL_ShadersBin-part1.pak" goto denied
+goto order
+:rain
+if not exist "CinemaLenses-RainLightingFix\IPL_ShadersBin-part1.pak" goto wrong
+if exist "Engine\IPL_ShadersBin-part1.pak" attrib -r "Engine\IPL_ShadersBin-part1.pak"
+copy /y "CinemaLenses-RainLightingFix\IPL_ShadersBin-part1.pak" "Engine\IPL_ShadersBin-part1.pak" >nul || goto denied
+
+rem 5. Mods\mod_order.txt is optional. When it exists, the game loads only the mods listed there, so add one line.
+:order
 if not exist "Mods\mod_order.txt" goto cache
 findstr /i /l /c:"cinema_lenses" "Mods\mod_order.txt" >nul && goto cache
 attrib -r "Mods\mod_order.txt"
 (echo.&echo cinema_lenses)>>"Mods\mod_order.txt"
 findstr /i /l /c:"cinema_lenses" "Mods\mod_order.txt" >nul || goto denied
+
+rem 6. Delete the folder Saved Games\kingdomcome2\shaders\cache. It holds nothing but shaders the game has compiled
+rem    for itself. The game prefers them to a mod, so they could hide the lenses. The saves are in another folder.
+rem    The registry is only read here, to find out where Saved Games is.
 :cache
 set "SAVED="
 for /f "tokens=2,*" %%a in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v "{4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4}" 2^>nul ^| find "REG_"') do call set "SAVED=%%b"
@@ -42,6 +68,8 @@ echo   The first start takes a few minutes longer, the game prepares its shaders
 echo.
 pause
 exit /b 0
+
+rem Messages for everything that can go wrong.
 :running
 echo.
 echo   Nejdriv vypni hru a pak me spust znovu.
@@ -67,8 +95,8 @@ pause
 exit /b 1
 :wrong
 echo.
-echo   Tenhle soubor musi lezet ve slozce hry (vedle slozek Bin, Data a Engine).
-echo   This file must be in the game folder (next to Bin, Data and Engine).
+echo   Tenhle soubor musi lezet ve slozce hry (vedle slozek Bin, Data a Engine) i se vsim ostatnim ze zipu.
+echo   This file must be in the game folder (next to Bin, Data and Engine), with everything else from the zip.
 echo.
 pause
 exit /b 1
@@ -81,45 +109,17 @@ echo   The game folder is not writable. Right-click and run as administrator.
 echo.
 pause
 exit /b 1
-:check
-set "RAIN="
-set "MAIN="
-set "EXTRA="
-set "LAST="
-set "BAD="
-for /f "usebackq tokens=1" %%P in (%1) do (
-for /f "delims=!" %%R in ("%%~P") do if /i "%%~nxR"=="RainLightingFix.pak" if exist "%%~R" (
-set "RAIN=1"
-if defined MAIN set "BAD=1"
-)
-if /i "%%~P"=="engine\cinema_lenses_rain.pak" if defined LAST (set "EXTRA=1") else set "BAD=1"
-set "LAST="
-if /i "%%~P"=="engine\cinema_lenses_shaders.pak" (
-if defined MAIN set "BAD=1"
-set "MAIN=1"
-set "LAST=1"
-)
-)
-if not exist "Engine\cinema_lenses_rain.pak" set "RAIN="
-if not defined MAIN exit /b 1
-if defined BAD exit /b 1
-if defined RAIN if not defined EXTRA exit /b 1
-if defined EXTRA if not defined RAIN exit /b 1
-exit /b 0
-:compose
-if exist "Data\pak.cfg.new" del /f /q "Data\pak.cfg.new"
-if defined APPEND (copy /y "Data\pak.cfg" "Data\pak.cfg.new" >nul || exit /b 1) else (call :others || exit /b 1)
-if "%~1"=="newline" (echo.)>>"Data\pak.cfg.new"
-if not defined PRESENT (echo engine\cinema_lenses_shaders.pak)>>"Data\pak.cfg.new"
-if defined WITHRAIN (echo engine\cinema_lenses_rain.pak)>>"Data\pak.cfg.new"
-call :check "Data\pak.cfg.new" || exit /b 1
-exit /b 0
+
+rem Is one of the two lines of version 1.8.0 or older in this file?
 :listed
 for /f "usebackq tokens=1" %%P in (%1) do (
 if /i "%%~P"=="engine\cinema_lenses_shaders.pak" exit /b 0
 if /i "%%~P"=="engine\cinema_lenses_rain.pak" exit /b 0
 )
 exit /b 1
+
+rem Writes Data\pak.cfg.new: all lines of pak.cfg except those two. The long way below is for a file with unusual line ends.
+rem The result only counts when the lines of the game itself are still in it.
 :others
 findstr /v /i /r /c:"^ *engine.cinema_lenses_shaders.pak" /c:"^ *engine.cinema_lenses_rain.pak" "Data\pak.cfg" >"Data\pak.cfg.new" 2>nul
 call :complete && exit /b 0

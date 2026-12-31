@@ -31,25 +31,24 @@ Cinema Lenses puts film lenses into the photo mode, cutscenes and dialogues of K
 [/list]
 
 [size=4][b]Installation[/b][/size]
-Install it by hand. A mod manager will not do all of these steps.
+You copy two folders and delete one. You run nothing and you edit no game file. Install it by hand, a mod manager may not handle the Engine folder.
 [list=1]
 [*]Close the game and open its folder. In Steam: right-click the game > Manage > Browse local files.
-[*]Extract the zip right into that folder, next to Bin, Data and Engine.
-[*]Open Data\pak.cfg in Notepad and add this line at the very end:
-[code]engine\cinema_lenses_shaders.pak[/code]
-If you use Rain Lighting Fix, add a second line right below it:
-[code]engine\cinema_lenses_rain.pak[/code]
-[*]If you have the file Mods\mod_order.txt, add the line cinema_lenses to it.
-[*]Open the folder Saved Games in your Windows user folder and delete kingdomcome2\shaders\cache. Leave the folder saves alone.
-[*]Start the game. The first start takes a few minutes longer. Then press F1 for photo mode and M for the menu.
+[*]Copy the folders Mods and Engine from the zip into it, next to Bin and Data. If Windows asks to merge folders, agree.
+[*]Only if you already have the file Mods\mod_order.txt: add the line cinema_lenses to it. The game loads only the mods written there. If you do not have the file, do not create it.
+[*]Delete the shader cache: open the folder Saved Games in your Windows user folder and delete kingdomcome2\shaders\cache. The game prefers what it has stored there, so the lenses might not show. It builds the folder again. Leave the folder saves alone.
+[*]Only if you use Rain Lighting Fix: copy IPL_ShadersBin-part1.pak from the folder CinemaLenses-RainLightingFix in the zip into Engine.
+[*]Start the game. The first start takes a few minutes longer. Press F1 for photo mode and M for the menu.
 [/list]
-The zip also has CinemaLenses-INSTALL.bat, which does steps 3 to 5 for you. You do not have to use it. It is a plain text file, so you can open it in Notepad and read it first.
+[b]Prefer a shortcut?[/b] The zip also has CinemaLenses-INSTALL.bat. Extract the whole zip into the game folder and it does the rest for you. You do not need it. It is a plain text file with comments, so you can open it in Notepad and read it first.
 
-[b]Update:[/b] extract the new zip over the old version and delete the shaders\cache folder again. After a game update, or after verifying the files in Steam, check that the lines in Data\pak.cfg are still there and delete the folder too.
+[b]Update:[/b] close the game and copy both folders from the new zip over the old ones, and the Rain Lighting Fix file too if you use it. You do not have to delete the shaders\cache folder again. After a game update or after verifying the files in Steam there is nothing to repeat for this mod. If it is gone, copy the folders again. Only with Rain Lighting Fix: Steam removes the line of that mod from Data\pak.cfg. Add it again as its own guide says and delete the shaders\cache folder, or our windows stop working. If you have version 1.8.0 or older, read UPDATE in CinemaLenses-README.txt first, two old files have to go.
 
-[b]Rain Lighting Fix later:[/b] if you add it after this mod, add the second line and keep both our lines below the line of that mod. If you remove it, remove our second line. Then delete the shaders\cache folder.
+[b]Rain Lighting Fix later:[/b] if you add it after this mod, copy its file (step 5) and delete the shaders\cache folder again. If you update it, delete the shaders\cache folder and try a window in photo mode. If you remove it, delete Engine\IPL_ShadersBin-part1.pak and the shaders\cache folder.
 
-[b]Uninstall:[/b] remove the lines from Data\pak.cfg and Mods\mod_order.txt, then delete Engine\cinema_lenses_shaders.pak, Engine\cinema_lenses_rain.pak and the folder Mods\cinema_lenses. CinemaLenses-UNINSTALL.bat does the same.
+[b]Lenses or windows do not show?[/b] Close the game and delete the shaders\cache folder again.
+
+[b]Uninstall:[/b] close the game, then delete the folder Mods\cinema_lenses and the files Engine\IPL_ShadersBin-part0.pak and Engine\IPL_ShadersBin-part1.pak. If you added the line to Mods\mod_order.txt, remove it. CinemaLenses-UNINSTALL.bat does this for you.
 
 [size=4][b]Keys[/b][/size]
 [list]
@@ -82,7 +81,7 @@ E takes the photo, but only while the menu is closed or hidden. Everything else 
 [/list]
 
 [size=4][b]What has been tested[/b][/size]
-Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test. Version 1.8.1 has the same lenses, menu and controls. Earlier versions have been used on Windows with an NVIDIA card. I do not have a confirmed result from Windows for this version yet, and some things are not tested at all: long story cutscenes and skipping them, HDR, and loading a save or quitting to the main menu while a scene is frozen. If something looks wrong, tell me your version of the mod, your graphics card and what you did.
+Version 1.8.0 was tested in game 1.5.6 on Linux (Proton) with an AMD card: photo mode, dialogues, short cutscenes, the frozen scene and playing afterwards, also together with Rain Lighting Fix, although it did not rain during that test. Version 1.8.1 has the same lenses, menu and controls and a simpler installation. I tried that one in photo mode on the same PC, installed by hand, with and without Rain Lighting Fix. Earlier versions have been used on Windows with an NVIDIA card. I do not have a confirmed result from Windows for this version yet, and some things are not tested at all: long story cutscenes and skipping them, HDR, and loading a save or quitting to the main menu while a scene is frozen. If something looks wrong, tell me your version of the mod, your graphics card and what you did.
 
 [size=4][b]AI disclosure[/b][/size]
 All of the code in this mod was written by AI: the shaders, the scripts, the menu and the texts in it. The guide and this page were written with AI too. People decided what the mod should do and how it should look. The pictures on this page are real screenshots from the game, none of them are generated by AI.
