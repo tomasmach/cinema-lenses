@@ -189,8 +189,10 @@ V menu: Q a E mění záložku, R vrátí otevřenou záložku, T vrátí všech
 
 ## Instalace a aktualizace
 
-- Hlavní cesta je ruční: do složky hry se zkopírují složky `Mods` a `Engine` a smaže se cache shaderů v Uložených hrách. Nic se nespouští a nic v souborech hry se neupravuje. Důvod: na Nexusu mod stahují cizí lidé a spouštět `.bat` od neznámého autora se bojí.
-- `INSTALL.bat` a `UNINSTALL.bat` jsou dobrovolná zkratka se stejným výsledkem a s anglickými komentáři. Hlídá to `test/install.sh`.
+- Hráč má dvě rovnocenné možnosti se stejným výsledkem, hlídá to `test/install.sh`. Návody i stránka pro Nexus je uvádějí hned na začátku a v tomhle pořadí:
+  - A, jednoduchá: rozbalit celý zip do složky hry a spustit `CinemaLenses-INSTALL.bat`.
+  - B, ruční: zkopírovat složky `Mods` a `Engine` a smazat cache shaderů. Pro toho, kdo nechce spouštět soubor od neznámého autora. Nic se nespouští, žádný soubor hry se neupravuje a u každého kroku je důvod.
+- `.bat` zůstávají v hlavním zipu, rozhodl Mach. Mají anglické komentáře a návod říká, že si je každý může předem přečíst. Hráče nepřemlouváme a návod, jak vypnout ochranu Windows, tam nepatří. Jestli Windows u staženého `.bat` ukáže varování, jsme neověřili, texty o tom proto mlčí.
 - Jen přes složku `Mods` to nejde, shadery musí ležet v `Engine`. Zbylé podmíněné kroky odstranit nejde: `mod_order.txt` vybírá mody a RainLightingFix potřebuje jiné číslo v tabulce shaderů než hra bez něj.
 - Zkompilovaná kopie shaderů ve složce Uložené hry má přednost před modem, proto se při instalaci maže, taky po verzi 1.8.0 a starší a po změně RainLightingFix. První start hry je pak delší. Složky `saves` se nikdo nedotkne. INSTALL ji smaže pokaždé.
 - Po verzi 1.8.0 a starší musí pryč `Engine/cinema_lenses_shaders.pak` a `cinema_lenses_rain.pak`, jinak vyhrají staré objektivy. Mod to po startu ohlásí jako jinou verzi.
@@ -260,7 +262,7 @@ Seřazeno podle důležitosti.
 Mazi posílá krátké klipy ze streamu, na kterých mluví, nebo pár vět bez diakritiky. Mach je přepošle, někdy se svým výkladem. Hraje česky na širokém monitoru 21:9 a na Windows.
 
 Postup u nové připomínky:
-1. Zjisti verzi modu a jestli zkopíroval `Mods` i `Engine`, u přechodu z 1.8.0 i jestli smazal staré soubory. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
+1. Zjisti verzi modu a jestli instaloval přes `INSTALL.bat` a co mu napsal, nebo ručně a zkopíroval `Mods` i `Engine`. U přechodu z 1.8.0 i jestli smazal staré soubory. Několikrát šlo o hlášení ze starší verze, než se zrovna řešila.
 2. Projdi klip po snímcích: která záložka je otevřená, jaká čísla mají řádky, jaký je objektiv a stav, jestli je to fotomód, běžící scéna nebo F3.
 3. Přepis řeči ber s rezervou. Z viněty udělal "Minitace", ze swirly "svrly". Důležitá slova si ověř podle obrazu.
 4. Odděl, co řekl Mazi, od Machova odhadu příčiny. Pozorování bývá přesné, odhad ne vždy.

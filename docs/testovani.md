@@ -14,6 +14,7 @@ V počítači: `python3`, `uv`, `lua5.1`, `luac5.1`, `luajit`, `wine`, `java`, `
 | `movies/` | přehrávač Ruffle a filmy hry pro zobrazení menu |
 | `mods/` | RainLightingFix |
 | `releases/` | všechny vydané zipy od 1.2.2 a ukázkové obrázky |
+| `zkusebni/` | nevydané zipy na vyzkoušení, postavené z main |
 | `run/` | zámek testovací hry, logy, dočasné věci |
 
 Stavba čte z testovací kopie i texty, menu a seznam počasí hry. Bez dat se mod postavit nedá.
@@ -36,7 +37,7 @@ Od nejlevnější. Každá chytá jiné chyby a žádná nenahradí tu další.
 | `languages` | každý text ve všech 16 jazycích: nic nechybí, nezůstalo anglicky ani ze staré angličtiny, klávesy a čísla sedí, písmo hry má všechny znaky a text se vejde. `WIDE=1` vypíše zúžené texty. |
 | `repairs` | chyby nalezené při poslední kontrole 1.8.0, i zaseknutí na konci lekce |
 
-`test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle kroků v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. `test/run.sh` ho nepouští, před vydáním ho pusť zvlášť. Když změníš kroky v návodu, změň i `by_hand` v testu.
+`test/install.sh` nainstaluje postavený zip do malých napodobenin složky hry, jednou přes `INSTALL.bat` ve wine a jednou ručně podle možnosti B v návodu, a porovná výsledek. Patnáct případů, asi půl minuty. `test/run.sh` ho nepouští, před vydáním ho pusť zvlášť. Když změníš kroky v návodu, změň i `by_hand` v testu.
 
 Simulace neví, co udělá engine. Zaseknutí na konci lekce v ní nikdo neviděl, dokud ho neukázala skutečná hra. `random` se 400 kroky padá u semínek 5 a 42 už ve verzi 1.7.0, výchozí počet kroků je v pořádku.
 
