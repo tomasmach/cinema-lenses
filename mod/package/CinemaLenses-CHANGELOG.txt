@@ -1,5 +1,8 @@
 CINEMA LENSES - CHANGELOG
 
+1.8.2
+- A photo with a lens takes about a tenth less work on the graphics card. The picture is the same.
+
 1.8.1
 - The mod works with a gamepad, Xbox and PlayStation. View and Menu together open photo mode as
   before and Menu opens the settings. In a running cutscene or dialogue X freezes the scene, LB

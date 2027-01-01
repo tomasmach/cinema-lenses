@@ -5,7 +5,7 @@ from movie import FILES as MOVIES
 from view import FILES as VIEWS
 import hands,languages,pad,panel,panelrows,place,weather
 W=place.ROOT
-ID='cinema_lenses'; VERSION='1.8.1'; OUT=f'{W}/mod/out/{ID}'
+ID='cinema_lenses'; VERSION='1.8.2'; OUT=f'{W}/mod/out/{ID}'
 T={ # key: (cs, en)
 'head_lens':('Kamera a objektiv','Camera and lens'),'lens':('Objektiv','Lens'),'focal':('Ohnisko','Focal length'),'tstop':('Clona','Aperture'),'focus':('Ostření','Focus'),'trim':('Doostření (blíž / dál)','Focus trim (near / far)'),'boost':('Intenzita rozostření','Blur intensity'),
 'head_bokeh':('Bokeh (střed = podle objektivu)','Bokeh (middle = from lens)'),'shape':('Tvar clony','Iris shape'),'squeeze':('Eliptičnost','Oval stretch'),'swirl':('Swirly bokeh','Swirly bokeh'),'edge':('Okraj (krém / bublina)','Disc edge (cream / bubble)'),

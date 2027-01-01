@@ -1176,6 +1176,16 @@ pixout CompositeDofPS(vtxOut IN)
 			CDOF_HDRDoF1, false,
 #endif
 			CDOF_HDRDoF1, CDOF_LCSamp, CDOF_PCSamp, PS_NearFarClipDist.y, depthOffset, IN.baseTC.xy, S.lens, S.frame, photo.glass);
+			uint anew = LensAnew(OUT.Color.rgb);
+			LensPhoto onTop = LensUnpackPhoto(codes ^ anew, asfloat(asuint(carried) ^ anew));
+			LensSetup T = LensMakeSetup(onTop, sceneSize, 1);
+			OUT.Color.rgb = LensOnGlass(OUT.Color.rgb,
+#if %_RT_SAMPLE2
+				CDOF_HDRDoF0, true,
+#else
+				CDOF_HDRDoF1, false,
+#endif
+				IN.baseTC.xy, T.lens, T.frame, onTop.glass);
 			return OUT;
 		}
 #if %_RT_SAMPLE2

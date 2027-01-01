@@ -1,5 +1,8 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
+1.8.2
+- Fotka s objektivem méně zatěžuje grafickou kartu, asi o desetinu. Obraz zůstal stejný.
+
 1.8.1
 - Mod jde ovládat ovladačem, Xbox i PlayStation. View a Menu zároveň otevřou fotomód jako dosud
   a Menu otevře nastavení. V běžícím filmečku nebo rozhovoru X zastaví scénu, LB přepíná

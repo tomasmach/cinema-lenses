@@ -276,6 +276,27 @@ Milisekundy v harnessu, 3440x1440, stejná karta, vedle běžela hra, takže pla
 
 Ve fotce 1.7.0 stojí sběr 19,2 ms, složení 14,9 a první průchod 7,9. Halation na 100 přidá kolem 3,9 ms, okno 0,1 až 0,2 ms, profil 0,16 až 0,25 ms. Běžící rozhovor, sonda a Windows změřené nejsou.
 
+Zrychlení 1.8.2 proti 1.8.1 (1. 1. 2027, harness, 3440x1440, RX 6800 XT, střídavé běhy na vytíženém počítači, nejnižší hodnota z pěti kol, hotový obraz bit po bitu stejný):
+
+| Výchozí fotka, flares vypnuté | 1.8.1 | 1.8.2 |
+|---|---|---|
+| `A11_depth`, Arcana 45, ostření 8 m | 27,3 | 22,6 |
+| `B04_stable`, Arcana 75, ostření 4,8 m | 24,6 | 22,2 |
+| `B22_pair`, Arcana 45, ostření 1,9 m | 24,0 | 21,5 |
+| `B12_candle`, Arcana 75, ostření 1,3 m | 36,3 | 32,4 |
+| `TREE`, Arcana 45, ostření 6 m | 21,3 | 18,0 |
+
+Ve hře změřené není. Při hraní stojí vypnutý mod 0,04 ms navíc v posledním průchodu, tam není co získat.
+
+Co o rychlosti víme (harness, AMD):
+- Složení fotky potřebuje víc než 256 registrů a zbytek odkládá do paměti, 12 odložených navíc stálo při pokusu asi 1 ms v celém obraze. Statistiku vypíše `RADV_DEBUG=shaderstats,nocache`. Proto `LensRimAt` nemá pole poloměrů a flares si nastavení rozbalují znovu až po smyčce (`LensAnew`).
+- Sběr brzdí počítání tvaru clony, ne čtení textury. Čtyři vzorky najednou ho o 30 % zpomalily.
+- Hledání lamp je pár bodů s obrovskou smyčkou, na které čeká celý průchod. Musí číst i počítat po osmi (`LensPlainRow`). `LensFindLamp` je ve fotce potřeba jen pro slunce, v tmavém obraze proto hned končí.
+- Číst obrys po řádcích nebo `LensLayerBetween` po čtyřech zabere víc registrů a složení zpomalí o 1 ms.
+- Pořadí násobení mění poslední bit. Shodu rozbilo i vynechané `near` v druhé smyčce `LensRimAt` a zkrácený výraz pro kruhy v disku, proto jsou napsané takhle.
+- Tři vzorky aberace místo pěti ušetří 2 ms, ale obrysy stromů se změní až o 83 stupňů z 255. Nebrat.
+- Nejvýš 400 vzorků sběru místo 640 ušetří u svíček zblízka 7 ms z 32, jinde nic. O víc než 2 stupně se tam změní 0,19 % bodů. Nezapnuto, čeká na rozhodnutí.
+
 Velká pole v kódu fotky přetekla registry karty a zpomalila i běžící scény, protože jde o tentýž shader. Větev pro scény proto drž oddělenou přes `[branch]` a po větší změně změř obě kvality (`check_cost.py`, přepínač `--game`). Méně vzorků ve sběru bylo na obraze vidět.
 
 ## Co se zkoušelo a nevracet bez nového nápadu
