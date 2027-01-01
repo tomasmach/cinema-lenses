@@ -242,6 +242,7 @@ Dokazuje shodu dvou buildů bit po bitu, správnost balení, tvar disků, bliká
 | `flares_sheet.py`, `ghosts_sheet.py`, `windows.py` | přehledy flares, odlesků a oken |
 | `check_swirl.py`, `check_sheet.py`, `petz.py` | tvar disků podle posuvníku a objektivu |
 | `check_cost.py` | milisekundy po průchodech, střídavé běhy |
+| `speed.py` | totéž s `--direct` jako ve hře, k tomu rozdíl obrazu proti vydané verzi a výřez nejhoršího místa |
 
 Skripty se pouští přes `shaders/harness/run.sh`. Srovnávací berou vydanou verzi, kterou postaví `shaders/baseline.sh v1.8.0`. Scény, překladače a vydané buildy leží mimo repozitář ve složce z proměnné `CINEMA_LENSES_DATA` (viz `tools/place.py`).
 
@@ -276,26 +277,32 @@ Milisekundy v harnessu, 3440x1440, stejná karta, vedle běžela hra, takže pla
 
 Ve fotce 1.7.0 stojí sběr 19,2 ms, složení 14,9 a první průchod 7,9. Halation na 100 přidá kolem 3,9 ms, okno 0,1 až 0,2 ms, profil 0,16 až 0,25 ms. Běžící rozhovor, sonda a Windows změřené nejsou.
 
-Zrychlení 1.8.2 proti 1.8.1 (1. 1. 2027, harness, 3440x1440, RX 6800 XT, střídavé běhy na vytíženém počítači, nejnižší hodnota z pěti kol, hotový obraz bit po bitu stejný):
+Zrychlení 1.8.2 proti 1.8.1, ve hře (1. 1. 2027, 3440x1440, RX 6800 XT, den, postava před stěnou, medián ze čtyř kol, samotná hra 14,4 ms):
 
-| Výchozí fotka, flares vypnuté | 1.8.1 | 1.8.2 |
-|---|---|---|
-| `A11_depth`, Arcana 45, ostření 8 m | 27,3 | 22,6 |
-| `B04_stable`, Arcana 75, ostření 4,8 m | 24,6 | 22,2 |
-| `B22_pair`, Arcana 45, ostření 1,9 m | 24,0 | 21,5 |
-| `B12_candle`, Arcana 75, ostření 1,3 m | 36,3 | 32,4 |
-| `TREE`, Arcana 45, ostření 6 m | 21,3 | 18,0 |
+| | 1.8.1 | 1.8.2 | cena modu |
+|---|---|---|---|
+| fotka, Arcana 45 | 25,2 | 35,8 | 25,3 na 13,5 ms, o 46 % méně |
+| totéž, flares a halation | 21,8 | 31,1 | 31,5 na 17,8 ms, o 44 % méně |
+| zastavený obraz po F3 | 36,6 | 42,9 | 12,9 na 8,9 ms, o 31 % méně |
 
-Ve hře změřené není. Při hraní stojí vypnutý mod 0,04 ms navíc v posledním průchodu, tam není co získat.
+Měření je z verze těsně před poslední úpravou (méně vzorků pro střední rozostření Arcan). Ta ubrala v harnessu další 1 až 2 ms u `B22_pair` a `B04_stable`, ve hře změřená není. Jednotlivá kola se liší až o 15 %. Při hraní stojí vypnutý mod 0,04 ms navíc v posledním průchodu, tam není co získat.
 
-Co o rychlosti víme (harness, AMD):
-- Složení fotky potřebuje víc než 256 registrů a zbytek odkládá do paměti, 12 odložených navíc stálo při pokusu asi 1 ms v celém obraze. Statistiku vypíše `RADV_DEBUG=shaderstats,nocache`. Proto `LensRimAt` nemá pole poloměrů a flares si nastavení rozbalují znovu až po smyčce (`LensAnew`).
-- Sběr brzdí počítání tvaru clony, ne čtení textury. Čtyři vzorky najednou ho o 30 % zpomalily.
-- Hledání lamp je pár bodů s obrovskou smyčkou, na které čeká celý průchod. Musí číst i počítat po osmi (`LensPlainRow`). `LensFindLamp` je ve fotce potřeba jen pro slunce, v tmavém obraze proto hned končí.
-- Číst obrys po řádcích nebo `LensLayerBetween` po čtyřech zabere víc registrů a složení zpomalí o 1 ms.
-- Pořadí násobení mění poslední bit. Shodu rozbilo i vynechané `near` v druhé smyčce `LensRimAt` a zkrácený výraz pro kruhy v disku, proto jsou napsané takhle.
-- Tři vzorky aberace místo pěti ušetří 2 ms, ale obrysy stromů se změní až o 83 stupňů z 255. Nebrat.
-- Nejvýš 400 vzorků sběru místo 640 ušetří u svíček zblízka 7 ms z 32, jinde nic. O víc než 2 stupně se tam změní 0,19 % bodů. Nezapnuto, čeká na rozhodnutí.
+Obraz fotky už s 1.8.1 není bit po bitu stejný, Mach to výměnou za rychlost dovolil, když rozdíl nebude vidět. Proti 1.8.1 se ve výchozí fotce změní o víc než 8 stupňů z 255 nejvýš 0,07 % bodů, hlavně na hranách. V místech s největším rozdílem není ve výřezech vedle sebe poznat, Mach ani Mazi to ale ještě neposoudili. Chvění stojícího obrazu (`blink.py base,next photo`) kleslo z 0,099 na 0,077 % bodů. Barevné profily a okna jsou stejné bit po bitu.
+
+Čím se to zrychlilo:
+- **Sběr po kolech.** Velké jádro se bere v pěti kolech a skončí, když se průměr nemění (`LENS_SETTLED`) nebo je okolí rovné. Šestnáct vzorků u středu musí být vždy v prvním kole, jinak se vedle ostrých věcí ztratí světlo.
+- **Čtveřice bodů.** Karta kreslí bloky 2x2. Kde je rozostření velké a stejné, dělí si čtyři body jedno jádro a sečtou je přes `ddx_fine` (`LensQuadSum`). O tom, jestli se to stane, musí rozhodnout celý blok stejně. Stejně se dělí halation a denní světlo.
+- **Druh okolí** (`LensKindOf`): kde je všechno ostré, rozmazané nebo měkké bez hrany, `LensComposite` neběží.
+- **Hrany:** barvy obou stran se hledají jednou ze středního vzorku (`LensRimSplit`), rovné plochy jdou zkratkou. Její síla se musí brát z rozsahu okolí, z jednoho bodu se listí chvělo.
+- **Práce navíc:** hledání slunce v tmavém obraze, lampy a záře při vypnutých flares a halation, světlo filmu v texelech, které nikdo nečte.
+
+Jak měřit: `shaders/harness/run.sh --direct speed.py NAME=SLOŽKA` dá milisekundy i rozdíl obrazu, přepínače `--flares`, `--scene`, `--moving`. Bez `--direct` překládá shadery wgpu a hlavně u složení lže: bral 314 registrů tam, kde ovladač sám jen 180. Skutečná úspora ve hře byla vždy větší než v harnessu. `halation` se v modifikátorech píše `flare=dict(halation=0)`, samotné `halation=0` se ignoruje.
+
+Co nepomohlo nebo kazilo obraz:
+- číst čtyři vzorky sběru najednou (o 30 % pomalejší), otáčet směr místo `sincos`, vnořená smyčka kol místo jedné ploché,
+- zkratky uvnitř a vně disku v `LensPupil`, kratší hledání druhu okolí pro jeden vzorek,
+- tři vzorky aberace místo pěti: ve hře jen o procento méně, ale v zastavené scéně se změní 13 % bodů listí,
+- jeden společný filtr pro měkké plochy i aberaci a pevný strop 400 vzorků: viditelně jiné hrany a květiny zblízka.
 
 Velká pole v kódu fotky přetekla registry karty a zpomalila i běžící scény, protože jde o tentýž shader. Větev pro scény proto drž oddělenou přes `[branch]` a po větší změně změř obě kvality (`check_cost.py`, přepínač `--game`). Méně vzorků ve sběru bylo na obraze vidět.
 

@@ -9,11 +9,12 @@ def look(yaw,pitch):
         y,p=t.ang(); dy=(yaw-y+180)%360-180; dp=pitch-p
         if abs(dy)<.15 and abs(dp)<.15: return
         mouse(-dy/.15,-dp/.15); time.sleep(.12)
+cap={c:lua(f"out(tostring(System.GetCVar('{c}')))")[-1] for c in ('sys_MaxFPS','r_VSync')}; lua("System.SetCVar('sys_MaxFPS',0) System.SetCVar('r_VSync',0)"); print('limits of the game switched off:',cap,flush=True)
 if photo(): out_()
 leave_talk(); t.free(); lua("player:SetWorldPos({x=2907.05,y=2921.46,z=106.4}) Calendar.SetWorldTime((math.floor(Calendar.GetWorldTime()/86400)+1)*86400+11*3600)"); time.sleep(9); look(28.9,-7.6); time.sleep(1); pic('fps_'+tag)
 if sys.argv[1]=='1': film_('still',3,lambda:None)
-for _ in range(2):
-    fr('playing'); into(); time.sleep(.6); cvs(lens=0); time.sleep(.6); fr('photo, no lens',3); cvs(lens=2,tstop=3,focal=0,flareOn=0,halation=0); time.sleep(.8); fr('photo, Arcana 45',3); cvs(flareOn=1,halation=100); time.sleep(.5); fr('photo, flares and halation',3); out_(); time.sleep(1)
+for _ in range(4):
+    fr('playing'); into(); time.sleep(.6); cvs(lens=0); time.sleep(.6); fr('photo, no lens',3); cvs(lens=2,tstop=3,focal=0,flareOn=0,halation=0); time.sleep(.8); pic('day_'+tag); fr('photo, Arcana 45',3); cvs(flareOn=1,halation=100); time.sleep(.5); fr('photo, flares and halation',3); out_(); time.sleep(1)
     key('F3',.1); time.sleep(.8); lua("local l=CinemaLenses.last l.lens=2 l.flareOn=0 l.halation=0 l.tstop=3"); time.sleep(.6); fr('F3, Arcana 45',3); key('F3',.1); time.sleep(.8)
 print(tag,r,flush=True)
 if len(sys.argv)>2:

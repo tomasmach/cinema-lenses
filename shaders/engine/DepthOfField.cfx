@@ -565,17 +565,25 @@ OutDownscaleDof DownscaleDofPS(vtxOutDownscaleDof IN)
 #if %_RT_SAMPLE2
 		int2 texel = (int2)IN.HPosition.xy;
 		OUT.LayerNear = layers.nearLayer;
+		float4 about = 0;
+		[branch] if (texel.y < LENS_LAMP_ROWS && S.lens.flare.strength > 0)
+			about = LensSelDaylight(DnScDoF_HDRTarg, DnScDoF_Depth, DnScDoF_HDRTargSamp, DnScDoF_DepthSamp, PS_NearFarClipDist.y, depthOffset, texel, S.frame.tone);
 		[branch] if (LensIsLampTexel(texel, sceneSize))
 			OUT.LayerNear = LensLampRows(DnScDoF_HDRTarg, DnScDoF_Depth, DnScDoF_HDRTargSamp, DnScDoF_DepthSamp,
-				PS_NearFarClipDist.y, depthOffset, texel, vDofParamsFocus1.z, S.lens, S.frame);
+				PS_NearFarClipDist.y, depthOffset, texel, vDofParamsFocus1.z, about, S.lens, S.frame);
 		[branch] if (LensBurstIsBorderTexel(texel, floor(sceneSize / ratio)))
-			OUT.LayerNear = LensBurstBorder(DnScDoF_HDRTarg, DnScDoF_Depth, DnScDoF_HDRTargSamp, DnScDoF_DepthSamp, PS_NearFarClipDist.y, depthOffset, texel, floor(sceneSize / ratio), S.lens, S.frame);
+			OUT.LayerNear = LensBurstBorder(DnScDoF_HDRTarg, DnScDoF_Depth, DnScDoF_HDRTargSamp, DnScDoF_DepthSamp, PS_NearFarClipDist.y, depthOffset, texel, floor(sceneSize / ratio), about, S.lens, S.frame);
 		float2 nearSize = floor(sceneSize / ratio);
 		[branch] if (LensIsGlowTexel(texel, nearSize))
-			OUT.LayerNear = LensGlowSource(DnScDoF_HDRTarg, DnScDoF_HDRTargSamp, texel, nearSize, S.frame);
+		{
+			[branch] if (S.lens.glow > 0)
+				OUT.LayerNear = LensGlowSource(DnScDoF_HDRTarg, DnScDoF_HDRTargSamp, texel, nearSize, S.frame);
+			else
+				OUT.LayerNear = 0;
+		}
 		else if (LensSelIsTexel(texel, nearSize))
 			OUT.LayerNear = LensSelCell(DnScDoF_HDRTarg, DnScDoF_Depth, DnScDoF_HDRTargSamp, DnScDoF_DepthSamp,
-				PS_NearFarClipDist.y, depthOffset, texel, nearSize, S.lens, S.frame);
+				PS_NearFarClipDist.y, depthOffset, texel, nearSize, about, S.lens, S.frame);
 #endif
 #if %_RT_SAMPLE3
 		OUT.LayerFar = layers.farLayer;
@@ -900,7 +908,12 @@ pixout_dof DofPS(vtxOut IN)
 		[branch] if (LensIsLampTexel(texel, layerSize))
 			OUT.LayerNear = LensSortLamps(DOF_HDRDoF0, texel, layerSize);
 		else if (LensIsGlowTexel(texel, layerSize))
-			OUT.LayerNear = LensGlowSpread(DOF_HDRDoF0, texel, layerSize);
+		{
+			[branch] if (S.lens.glow > 0)
+				OUT.LayerNear = LensGlowSpread(DOF_HDRDoF0, texel, layerSize);
+			else
+				OUT.LayerNear = 0;
+		}
 		else if (LensSelIsTexel(texel, layerSize))
 			OUT.LayerNear = LensSelJoin(DOF_HDRDoF0, texel, layerSize);
 		else
@@ -911,7 +924,7 @@ pixout_dof DofPS(vtxOut IN)
 #if %_RT_SAMPLE0
 		OUT.LayerFar = LensSmooth(DOF_HDRDoF1, DOF_LCSamp, IN.baseTC.xy, layerSize, DOF_HDRDoF1.SampleLevel(DOF_LCSamp, IN.baseTC.xy, 0).a * LENS_MAX_COC * layerSize.y, LensTapLimit(S.lens, S.frame), 0.5, S.lens);
 #if %_RT_SAMPLE2
-		[branch] if (S.lens.flare.halation > 0)
+		[branch] if (S.lens.flare.halation > 0 && LensFilmIsRead(texel, (int2)layerSize))
 			OUT.LayerFar = LensFilmStore(OUT.LayerFar, LensFilmAround(DOF_HDRDoF0, DOF_HDRDoF1, texel, (int2)layerSize));
 #endif
 #else
@@ -1189,11 +1202,12 @@ pixout CompositeDofPS(vtxOut IN)
 			return OUT;
 		}
 #if %_RT_SAMPLE2
-		float rim = LensFilmLight(CDOF_HDRDoF0, true, CDOF_HDRDoF1, IN.baseTC.xy, S.lens).y;
+		float rim = LensFilmLight(CDOF_HDRDoF0, true, CDOF_HDRDoF1, IN.baseTC.xy, (int2)(IN.baseTC.xy * sceneSize), S.lens).y;
 		float3 glow = LensStrayLight(CDOF_HDRDoF0, true, CDOF_HDRDoF1, CDOF_LCSamp, IN.baseTC.xy, rim, S.lens);
 #else
 		float3 glow = 0;
 #endif
+		LensRimSplit split = (LensRimSplit)0;
 		OUT.Color.rgb = LensComposite(cScene.rgb, CDOF_STarg, CDOF_Depth,
 #if %_RT_SAMPLE2
 			CDOF_HDRDoF0, true,
@@ -1201,7 +1215,13 @@ pixout CompositeDofPS(vtxOut IN)
 			CDOF_HDRDoF1, false,
 #endif
 			CDOF_HDRDoF1, CDOF_LCSamp, CDOF_PCSamp, PS_NearFarClipDist.y, depthOffset, IN.baseTC.xy, glow,
-			LensSharpFlameAt(CDOF_STarg, CDOF_Depth, CDOF_LCSamp, CDOF_PCSamp, PS_NearFarClipDist.y, depthOffset, IN.baseTC.xy, 0, S.lens, S.frame), S.lens, S.frame);
+			LensSharpFlameAt(CDOF_STarg, CDOF_Depth, CDOF_LCSamp, CDOF_PCSamp, PS_NearFarClipDist.y, depthOffset, IN.baseTC.xy, 0, S.lens, S.frame), LensFlameOver(CDOF_STarg, CDOF_Depth,
+#if %_RT_SAMPLE2
+			CDOF_HDRDoF0, true,
+#else
+			CDOF_HDRDoF1, false,
+#endif
+			CDOF_LCSamp, CDOF_PCSamp, PS_NearFarClipDist.y, depthOffset, IN.baseTC.xy, S.lens, S.frame), (LensSharpTap)0, split, S.lens, S.frame);
 		return OUT;
 	}
 

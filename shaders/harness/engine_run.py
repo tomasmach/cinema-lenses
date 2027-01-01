@@ -27,10 +27,20 @@ def dxc(args):
     if r.returncode: raise SystemExit(r.stderr[:3000])
     return r.stdout
 
+#: The driver compiles the shaders itself, as in the game. Otherwise wgpu translates them first, and that costs registers and time the game does not pay.
+#: Only for milliseconds (run.sh --direct): wgpu dropped the feature after 0.24.
+DIRECT = "DIRECT" in os.environ
+def module(d, path):
+    code = path.read_bytes()
+    if not DIRECT: return d.create_shader_module(code=code.replace(struct.pack("<II", 2 << 16 | 17, 55), b"", 1))
+    from wgpu.backends.wgpu_native import _api, lib, ffi
+    words = ffi.new("uint32_t[]", len(code) // 4); ffi.memmove(words, code, len(code)); s = ffi.new("WGPUShaderModuleDescriptorSpirV *"); s.label = _api.to_c_string_view(""); s.sourceSize = len(code) // 4; s.source = words
+    return _api.GPUShaderModule("", lib.wgpuDeviceCreateShaderModuleSpirV(d._internal, s), d)
+
 class Device:
     def __init__(self):
         ad = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
-        self.d = ad.request_device_sync(required_features=["float32-filterable", "timestamp-query"], required_limits={"max-bind-groups": 4})
+        self.d = ad.request_device_sync(required_features=["float32-filterable", "timestamp-query"] + ["spirv-shader-passthrough"] * DIRECT, required_limits={"max-bind-groups": 4})
         mk = lambda f: self.d.create_sampler(mag_filter=f, min_filter=f, address_mode_u="clamp-to-edge", address_mode_v="clamp-to-edge")
         self.lin, self.pt = mk("linear"), mk("nearest")
         self.black = self.tex(1, 1)
@@ -86,8 +96,8 @@ class Engine:
         groups.append([dict(binding=0, visibility=wgpu.ShaderStage.VERTEX, buffer={"type": "uniform"})] if k == "tile" else [])
         lay = [d.create_bind_group_layout(entries=g) for g in groups]
         fm = {"down": [F16, F16, RG16], "down_sr": [F16, F16, RG16], "down_35": [F16, F16, RG16], "gather": [F16, F16, RG16], "smooth": [F16, F16, RG16], "tile": [RG16]}.get(k, [F16])
-        vs = d.create_shader_module(code=(out / ("vst.spv" if k == "tile" else "vs.spv")).read_bytes())
-        ps = d.create_shader_module(code=(out / f"{k}.spv").read_bytes().replace(struct.pack("<II", 2 << 16 | 17, 55), b"", 1))
+        vs = module(d, out / ("vst.spv" if k == "tile" else "vs.spv"))
+        ps = module(d, out / f"{k}.spv")
         pipe = d.create_render_pipeline(layout=d.create_pipeline_layout(bind_group_layouts=lay), vertex={"module": vs, "entry_point": "main"},
             fragment={"module": ps, "entry_point": ENTRY[k], "targets": [{"format": x} for x in fm]}, primitive={"topology": "triangle-list"})
         return dict(pipe=pipe, lay=lay, tex=tex, smp=smp, members=members, size=size, space=int(cb.group(1)) if cb else None, view=view, fm=fm)
