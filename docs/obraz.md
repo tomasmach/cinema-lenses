@@ -290,10 +290,11 @@ Měření je z verze těsně před poslední úpravou (méně vzorků pro střed
 Obraz fotky už s 1.8.1 není bit po bitu stejný, Mach to výměnou za rychlost dovolil, když rozdíl nebude vidět. Proti 1.8.1 se ve výchozí fotce změní o víc než 8 stupňů z 255 nejvýš 0,07 % bodů, hlavně na hranách. V místech s největším rozdílem není ve výřezech vedle sebe poznat, Mach ani Mazi to ale ještě neposoudili. Chvění stojícího obrazu (`blink.py base,next photo`) kleslo z 0,099 na 0,077 % bodů. Barevné profily a okna jsou stejné bit po bitu.
 
 Čím se to zrychlilo:
-- **Sběr po kolech.** Velké jádro se bere v pěti kolech a skončí, když se průměr nemění (`LENS_SETTLED`) nebo je okolí rovné. Šestnáct vzorků u středu musí být vždy v prvním kole, jinak se vedle ostrých věcí ztratí světlo.
+- **Sběr po kolech.** Velké jádro se bere ve čtyřech až pěti kolech a skončí, když se průměr nemění (`LENS_SETTLED`) nebo je okolí rovné. Šestnáct vzorků u středu musí být vždy v prvním kole, jinak se vedle ostrých věcí ztratí světlo.
 - **Čtveřice bodů.** Karta kreslí bloky 2x2. Kde je rozostření velké a stejné, dělí si čtyři body jedno jádro a sečtou je přes `ddx_fine` (`LensQuadSum`). O tom, jestli se to stane, musí rozhodnout celý blok stejně. Stejně se dělí halation a denní světlo.
 - **Druh okolí** (`LensKindOf`): kde je všechno ostré, rozmazané nebo měkké bez hrany, `LensComposite` neběží.
 - **Hrany:** barvy obou stran se hledají jednou ze středního vzorku (`LensRimSplit`), rovné plochy jdou zkratkou. Její síla se musí brát z rozsahu okolí, z jednoho bodu se listí chvělo.
+- **Méně vzorků, kde to není vidět:** Arcany od středního rozostření 1,1 místo 1,8 vzorku na bod (`LensTaps`), pozadí za hranou 160 místo 640 a víc (`LensWithBehind`), výplň za popředím 16 směrů místo 24 (`LensFillHidden`). Popředí má dál 520: stejné číslo čeká i první průchod a vyhlazení.
 - **Práce navíc:** hledání slunce v tmavém obraze, lampy a záře při vypnutých flares a halation, světlo filmu v texelech, které nikdo nečte.
 
 Jak měřit: `shaders/harness/run.sh --direct speed.py NAME=SLOŽKA` dá milisekundy i rozdíl obrazu, přepínače `--flares`, `--scene`, `--moving`. Bez `--direct` překládá shadery wgpu a hlavně u složení lže: bral 314 registrů tam, kde ovladač sám jen 180. Skutečná úspora ve hře byla vždy větší než v harnessu. `halation` se v modifikátorech píše `flare=dict(halation=0)`, samotné `halation=0` se ignoruje.
@@ -304,7 +305,7 @@ Co nepomohlo nebo kazilo obraz:
 - tři vzorky aberace místo pěti: ve hře jen o procento méně, ale v zastavené scéně se změní 13 % bodů listí,
 - jeden společný filtr pro měkké plochy i aberaci a pevný strop 400 vzorků: viditelně jiné hrany a květiny zblízka.
 
-Velká pole v kódu fotky přetekla registry karty a zpomalila i běžící scény, protože jde o tentýž shader. Větev pro scény proto drž oddělenou přes `[branch]` a po větší změně změř obě kvality (`check_cost.py`, přepínač `--game`). Méně vzorků ve sběru bylo na obraze vidět.
+Velká pole v kódu fotky přetekla registry karty a zpomalila i běžící scény, protože jde o tentýž shader. Větev pro scény proto drž oddělenou přes `[branch]` a po větší změně změř obě kvality (`check_cost.py`, přepínač `--game`). Méně vzorků pro celý sběr bylo na obraze vidět, hlavně u disků s výrazným okrajem.
 
 ## Co se zkoušelo a nevracet bez nového nápadu
 

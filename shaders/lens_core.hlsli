@@ -4104,7 +4104,7 @@ float4 LensGatherNearRange(Texture2D<float4> nearTex, SamplerState pointClamp, f
 	float reach = min(widest * max(1.1, 1 + LensAxial(widest, L)), largest);
 	S = LensPupilFor(reach, reach, -1, S);
 
-	int taps = LensPupilTaps(reach * maxTexels, S.extent, F.isMoving ? 110 : 320, S);
+	int taps = LensPupilTaps(reach * maxTexels, S.extent, F.isMoving ? 110 : 520, S);
 	float spacing = sqrt(LENS_PI * S.extent.x * S.extent.y / taps);
 	float2 extent = S.extent + 0.5 * spacing;
 	S.columns = LensPupilColumns(taps, extent, S);
