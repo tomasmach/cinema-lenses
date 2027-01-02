@@ -1,73 +1,68 @@
 # Cinema Lenses
 
-Cinema Lenses je mod do Kingdom Come: Deliverance II, který dává fotomodu, rozhovorům a filmečkům skutečné filmové objektivy: rozostření, soudek, flares, halation, power windows, barevné profily a makro sondu. Vznikl pro streamera **Maziho** (profesionální kameraman, vlastní objektivy DZO, hraje česky na 21:9 a Windows s NVIDIA). Hráč dostane zip, rozbalí ho do složky hry a spustí instalaci. Poslední vydaná verze je 1.8.1, hra 1.5.6.
+A mod for Kingdom Come: Deliverance II that gives photo mode, dialogues and cutscenes real film lenses. Players extract a zip into the game folder and run the installer, or copy two folders by hand. Latest release 1.8.1, game 1.5.6.
 
-Tenhle soubor říká, jak se tady mění věci. Podrobnosti jsou v `docs/` a jsou drahé: každá věta v nich stála chybu ve hře. Než sáhneš na některou oblast, přečti si její část.
+Before you change something, read its doc. Almost every sentence there cost a bug in the game.
 
-| Co měníš | Přečti |
+| You change | Read |
 |---|---|
-| cokoliv, co hráč uvidí nebo zmáčkne; nová připomínka od Maziho | `docs/chovani.md`: co mod dělá a proč, otevřené body, odmítnutá přání, slovník Maziho |
-| skripty, klávesy, menu, kamera, lidé, počasí | `docs/hra.md`: jak se chová hra, čím ji shodíš |
-| obraz, objektivy, flares, barvy, výkon | `docs/obraz.md`: jak vzniká obraz, co se zkoušelo a nevracet |
-| zkoušení, testovací hra, vydání | `docs/testovani.md` |
-| formát shaderů hry | `toolchain/README.md` |
+| anything the player sees or presses, or you got feedback | `docs/behaviour.md` |
+| scripts, keys, menu, camera, people, weather | `docs/game.md` |
+| image, lenses, flares, colours, performance | `docs/image.md` |
+| tests, the test game, a release | `docs/testing.md` |
+| the shader format of the game | `toolchain/README.md` |
 
-## Co nikdy neobětujeme
+## Never give these up
 
-1. **Hra zůstane nedotčená.** Při hraní mod nekreslí nic. Po fotomodu, F3 i rozhovoru se vrátí každá hodnota, kterou změnil (rychlost, myš, úhel, počasí, zvuk, čas), i když hráč odejde uprostřed něčeho. Do uložených pozic nejde nic.
-2. **F3 nezmění obraz.** Zmrazená scéna vypadá přesně jako běžící a po druhém F3 neproblikne.
-3. **Široký záběr je ostrý, obličej v detailu taky.** Tohle Mazi pozná na první pohled.
-4. **Co je schválené, se nehne.** Vzhled objektivů, flares u svíček a slunce a bokeh Mazi pochválil. Změna jinde je musí nechat bit po bitu stejné, dokáže to `shaders/harness/run.sh compare.py photo`.
-5. **Instalace je rozbalit a spustit.** Funguje přes každou starší verzi a vedle modu RainLightingFix, který Mazi používá.
+1. **The game stays untouched.** During play the mod draws nothing. After photo mode, F3 or a dialogue every changed value comes back, even if the player leaves in the middle. Nothing goes into saves.
+2. **F3 does not change the picture,** and nothing flashes after the second F3.
+3. **Wide shots are sharp, and so is a face in a close-up.**
+4. **The approved look does not move.** Prove it with `shaders/harness/run.sh compare.py photo`.
+5. **Installing is simple,** works over every older version and next to the RainLightingFix mod.
 
-## Jak je to poskládané
+## Layout
 
-- `mod/`: skripty (`lenses.lua.in` hlavní, `panel.lua.in` menu, `hands.lua.in` okna myší) a `package/` s instalací, českým a anglickým návodem a seznamem změn.
-- `tools/`: `release_game.py` z toho postaví zip. `buildgame.py` drží číslo verze, řádky menu, klávesy a všechny texty. `panel.as` a `hands.as` jsou Flash filmy menu; po změně `python3 tools/panel.py --compile`, u oken `tools/hands.py --compile`.
-- `shaders/`: `lens_core.hlsli` počítá obraz, `gen.py` balí hodnoty, `presets_src.json` jsou objektivy, `harness/` kreslí obraz mimo hru.
-- `test/`: simulovaná hra v Lua. `game/`: skutečná testovací hra a přehrávač menu.
-- Velká data (90GB kopie hry, překladače, zachycené scény, vydané zipy) nejsou v gitu. Leží v `~/.local/share/cinema-lenses` a sdílí je všechny checkouty.
+- `mod/`: scripts (`lenses.lua.in` main, `panel.lua.in` menu, `hands.lua.in` windows by mouse, `pad.lua.in` gamepad), `package/` with the installer, guides and changelogs.
+- `tools/`: `release_game.py` builds the zip, `buildgame.py` holds version, menu rows, keys and texts. After a change of `panel.as` or `hands.as` run `python3 tools/panel.py --compile` or `tools/hands.py --compile`.
+- `shaders/`: `lens_core.hlsli` computes the picture, `gen.py` packs the values, `presets_src.json` holds the lenses, `harness/` renders without the game.
+- `test/`: a simulated game in Lua. `game/`: the real test game and a menu player.
+- Large data is not in git, all checkouts share `~/.local/share/cinema-lenses`.
 
 ```sh
-shaders/build.sh game                         # asi 95 s, v novém checkoutu a po změně shaderů
-python3 tools/release_game.py                 # mod/out/CinemaLenses-<verze>.zip
-test/run.sh rules; test/run.sh random         # všechny testy, asi dvě minuty
+shaders/build.sh game                         # about 95 s, in a new checkout and after a shader change
+python3 tools/release_game.py                 # mod/out/CinemaLenses-<version>.zip
+test/run.sh rules; test/run.sh random         # all tests, about two minutes
 ```
 
-## Tři způsoby, jak si ublížit
+## Three ways to get hurt
 
-1. **Zkoušet na Machově hře.** Ta ve Steamu a její pozice jsou jen ke čtení. Hra se pouští výhradně přes `game/rig.sh`: vlastní kopie, vlastní pozice, bez okna a zvuku. V testovací hře neukládej a neposílej hlášení o pádu. Hra bere kartu i kolem 10 GB paměti, proto se Macha nejdřív zeptej, jestli počítač zrovna nepoužívá. Totéž platí pro prohlížeče s menu, buildy a harness: pouštěj je po jednom, čtyři přehrávače menu najednou mu už počítač zahltily. Hra je jen jedna, zámek hlídá, kdo ji má, a po práci ji vždycky vrať přes `rig.sh free`.
-2. **Zavolat, co hru shodí.** `human:ForceMount` ji shodí, `ActionMapManager.IsFilterEnabled` zasekne, `human:InterruptDialogs` nepoužívej. `System.SetViewCameraFov` uřízne krajinu za kilometrem a `BlendTimeOfDay` zničí počasí v uložené pozici. Celá tabulka je na konci `docs/hra.md`.
-3. **Věřit zeleným testům u obrazu.** Bílé obrysy listů, ostré cáry zdi u hlavy i duté hlavy s očima prošly všemi zkouškami a našly se až na obrázku ze hry. Změna, kterou je vidět, je hotová, až když sis prohlédl snímky v plném rozlišení a ukázal je Machovi.
+1. **Testing in the user's own game.** Their Steam copy and saves are read-only. Run the game only through `game/rig.sh` and never save or send a crash report in it. It takes about 10 GB of memory, so ask first whether the computer is in use. Run games, builds, the harness and menu players one at a time. Always end with `rig.sh free`.
+2. **Calling something that breaks the game.** `human:ForceMount` crashes it, `ActionMapManager.IsFilterEnabled` hangs it, `BlendTimeOfDay` silently destroys the weather stored in saves, `System.SetViewCameraFov` cuts the landscape off. Never call `human:InterruptDialogs` either. See the table at the end of `docs/game.md`.
+3. **Trusting green tests about the picture.** White leaf outlines and hollow heads passed every test. A visible change is done only after you looked at full-resolution game screenshots and showed them to the user.
 
-## Pasti, které žádná kontrola nechytí
+## Traps no check catches
 
-- **Klávesy ve zmrazené scéně** musí stát nad zatmívačkou hry (`platform_interrupt` v `KEYS`). S nižší prioritou F3 na konci placené lekce zasekl hru natrvalo. Každou novou klávesu pro F3 dej do stejné mapy, `cinema_lenses_still_move`.
-- **Vracení hodnot.** Hra řadu parametrů vyhlazuje a v zastaveném čase je nemění vůbec. Zapisuj a vracej je přes `M.SetExact`, jinak zůstane zapnutý zbytek.
-- **Nová věc sahá na všechny stavy:** fotomod, běžící scéna, zmrazená scéna, obraz zmrazený při hraní, hraní po nich. A na R, T, jiný objektiv, F2, F4 a široký monitor. Nejčastější chyba je, že funguje jen cesta, kterou jsi zkoušel.
-- **Řádek, který není o rozostření, ho nesmí zapnout.** Rozostření probouzejí jen řádky v `M.blurRows`.
-- **Balení čísel je z 91 až 98 % plné.** Sedmý objektiv nebo devátá sada odlesků znamená ubrat kroky jinde. Rozhodni předem kde.
-- **Skript má limit 200 lokálních proměnných,** volných je 13 (`tools/locals.py`). Nové věci dávej do tabulek.
-- **Nové efekty patří do shaderu hloubky ostrosti,** ne do posledního průchodu. Ten nahrazuje RainLightingFix a na Maziho počítači by zmizely.
-- **Souběžné větve** si v `lenses.lua.in` už tiše smazaly řádky a jedna vydaná verze byla rozbitá. Po každém spojení projdi rozdíl proti oběma stranám po funkcích a zkus věci dohromady ve hře.
-- **Aktualizace hry** může změnit shadery, menu i seznam počasí. Postup je v `docs/hra.md`, část "Aktualizace hry".
+- **Keys in a frozen scene** must sit above the fader of the game, or F3 at the end of a lesson hangs the game for good. Put every new F3 key into the map `cinema_lenses_still_move`.
+- **Restoring values:** the game smooths many parameters and freezes them while time stands still. Use `M.SetExact`.
+- **A new feature touches every state:** photo mode, running scene, frozen scene, picture frozen during play, play afterwards. Also R, T, another lens, F2, F4 and an ultrawide screen.
+- **Only rows in `M.blurRows` may turn blur on.**
+- **Number packing is almost full.** A seventh lens or a ninth ghost set means fewer steps elsewhere. Decide where first.
+- **The script may have 200 local variables,** about a dozen are free. Put new things into tables.
+- **New effects belong into the depth of field shader.** RainLightingFix replaces the last pass and they would vanish.
+- **Parallel branches** have silently deleted lines in `lenses.lua.in` and broke a release. After a merge compare with both sides function by function and try the features together in the game.
+- **A game update** can change shaders, the menu and the weather list, see "Game update" in `docs/game.md`.
 
-## Když přijde připomínka
+## Release
 
-Mazi posílá klipy a pár vět, Mach je přepošle. Zjisti verzi a jestli po rozbalení spustil instalaci, klip projdi po snímcích a odděl, co je vidět, od odhadu příčiny. Slovník a postup jsou v `docs/chovani.md`. Podívej se tam i do odmítnutých přání, ať se nic nevrací.
+1. The first change after a release raises `VERSION` in `tools/buildgame.py`. Update both changelogs and both guides in `mod/package/`, in plain words and including what does not work. Before the release update the version here and in `README.md`.
+2. `shaders/build.sh game`, `python3 tools/release_game.py`, all tests and `test/install.sh`.
+3. Go through the game checklist in `docs/testing.md`, including an install over the previous version next to RainLightingFix.
+4. Store the zip in `~/.local/share/cinema-lenses/releases`, tag the commit `vX.Y.Z` and hand the zip to the user with a list of what was not tested.
 
-"Pošli zip" znamená postavit, otestovat mimo hru, poslat a zkoušet ve hře potom. "Není kam spěchat" znamená nejdřív zkusit ve hře.
+"Send the zip" means build, test outside the game, send, and try it in the game afterwards. "No rush" means try it in the game first.
 
-## Vydání
+## Docs
 
-1. S první změnou po vydání otevři další číslo: zvedni `VERSION` v `tools/buildgame.py` a doplň `CinemaLenses-ZMENY.txt` a oba jazyky v `CinemaLenses-NAVOD.txt`. Česky s diakritikou, lidsky, i s tím, co nejde. Před vydáním doplň i historii v `docs/chovani.md` a číslo verze nahoře tady.
-2. `shaders/build.sh game`, `python3 tools/release_game.py`, všechny testy.
-3. Ve hře podle seznamu v `docs/testovani.md`, včetně instalace přes předchozí verzi vedle RainLightingFix.
-4. Zip ulož do `~/.local/share/cinema-lenses/releases`, označ commit tagem `vX.Y.Z` a pošli ho Machovi. Maziho kontaktuje Mach.
-5. Co jsme nezkusili (HDR, skutečný ovladač v ruce, dlouhé příběhové filmečky), napiš rovnou.
+Put game behaviour into `docs/game.md`, rules and decisions into `docs/behaviour.md`, image experiments, failed ones too, into `docs/image.md`. Same PR, and say whether you saw it in the game or only read it in code. Delete solved open points.
 
-## Až něco zjistíš
-
-Nové chování hry patří do `docs/hra.md`, nové pravidlo nebo přání do `docs/chovani.md`, pokus s obrazem včetně neúspěchu do `docs/obraz.md`. Ve stejném PR a s tím, jestli jsi to viděl ve hře, nebo jen přečetl v kódu. Vyřešený otevřený bod smaž.
-
-Repozitář je veřejný a má takový zůstat. `shaders/engine/` jsou upravené zdrojové soubory hry a zip nese kopii jejího seznamu počasí. Kód, komentáře a commity jsou anglicky, dokumenty a texty pro hráče česky.
+The repository is public. Code, comments, commits and docs are in English, player guides in Czech and English, the menu in all 16 languages of the game.
