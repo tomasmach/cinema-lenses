@@ -1,5 +1,9 @@
 CINEMA LENSES - SEZNAM ZMĚN
 
+1.8.2
+- Fotka s objektivem běží rychleji. Na zkušebním počítači v 3440x1440 je to 40 snímků za vteřinu
+  místo 26, s flares a halation 34 místo 22 a po F3 43 místo 37. V obraze by rozdíl být vidět neměl.
+
 1.8.1
 - Mod jde ovládat ovladačem, Xbox i PlayStation. View a Menu zároveň otevřou fotomód jako dosud
   a Menu otevře nastavení. V běžícím filmečku nebo rozhovoru X zastaví scénu, LB přepíná

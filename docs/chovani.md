@@ -265,7 +265,7 @@ Seřazeno podle důležitosti.
 10. **Jemné listí na fotce** může s rozostřením blikat a Helios na T1.3 kreslí na větvičkách proti nebi bílé tečky. Známé od 1.7.0.
 11. **Petzval 85** je blízko skutečnému sklu, ne totožný. Okraj disků je měkčí a tlustší.
 12. **R stisknuté téměř současně se šipkou** v řádku Počasí může skončit na "Jasno" místo "Podle hry". Pomůže druhé R.
-13. **Rozmazaný první snímek po F3**, když kamera předtím odletěla. Nejspíš rozmazání pohybem od hry.
+13. **Rozmazaný první snímek po F3**, když kamera předtím odletěla. Nejspíš rozmazání pohybem od hry. Ve videu ze hry ho má 1.8.1 i 1.8.2 stejně, i bez letu.
 14. **Počasí v běžícím filmečku.** Mach se ptal, jestli to jde. Odpověď byla, že jen ve zmrazeném, a nabídka samostatné volby zůstala bez rozhodnutí.
 
 ## Odmítnutá a zrušená přání, která se nemají vracet

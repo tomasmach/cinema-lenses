@@ -90,9 +90,11 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `gamepad [photo talk film play]` | celý mod jen s virtuálním ovladačem Xbox (`game/lib/pad.py`). Ovladač při tom vidí celý počítač, i Steam. Až hra běží, zapoj ho přes `setsid python3 game/lib/pad.py &`, drží do konce hry. Pod stejným číslem ho hra podruhé nevezme, proto má pokaždé nové. |
 | `still OBJEKTIV JMÉNO [full]` | obraz zmrazený při hraní, porovnání přes F4, film přes F3 |
 | `eye front` nebo `eye behind` | let sondy k oku a zezadu k hlavě |
-| `fps JMÉNO` | snímky za sekundu na jednom místě. Srovnávej střídavě dvě verze. |
+| `fps JMÉNO` | snímky za sekundu na jednom místě, čtyři kola, strop hry vypne sám (`GR=240` před `take`, jinak drží 60). Srovnávej střídavě dvě verze. |
 | `install JMÉNO` | jestli se po instalaci kreslí objektiv, viněta a okno, a které paky hra otevřela |
 | `release` | jen klávesy a obrázky pro `--clean` instalaci |
+
+Opakované nahrávání videa (`film_`) občas shodí gamescope, ne hru: v `coredumpctl` je pak `/usr/bin/gamescope`. Scény s videem proto dávej na konec a zbytek pusť v novém `take`.
 
 Obrázky jsou v `game/out/raw`. Hodnoty vrácené funkcí `back()` musí hlásit "everything as before".
 

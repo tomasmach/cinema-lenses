@@ -858,6 +858,14 @@ float3 LensPlain(float3 display, LensTone T, float guess, bool isNight = false)
 	return LensEncode(saturate(LensFilm(light) / LensFilm(LENS_FILM_WHITE).x));
 }
 
+/// LensPlain for eight places read together. With the sliders at neutral they stay as they are, and what follows need not wait for one after the other.
+void LensPlainRow(inout float3 display[8], LensTone T, float guess, bool isNight = false)
+{
+	[branch] if (!T.isPlain)
+		[loop] for (int i = 0; i < 8; i++)
+			display[i] = LensPlain(display[i], T, guess, isNight);
+}
+
 /// Most taps of one gather kernel.
 int LensTapLimit(LensParams L, LensFrame F)
 {
@@ -868,10 +876,12 @@ int LensTapLimit(LensParams L, LensFrame F)
 	return L.edge > 0.6 || (L.shape > 0.5 && L.shape < 2.5) ? 1500 : L.edge > 0.3 ? 1100 : 640;
 }
 
-/// Taps for a kernel of the given radius in layer texels: one per texel until the limit is reached.
-int LensTaps(float radius, int limit)
+/// Taps for a kernel of the given radius in layer texels: nearly two per texel until the limit is reached. The evenly lit discs of the Arcanas, cut by a front
+/// aperture, need fewer from a few texels on; a bright rim as that of the Helios would show it.
+int LensTaps(float radius, int limit, bool hasFront)
 {
-	return clamp((int)(LENS_PI * radius * radius * 1.8), 16, limit);
+	float perTexel = hasFront ? lerp(1.8, 1.1, smoothstep(3, 7, radius)) : 1.8;
+	return clamp((int)(LENS_PI * radius * radius * perTexel), 16, limit);
 }
 
 /// Half of the frame height in field units: the corner of a 16:9 frame has length 1, whatever the real frame is.
@@ -1282,13 +1292,28 @@ bool LensIsInside(float2 at)
 	return all(at >= 0) && all(at <= 1);
 }
 
+/// The card always draws blocks of two by two pixels together. side is 1 or -1, towards the other column and row of the block. Everything that decides
+/// whether these run has to be the same for the whole block, and all four have to get there together: in a loop after equally many turns. Numbers read from 16 bit
+/// textures come back exactly, so a choice made from them is the same for all.
+float4 LensQuadSum(float4 v, float2 side)
+{
+	v += v + side.x * ddx_fine(v);
+	return v + v + side.y * ddy_fine(v);
+}
+
+float4 LensQuadMost(float4 v, float2 side)
+{
+	v = max(v, v + side.x * ddx_fine(v));
+	return max(v, v + side.y * ddy_fine(v));
+}
+
 /// x is 1 in daylight, 0 at night and in rooms lit by fire. Daylight leaves many grey things or a bright sky in the picture; a fire
 /// close to the camera is just as bright, but everything around it is orange. The saturation slider, which nothing tells us, makes
 /// that orange pale but leaves it even, and even colours in a dark picture are never daylight; a low sun colours a bright one just as
 /// evenly. A picture without colour, or with one a strong white balance has burnt away, is judged by its brightness alone. y is what can be told of the saturation: less than 1 from the light
 /// of a fire that has turned pale, more than 1 by day from pure colours, which nothing there has by itself. z is 1 when a pale
-/// lamp must be such a fire.
-float4 LensSelDaylight(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, LensTone T)
+/// lamp must be such a fire. Every pixel of a block reads a quarter of the picture, so all four have to ask at once.
+float4 LensSelDaylight(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, int2 texel, LensTone T)
 {
 	const int2 grid = int2(64, 36);
 	const int count = grid.x * grid.y;
@@ -1297,7 +1322,8 @@ float4 LensSelDaylight(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, S
 	float mean = 0, burnt = 0;
 	float tilt = saturate(4 * LensMax(abs(T.balance - 1)));
 	const int together = 8;
-	[loop] for (int start = 0; start < count; start += together)
+	int2 lane = texel & 1;
+	[loop] for (int start = together * (lane.x + 2 * lane.y); start < count; start += 4 * together)
 	{
 		float4 read[together];
 		int i;
@@ -1306,10 +1332,14 @@ float4 LensSelDaylight(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, S
 			float2 at = (float2((start + i) % grid.x, (start + i) / grid.x) + 0.5) / grid;
 			read[i] = float4(sceneTex.SampleLevel(linearClamp, at, 0).rgb, depthTex.SampleLevel(pointClamp, at + depthOffset, 0).x);
 		}
-		[loop] for (i = 0; i < together; i++)
+		float3 plain[together];
+		[unroll] for (i = 0; i < together; i++)
+			plain[i] = saturate(read[i].rgb);
+		LensPlainRow(plain, T, 0);
+		[unroll] for (i = 0; i < together; i++)
 		{
 			float3 shown = saturate(read[i].rgb);
-			float3 display = saturate(LensPlain(shown, T, 0));
+			float3 display = saturate(plain[i]);
 			if (!T.isPlain)
 				display *= smoothstep(0, 0.02, shown);
 			float3 c = LensFromDisplay(display);
@@ -1324,6 +1354,12 @@ float4 LensSelDaylight(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, S
 			burnt += isLit * tilt * smoothstep(0.975, 0.998, LensMax(shown));
 		}
 	}
+	float2 side = 1 - 2 * lane;
+	colour = LensQuadSum(colour, side);
+	float4 more = LensQuadSum(float4(grey, mean, burnt), side);
+	grey = more.xy;
+	mean = more.z;
+	burnt = more.w;
 	float strength = colour.x / colour.z;
 	float even = colour.x * colour.x / max(colour.y * colour.z, 1e-9);
 	float hasColour = smoothstep(0.03, 0.1, strength) * smoothstep(0.5, 0.2, burnt / colour.z);
@@ -1539,7 +1575,7 @@ float LensFindSun(Texture2D<float4> sceneTex, SamplerState linearClamp, inout fl
 	return smoothstep(needed - 0.01, needed + 0.03, even);
 }
 
-/// Finds the lamp of one image block. How well its light fills an ellipse tells a bulb, a window or the sun from a ragged
+/// Finds the lamp of one image block, which the photo needs only for the sun: in a dark picture there is none to be found. How well its light fills an ellipse tells a bulb, a window or the sun from a ragged
 /// flame. Warm lamps with a pale edge are glints on metal. By day only the sun and clearly warm lamps count. A high
 /// threshold leaves little of a lamp above it, so part of that loss is made up for in the strength. Every search climbs to
 /// the centre of gravity of its lamp with a window that adapts to its size, so a lamp is found at the same place from all
@@ -1547,7 +1583,7 @@ float LensFindSun(Texture2D<float4> sceneTex, SamplerState linearClamp, inout fl
 /// Metal has a wide sheen around its glints, a flame ends sharply. A gilded rim in the light of a fire has the colour and size of a flame but far less light on its area, and is not
 /// scattered like a flame among its sparks. Windows and lit walls are large without being flames and give only a hint. The sun needs daylight: a fire at night lights only a small part of the picture. Under a very cold white balance a cloud looks like the sun, so its flare fades.
 LensLamp LensFindLamp(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp,
-	float depthScale, float2 depthOffset, int column, LensParams L, LensFrame F)
+	float depthScale, float2 depthOffset, int column, float4 about, LensParams L, LensFrame F)
 {
 	LensLamp lamp = (LensLamp)0;
 	if (L.flareGain <= 0)
@@ -1569,6 +1605,8 @@ LensLamp LensFindLamp(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sa
 			daylit += v > 0.1 ? 1.0 / 96 : 0;
 		}
 	}
+	[branch] if (frame <= 0.05 || daylit <= 0.12)
+		return lamp;
 	float cutoff = min(0.71 + 60 * max(frame - 0.04, 0), 8.5);
 
 	int side = F.isMoving ? 18 : 26;
@@ -1639,7 +1677,7 @@ LensLamp LensFindLamp(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sa
 		whole = LensFindSun(sceneTex, linearClamp, centre, F);
 		float2 round_ = centre;
 		centre = first;
-		sun = LensFindHiddenSun(sceneTex, linearClamp, centre, glow, LensSelDaylight(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, F.tone).yw, F);
+		sun = LensFindHiddenSun(sceneTex, linearClamp, centre, glow, about.yw, F);
 		if (whole > sun)
 		{
 			sun = whole;
@@ -1790,14 +1828,18 @@ LensLamp LensFindLamp(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sa
 	return lamp;
 }
 
-/// What the first pass writes into the lamp rows. third is vDofParamsFocus1.z, which no later pass gets.
+/// What the first pass writes into the lamp rows. third is vDofParamsFocus1.z, which no later pass gets, about what LensSelDaylight says.
 float4 LensLampRows(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp,
-	float depthScale, float2 depthOffset, int2 texel, float third, LensParams L, LensFrame F)
+	float depthScale, float2 depthOffset, int2 texel, float third, float4 about, LensParams L, LensFrame F)
 {
 	int2 blocks = LensLampBlocks(F.size);
-	if (texel.x == blocks.x * blocks.y)
-		return texel.y > 0 ? LensPackThird(third) : float4(min(F.focusDistance, 60000), LensSelDaylight(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, F.tone).x, 0, 0);
-	return LensPackLamp(LensFindLamp(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, texel.x, L, F), texel.y);
+	[branch] if (texel.x == blocks.x * blocks.y)
+	{
+		if (texel.y > 0)
+			return LensPackThird(third);
+		return float4(min(F.focusDistance, 60000), about.x, 0, 0);
+	}
+	return LensPackLamp(LensFindLamp(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, texel.x, about, L, F), texel.y);
 }
 
 /// The focus distance the first pass has measured.
@@ -2245,7 +2287,7 @@ float LensSelRichHue(float hue, float saturation)
 /// without a loss, and every cell it touches knows its exact place. Green tells flames from the wax and the metal they light.
 /// By day the sky does not count and the rest has to be whiter.
 float4 LensSelCell(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp,
-	float depthScale, float2 depthOffset, int2 texel, float2 layerSize, LensParams L, LensFrame F)
+	float depthScale, float2 depthOffset, int2 texel, float2 layerSize, float4 about, LensParams L, LensFrame F)
 {
 	LensSelGrid G = LensSelGridOf(layerSize);
 	int index = (texel.x - G.first) * LENS_LAMP_ROWS + texel.y;
@@ -2265,8 +2307,12 @@ float4 LensSelCell(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sampl
 			uint bright = 0;
 			[unroll] for (i = 0; i < LENS_IN_A_ROW; i++)
 				read[i] = float4(sceneTex.SampleLevel(linearClamp, float2(start + i, y) * 2 / F.size, 0).rgb, 0);
-			[loop] for (i = 0; i < LENS_IN_A_ROW; i++)
-				bright |= start + i <= to.x && LensMax(saturate(LensPlain(read[i].rgb, F.tone, 1, true))) > 0.82 ? 1u << i : 0;
+			float3 plain[LENS_IN_A_ROW];
+			[unroll] for (i = 0; i < LENS_IN_A_ROW; i++)
+				plain[i] = read[i].rgb;
+			LensPlainRow(plain, F.tone, 1, true);
+			[unroll] for (i = 0; i < LENS_IN_A_ROW; i++)
+				bright |= start + i <= to.x && LensMax(saturate(plain[i])) > 0.82 ? 1u << i : 0;
 			[branch] if (bright == 0)
 				continue;
 			[unroll] for (i = 0; i < LENS_IN_A_ROW; i++)
@@ -2277,7 +2323,7 @@ float4 LensSelCell(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sampl
 					continue;
 				float2 at = float2(start + i, y) * 2 / F.size;
 				float3 shown = read[i].rgb;
-				float3 display = saturate(LensPlain(shown, F.tone, 1, true));
+				float3 display = saturate(plain[i]);
 				float2 offset = at * G.cells - cell - 0.5;
 				float2 tent = saturate(1 - max(cell == 0 ? offset : abs(offset), cell == G.cells - 1 ? -offset : offset));
 				float weight = tent.x * tent.y;
@@ -2297,7 +2343,6 @@ float4 LensSelCell(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sampl
 	}
 	[branch] if (night.z <= 0)
 		return 0;
-	float4 about = LensSelDaylight(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, F.tone);
 	float4 sum = lerp(night, daytime, about.x);
 	float2 found = F.tone.isPlain ? nightHue : lerp(nightHue, dayHue, about.x);
 	float hue = found.y > 0 ? LensSelRichHue(found.x / found.y, about.y) : 1;
@@ -2806,19 +2851,25 @@ float LensIsBackdrop(float own, LensBackdrop B, float maxPx)
 
 /// own is the blur radius at the place. What is much less blurred than the farthest thing around does not belong to the background.
 /// The surroundings are read in small groups, the depth of the closest ones twice: kept, they would fill the registers and slow down every
-/// pixel of the pass, also while playing. The wider ones are read only where they can count, their colours only if there is any sky.
+/// pixel of the pass, also while playing. The wider ones are read only where they can count, their colours only if there is any sky. Nothing is read where
+/// LensIsBackdrop is 0 whatever lies around, and nothing twice where all of it counts in full.
 LensBackdrop LensBackdropAt(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, float2 depthSize, float own, LensParams L, LensFrame F)
 {
 	const int side = 4;
 	float2 at = floor((uv + depthOffset) * depthSize);
 	float curve = LensCurveBlur(uv, L, F);
 	float widest = own;
-	float2 sky = 0, seen = 0, blue = 0;
+	float2 sky = 0, seen = 0, blue = 0, plain = 0;
+	float least = 1;
 	LensBackdrop B;
 	B.darkest = 1;
 	B.skyLight = 0;
 	int i, row;
 	float4 rest = 0;
+	B.share = B.skyRadius = B.radius = B.hasSky = 0;
+	B.skyBlue = 1;
+	[branch] if (own <= 0)
+		return B;
 	[loop] for (row = 0; row < side; row++)
 	{
 		float4 depths[side];
@@ -2836,13 +2887,20 @@ LensBackdrop LensBackdropAt(Texture2D<float4> sceneTex, Texture2D<float4> depthT
 			float light = LensMax(LensToScreenLight(LensFromDisplay(display[i])));
 			float4 isSky = depths[i] >= LENS_SKY ? 1 : 0;
 			sky += float2(dot(isSky, radii), dot(isSky, 1.0));
+			plain += float2(dot(1 - isSky, radii), dot(1 - isSky, 1.0));
+			least = min(least, min(min(radii.x, radii.y), min(radii.z, radii.w)));
 			B.skyLight = max(B.skyLight, light);
 			seen += float2(all(isSky > 0) ? 1 : 0, all(isSky > 0) ? smoothstep(0.25, 0.1, light) : 0);
 			blue += all(isSky > 0) ? light * float2(LensBlueness(display[i]), 1) : 0;
 			B.darkest = min(B.darkest, light);
 		}
 	}
-	[loop] for (row = 0; row < side; row++)
+	[branch] if (sky.y <= 0 && widest * LENS_MAX_COC * F.size.y <= 1)
+		return B;
+	rest.xy = plain;
+	[branch] if (least < 0.625 * widest)
+		rest = 0;
+	[loop] for (row = 0; row < side && least < 0.625 * widest; row++)
 	{
 		float4 depths[side];
 		[unroll] for (i = 0; i < side; i++)
@@ -2857,8 +2915,6 @@ LensBackdrop LensBackdropAt(Texture2D<float4> sceneTex, Texture2D<float4> depthT
 	B.share = sky.y / max(sky.y + rest.y, 1e-3);
 	B.skyRadius = sky.y > 0 ? sky.x / sky.y : LensCoc(1e4, uv, L, F);
 	B.radius = rest.y > 0.01 ? rest.x / rest.y : B.skyRadius;
-	B.skyBlue = 1;
-	B.hasSky = 0;
 	[branch] if (LensIsBackdrop(own, B, LENS_MAX_COC * F.size.y) <= 0)
 		return B;
 	const int wide = 32, together = 8;
@@ -3017,7 +3073,7 @@ LensLayers LensPrefilter(Texture2D<float4> sceneTex, Texture2D<float4> depthTex,
 	[loop] for (n = 0; n < LENS_PROBES; n++)
 	{
 		float2 offset = LensProbeAt(n, widest, pixelsPerTexel);
-		[branch] if (flame > probe[n])
+		[branch] if (flame > 0 && flame > probe[n])
 			if (LensIsInFlame(sceneTex, linearClamp, uv + offset * texel))
 				probe[n] = flame;
 		float halfWidth = 0.5 * max(pixelsPerTexel, 2 * probe[n] * nearFootprint);
@@ -3065,8 +3121,9 @@ LensLayers LensPrefilter(Texture2D<float4> sceneTex, Texture2D<float4> depthTex,
 			float2 tapUv = uv + offset * texel;
 			float2 tent = 1.05 - 2 * abs(offset) / width;
 			float c = -LensCoc(depthTex.SampleLevel(pointClamp, tapUv + depthOffset, 0).x * depthScale, tapUv, L, F);
-			if (flame > c && LensIsInFlame(sceneTex, linearClamp, tapUv))
-				c = flame;
+			[branch] if (flame > 0 && flame > c)
+				if (LensIsInFlame(sceneTex, linearClamp, tapUv))
+					c = flame;
 			float w = tent.x * tent.y * (c > 0.3 * radius ? 1 : beside);
 			weight += w;
 			sum += w * LensLight(sceneTex, linearClamp, tapUv, boost);
@@ -3076,8 +3133,9 @@ LensLayers LensPrefilter(Texture2D<float4> sceneTex, Texture2D<float4> depthTex,
 			{
 				float2 tapUv = uv + (float2(e % 4, e / 4) / 3 - 0.5) * (pixelsPerTexel + 1) * texel;
 				float c = -LensCoc(depthTex.SampleLevel(pointClamp, tapUv + depthOffset, 0).x * depthScale, tapUv, L, F);
-				if (flame > c && LensIsInFlame(sceneTex, linearClamp, tapUv))
-					c = flame;
+				[branch] if (flame > 0 && flame > c)
+					if (LensIsInFlame(sceneTex, linearClamp, tapUv))
+						c = flame;
 				float w = c > 0.3 * radius ? 1 : 0;
 				weight += w;
 				sum += w * LensLight(sceneTex, linearClamp, tapUv, boost);
@@ -3186,6 +3244,9 @@ LensLayers LensPrefilter(Texture2D<float4> sceneTex, Texture2D<float4> depthTex,
 		O.farLayer = sharpWeight > 0 ? float4(sharpColor / sharpWeight, 1) * (isJustInFront ? LENS_JUST_IN_FRONT : LENS_IN_FOCUS) : 0;
 	return O;
 }
+
+/// More than the radii in the tile textures are rounded by: the mark leaves them steps of 1 / 32.
+static const float LENS_TILE_STEP = 0.04;
 
 /// Largest foreground (x) and background (y) radius that can reach this pixel, from the smallest tile texture. Every tile also knows its
 /// neighbours, so a fine tile texture can be read with gaps.
@@ -3506,16 +3567,18 @@ float3 LensPupil(float2 p, float side, float soft, float axial, LensPupilShape S
 		radius = max(radius, 1 - S.clipRadius + length(float2(p.x - (S.clipRadius - 1 + S.cut), p.y)));
 	float3 tc = radius - side * axial * (isAstigmatic ? float3(0.2, 0.3, -0.3) : float3(-0.15, 0.6, -0.6));
 	float3 inside = saturate((1 - tc) / soft + 0.5);
+	[branch] if (all(inside <= 0))
+		return 0;
 
 	float edge = side > 0 ? L.edge : LensFrontEdge(L.edge);
 	edge *= edge < 0 && (L.shape > 0.5 || L.curvature < 0.5) ? 0.35 : 1;
 	float3 profile = 1;
-	if (!isPlain && edge < 0)
+	[branch] if (!isPlain && edge < 0)
 	{
 		float3 fall = saturate(1 - tc * tc);
 		profile = lerp(1, 2.3 * fall * sqrt(sqrt(fall)), -edge);
 	}
-	else if (!isPlain && edge > 0)
+	else [branch] if (!isPlain && edge > 0)
 	{
 		float width = max(S.rim.y, soft * 0.6);
 		float bright = S.rim.x;
@@ -3529,7 +3592,10 @@ float3 LensPupil(float2 p, float side, float soft, float axial, LensPupilShape S
 	float hairline = max(0.04, 0.6 * soft);
 	profile *= 1 + L.disc.x * (0.04 / hairline) * exp(-abs(tc - 0.95) / hairline);
 	float2 lean = hasFront ? S.front.xy : float2(S.cut, 0);
-	profile *= 1 + L.disc.y * cos(LENS_RINGS * 2 * LENS_PI * length(p - 0.25 * lean)) * saturate(1.5 - 3 * LENS_RINGS * soft) + clamp(L.disc.z * dot(p, lean), -0.6, 0.6);
+	[branch] if (L.disc.y != 0)
+		profile *= 1 + L.disc.y * cos(LENS_RINGS * 2 * LENS_PI * length(p - 0.25 * lean)) * saturate(1.5 - 3 * LENS_RINGS * soft) + clamp(L.disc.z * dot(p, lean), -0.6, 0.6);
+	else
+		profile *= 1 + clamp(L.disc.z * dot(p, lean), -0.6, 0.6);
 	float3 light = inside * profile;
 	return isAstigmatic ? light / S.squash : light * LensPupilClip(p, soft, S);
 }
@@ -3540,8 +3606,8 @@ int LensPupilTaps(float radius, float2 extent, int limit, LensPupilShape S)
 	radius *= S.size;
 	limit = (int)(limit * max(S.size * S.size, 1));
 	if (S.front.z > 0)
-		return LensTaps(radius * sqrt(extent.x * extent.y * 1.2), limit * 1.2);
-	return LensTaps(radius * sqrt(extent.x * extent.y), limit);
+		return LensTaps(radius * sqrt(extent.x * extent.y * 1.2), limit * 1.2, true);
+	return LensTaps(radius * sqrt(extent.x * extent.y), limit, false);
 }
 
 float3 LensPupilColumns(int taps, float2 extent, LensPupilShape S)
@@ -3710,8 +3776,9 @@ float LensOpenness(Texture2D<float4> layerTex, SamplerState pointClamp, float2 u
 	return smoothstep(0.35, 0.45, share);
 }
 
-/// Most taps for the light on either side of a blurred edge.
+/// Most taps for the light on either side of a blurred edge, and for how much of the lens the surface covers.
 static const int LENS_EDGE_TAPS = 128;
+static const int LENS_BEHIND_TAPS = 160;
 
 /// Adds the background to the inner side of a blurred edge: already blurred by its own radius and filled only from texels that
 /// belong to it, as it continues behind the surface.
@@ -3720,7 +3787,7 @@ float3 LensWithBehind(float3 color, Texture2D<float4> farTex, SamplerState point
 	float from = LensEdgeLimits(own, F).y;
 	float axial = LensAxial(own, L);
 	S = LensPupilFor(own, own, 1, S);
-	int taps = LensPupilTaps(own * maxTexels, S.extent, LensTapLimit(L, F), S);
+	int taps = LensPupilTaps(own * maxTexels, S.extent, F.isMoving ? 98 : LENS_BEHIND_TAPS, S);
 	float spacing = sqrt(LENS_PI * S.extent.x * S.extent.y / taps);
 	float2 extent = S.extent + 0.5 * spacing;
 	S.columns = LensPupilColumns(taps, extent, S);
@@ -3802,15 +3869,48 @@ bool LensIsUnderCloser(Texture2D<float4> nearTex, SamplerState pointClamp, float
 	return own > 0 && closest > 2.5 * own;
 }
 
+/// Blocks with a blur radius of at least this many texels and hardly any difference in it share their taps: every pixel takes a part of one kernel in the
+/// middle of the block. First a sixteenth each, which is enough where light and blur are even, then a quarter each where the taps lie more than
+/// LENS_COARSE texels apart, as the next step smooths over more than a block there.
+static const float LENS_SHARED_FROM = 8;
+static const float LENS_SHARED_ALIKE = 0.97;
+static const float LENS_COARSE = 1.6;
+
+/// The taps of a large kernel come in this many rounds, each spread evenly over all of it. Where the first ones find even light and even
+/// blur, the rest would not change the mean by one level of the display. Discs with a bright
+/// rim need one round less, each with more taps.
+static const int LENS_PARTS = 5;
+static const int LENS_PARTS_FROM = 80;
+/// Taps around the middle that all belong to the first round: something in focus beside a place counts only there, but much.
+static const int LENS_INNER = 16;
+/// Differences in the first round, as a display value and as a part of the blur radius, up to which it is enough. Every further round allows as much again.
+static const float LENS_EVEN_LIGHT = 0.12;
+static const float LENS_EVEN_BLUR = 0.25;
+/// Change of the mean from one round to the next, as a display value, from which on the rest is left out.
+static const float LENS_SETTLED = 0.004;
+
 /// Step 2, background. Between surfaces of different blur the layer is read unfiltered, or clipped metal in focus would leak
 /// into the discs beside it. The kernel is as wide as the widest blur nearby, up to 1.7 times that of the texel itself, so a
-/// light behind something slightly closer still gives a whole disc. Premultiplied; a stays the blur radius for the smoothing step and the composite.
+/// light behind something slightly closer still gives a whole disc. What only LensWithSky needs is summed only where anything as blurred as the
+/// sky can be in reach. Premultiplied; a stays the blur radius for the smoothing step and the composite.
 float4 LensGatherFarWith(Texture2D<float4> farTex, Texture2D<float4> nearTex, bool hasNear, SamplerState linearClamp, SamplerState pointClamp, float2 uv, float2 layerSize, float nearby, LensParams L, LensFrame F, bool hasFront, bool isPlain, bool isAstigmatic)
 {
-	L = LensSqueezedAt(uv, L, F);
 	float maxTexels = LENS_MAX_COC * layerSize.y;
-	float2 toUv = float2(1 / L.squeeze, 1) * maxTexels / layerSize;
 	float4 own = farTex.SampleLevel(pointClamp, uv, 0);
+	int2 pixel = (int2)(uv * layerSize), lane = pixel & 1;
+	float2 side = 1 - 2 * lane;
+	float3 most = LensQuadMost(float4(own.a, -own.a, nearby, 0), side).xyz;
+	bool isShared = !F.isMoving && -most.y * maxTexels > LENS_SHARED_FROM && -most.y > LENS_SHARED_ALIKE * most.x;
+	float3 mean = 0.25 * LensQuadSum(own, side).rgb;
+	float2 from = uv;
+	if (isShared)
+	{
+		own = float4(mean, 0.5 * (most.x - most.y));
+		nearby = most.z;
+		from = ((pixel & ~1) + 1) / layerSize;
+	}
+	L = LensSqueezedAt(from, L, F);
+	float2 toUv = float2(1 / L.squeeze, 1) * maxTexels / layerSize;
 	bool isHidden = own.a < 0.75 * LENS_IN_FOCUS;
 	[branch] if (isHidden && hasNear && own.a >= 0.5 * LENS_JUST_IN_FRONT)
 		if (LensIsUnderCloser(nearTex, pointClamp, uv, layerSize))
@@ -3822,7 +3922,7 @@ float4 LensGatherFarWith(Texture2D<float4> farTex, Texture2D<float4> nearTex, bo
 	if (reachTexels < 0.375)
 		return own;
 
-	LensPupilShape S = LensPhotoPupilAt(LensField(uv, F), L, F, isAstigmatic);
+	LensPupilShape S = LensPhotoPupilAt(LensField(from, F), L, F, isAstigmatic);
 	S.isEven = S.front.z > 0;
 	float widest = clamp(nearby, centre, 1.7 * centre);
 	float reach = widest * (1 + LensAxial(centre, L));
@@ -3834,7 +3934,7 @@ float4 LensGatherFarWith(Texture2D<float4> farTex, Texture2D<float4> nearTex, bo
 	S.columns = LensPupilColumns(taps, extent, S);
 	float rim = (1 + spacing) * (1 + spacing);
 	float2 limits = float2(0, 2);
-	[branch] if (!F.isMoving && LensOpenness(farTex, pointClamp, uv, nearby, layerSize, F) > 0.5)
+	[branch] if (!F.isMoving && LensOpenness(farTex, pointClamp, from, nearby, layerSize, F) > 0.5)
 		limits = LensEdgeLimits(centre, F);
 	float onePx = 1 / (LENS_MAX_COC * F.size.y);
 	float unfilteredFrom = limits.y < 2 && centre < 12 * onePx ? min(1.15 * centre, limits.y) : limits.y;
@@ -3843,24 +3943,82 @@ float4 LensGatherFarWith(Texture2D<float4> farTex, Texture2D<float4> nearTex, bo
 	float ownLight = LensMax(own.rgb) / own.a;
 	bool hasBehind = false, hasCloser = false;
 	int seen = 0;
-	float3 skyRadii = LensSkyRadii(uv, L, F);
+	float3 skyRadii = LensSkyRadii(from, L, F);
+	float longest = max(length(S.radial), length(S.tangent)) * (hasFront ? 1 + spacing : length(abs(S.middle) + extent));
+	bool hasSky = nearby + LENS_TILE_STEP >= skyRadii.x || reach * longest > 1.1 * skyRadii.x;
 	float3 sum = 0, weight = 0;
 	float2 sky = 0;
 	float4 front = 0;
 	float2 places = 0;
 	float topSum = 0, radiusSum = 0;
-	[loop] for (int i = 0; i < taps; i++)
+	float2 lights = float2(1, 0), radii = float2(1, 0);
+	bool isCoarse = spacing * reachTexels > LENS_COARSE;
+	int mostParts = hasFront || isAstigmatic ? LENS_PARTS : LENS_PARTS - 1;
+	int part = 0, parts = 1, stage = !isShared ? 2 : isCoarse ? 1 : 0;
+	[branch] if (stage == 2 && taps >= LENS_PARTS_FROM)
+		parts = mostParts;
+	int inner = parts > 1 ? LENS_INNER : 0, stride = stage == 0 ? 16 : stage == 1 ? 4 : parts;
+	from = stage == 2 ? uv : from;
+	int offset = (stage == 0 ? 4 : stage == 1 ? 1 : 0) * (lane.x + 2 * lane.y), next = offset;
+	float3 last = 10;
+	[loop] for (int n = 0; n < 3 * taps; n++)
 	{
+		[branch] if (next - offset >= taps)
+		{
+			[branch] if (stage < 2)
+			{
+				sum = LensQuadSum(float4(sum, 0), side).xyz;
+				weight = LensQuadSum(float4(weight, 0), side).xyz;
+				float4 more = LensQuadSum(float4(sky, places), side);
+				sky = more.xy;
+				places = more.zw;
+				front = LensQuadSum(front, side);
+				more = LensQuadSum(float4(topSum, radiusSum, hasBehind ? 1 : 0, hasCloser ? 1 : 0), side);
+				topSum = more.x;
+				radiusSum = more.y;
+				hasBehind = more.z > 0.5;
+				hasCloser = more.w > 0.5;
+				more = LensQuadMost(float4(-lights.x, lights.y, -radii.x, radii.y), side);
+				if (stage == 1 || (more.x + more.y < LENS_EVEN_LIGHT && more.z + more.w < LENS_EVEN_BLUR * centre && all(weight > 0)))
+					break;
+				sum = weight = 0;
+				sky = places = 0;
+				front = 0;
+				topSum = radiusSum = 0;
+				lights = radii = float2(1, 0);
+				stage = 2;
+				parts = taps >= LENS_PARTS_FROM ? mostParts : 1;
+				inner = parts > 1 ? LENS_INNER : 0;
+				stride = parts;
+				next = offset = 0;
+				from = uv;
+			}
+			else
+			{
+				part++;
+				mean = sqrt(LensToScreenLight(sum / max(weight, 1e-4)));
+				bool isEven = lights.y - lights.x < LENS_EVEN_LIGHT * part && radii.y - radii.x < LENS_EVEN_BLUR * part * centre;
+				if (part >= parts || (weight.g > 0 && (isEven || LensMax(abs(mean - last)) < LENS_SETTLED)))
+					break;
+				last = mean;
+				next = inner + part;
+			}
+		}
+		int i = next;
+		next += i < inner ? 1 : stride;
 		float2 p = LensPupilTap(i, taps, S, extent, hasFront);
-		if (hasFront && dot(p, p) > rim)
+		if (i >= taps || (hasFront && dot(p, p) > rim))
 			continue;
-		float2 tapUv = uv - (S.radial * p.x + S.tangent * p.y) * reach * toUv;
+		float2 tapUv = from - (S.radial * p.x + S.tangent * p.y) * reach * toUv;
 		float4 s = farTex.SampleLevel(linearClamp, tapUv, 0);
 		[branch] if ((s.a < 0.85 * centre || s.a > unfilteredFrom) && !F.isMoving)
 			s = lerp(farTex.SampleLevel(pointClamp, tapUv, 0), s, s.a > unfilteredFrom ? 0 : smoothstep(0.65, 0.85, s.a / centre));
 		if (s.a * maxTexels < 0.125)
 			continue;
 		seen++;
+		float shade = sqrt(LensMax(s.rgb) / (s.a + LensMax(s.rgb)));
+		lights = float2(min(lights.x, shade), max(lights.y, shade));
+		radii = float2(min(radii.x, s.a), max(radii.y, s.a));
 		[branch] if (s.a < limits.x || s.a > behindFrom)
 		{
 			bool isBehind = s.a > limits.y || s.a > behindFrom && LensMax(s.rgb) > 2 * ownLight * s.a;
@@ -3879,21 +4037,26 @@ float4 LensGatherFarWith(Texture2D<float4> farTex, Texture2D<float4> nearTex, bo
 			w *= max(smoothstep(0.6, 1.4, radius / (spacing * reach)), radius > 0.5 * centre ? 1 : 0);
 		sum += s.rgb / s.a * w;
 		weight += w;
-		sky += LensSkyIn(s, skyRadii) * w.y;
-		front += float4(p, s.a, 1) * LensIsFront(s.a, skyRadii) * w.y;
-		places += p * w.y;
-		topSum += LensMax(s.rgb) / s.a * w.y;
-		radiusSum += s.a * w.y;
+		[branch] if (hasSky)
+		{
+			sky += LensSkyIn(s, skyRadii) * w.y;
+			front += float4(p, s.a, 1) * LensIsFront(s.a, skyRadii) * w.y;
+			places += p * w.y;
+			topSum += LensMax(s.rgb) / s.a * w.y;
+			radiusSum += s.a * w.y;
+		}
 	}
 	if (any(weight < 1e-4) && !hasBehind && !hasCloser)
 		return own;
-	float3 color = any(weight < 1e-4) ? own.rgb / own.a : LensWithSky(sum / weight, sky / weight.y, topSum / weight.y, radiusSum / weight.y, LensIsOneSided(front, float3(places, weight.y), reach) * LensIsClose(front.z / max(front.w, 1e-5), skyRadii), skyRadii);
+	float3 color = any(weight < 1e-4) ? own.rgb / own.a : sum / weight;
+	[branch] if (hasSky && all(weight >= 1e-4))
+		color = LensWithSky(color, sky / weight.y, topSum / weight.y, radiusSum / weight.y, LensIsOneSided(front, float3(places, weight.y), reach) * LensIsClose(front.z / max(front.w, 1e-5), skyRadii), skyRadii);
 	[branch] if (hasBehind && LensDrawnByLayer(centre, F) > 0)
-		color = LensWithBehind(color, farTex, pointClamp, uv, toUv, centre, maxTexels, S, L, F, hasFront, isPlain);
+		color = LensWithBehind(color, farTex, pointClamp, from, toUv, centre, maxTexels, S, L, F, hasFront, isPlain);
 	[branch] if (hasCloser)
-		color = LensWithCloser(color, farTex, pointClamp, uv, toUv, limits.x, maxTexels, S, L, F, hasFront, isPlain);
+		color = LensWithCloser(color, farTex, pointClamp, from, toUv, limits.x, maxTexels, S, L, F, hasFront, isPlain);
 	if (isHidden)
-		color = LensFromScreenLight(lerp(LensToScreenLight(own.rgb / own.a), LensToScreenLight(color), smoothstep(0, 0.5, (float)seen / taps)));
+		color = LensFromScreenLight(lerp(LensToScreenLight(own.rgb / own.a), LensToScreenLight(color), smoothstep(0, 0.5, (float)seen * parts / (taps * part))));
 	return float4(color, 1) * max(centre, 4 * LENS_IN_FOCUS);
 }
 
@@ -4471,7 +4634,7 @@ float2 LensBurstPlace(int side, float along, float depth, float aspect)
 /// First pass: light at one part of the border as colour times 0 to 1, and in a its place along the side. Neighbouring parts
 /// overlap and add up to one, so a lamp that slides along the border hands over without a step. A border that is bright over
 /// a large part is sky or a wall and counts little. By day sunlit ground is as bright as a lamp, so nothing counts.
-float4 LensBurstBorder(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, int2 texel, float2 layerSize, LensParams L, LensFrame F)
+float4 LensBurstBorder(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, int2 texel, float2 layerSize, float4 about, LensParams L, LensFrame F)
 {
 	if (L.flare.strength * L.flare.glow <= 0)
 		return 0;
@@ -4502,23 +4665,29 @@ float4 LensBurstBorder(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, S
 	{
 		float depth = (y + 0.5) / steps.y * LENS_BURST_BAND;
 		float close = 1 - smoothstep(0, LENS_BURST_BAND, depth);
-		[loop] for (int x = 0; x < steps.x; x++)
+		[loop] for (int start = 0; start < steps.x; start += 8)
 		{
-			float along = (node + 2 * (x + 0.5) / steps.x - 1) / last;
-			if (along < 0 || along > 1)
-				continue;
-			float beside = 1 - smoothstep(0, LENS_BURST_BAND, min(along, 1 - along) * length_);
-			float3 display = LensPlain(sceneTex.SampleLevel(linearClamp, LensWarp(LensBurstPlace(side, along, depth, aspect), L.distortion, F), 0).rgb, F.tone, 1);
-			float3 c = LensFromDisplay(display);
-			float shine = LensLampLight(c, cutoff);
-			float w = (1 - abs(along * last - node)) * close * close / (close + beside) * shine / (1 + shine) * max(LensLampTrust(display), 0.5);
-			light += w * c / max(LensMax(c), 1e-4);
-			place += w * float2(along, 1);
+			float3 display[8];
+			[unroll] for (i = 0; i < 8; i++)
+				display[i] = sceneTex.SampleLevel(linearClamp, LensWarp(LensBurstPlace(side, (node + 2 * (start + i + 0.5) / steps.x - 1) / last, depth, aspect), L.distortion, F), 0).rgb;
+			LensPlainRow(display, F.tone, 1);
+			[unroll] for (i = 0; i < 8; i++)
+			{
+				float along = (node + 2 * (start + i + 0.5) / steps.x - 1) / last;
+				if (along < 0 || along > 1)
+					continue;
+				float beside = 1 - smoothstep(0, LENS_BURST_BAND, min(along, 1 - along) * length_);
+				float3 c = LensFromDisplay(display[i]);
+				float shine = LensLampLight(c, cutoff);
+				float w = (1 - abs(along * last - node)) * close * close / (close + beside) * shine / (1 + shine) * max(LensLampTrust(display[i]), 0.5);
+				light += w * c / max(LensMax(c), 1e-4);
+				place += w * float2(along, 1);
+			}
 		}
 	}
 	float flux = place.y * 2 / last * length_ * LENS_BURST_BAND / (steps.x * steps.y);
 	float energy = flux / 0.0008 * exp2(5 * (L.flare.sensitivity - 0.5));
-	float day = LensSelDaylight(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, F.tone).x;
+	float day = about.x;
 	float held = (1 - day) / ((1 + filled * filled / 0.015) * (1 + frame / 0.15));
 	return float4(light / max(LensMax(light), 1e-6) * held * energy / (1 + energy), place.x / place.y);
 }
@@ -4692,7 +4861,7 @@ float3 LensFlareElements(Texture2D<float4> nearResult, float2 uv, LensParams L, 
 /// Step 3: tent matched to the tap spacing, which removes what is left of the tap pattern. radius is in layer texels.
 float4 LensSmooth(Texture2D<float4> layerTex, SamplerState linearClamp, float2 uv, float2 layerSize, float radius, int limit, float firstRow, LensParams L)
 {
-	float spacing = radius * sqrt(LENS_PI / LensTaps(radius, limit));
+	float spacing = radius * sqrt(LENS_PI / LensTaps(radius, limit, L.frontStop.x > 0));
 	float reach = (L.frontStop.x > 0 ? 1.15 : 0.8) * (spacing - 0.75);
 	if (reach < 0.1)
 		return layerTex.SampleLevel(linearClamp, float2(uv.x, max(uv.y, firstRow / layerSize.y)), 0);
@@ -4800,6 +4969,13 @@ float3 LensRimColour(Texture2D<float4> sceneTex, SamplerState pointClamp, float2
 	return sqrt(LensFromDisplay(sceneTex.SampleLevel(pointClamp, uv + offset / F.size, 0).rgb));
 }
 
+/// Blur radius of one of these pixels, read again for the same reason. layer is the one of the background layer.
+float LensRimRadius(Texture2D<float4> depthTex, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, int i, float layer, LensParams L, LensFrame F)
+{
+	float depth = depthTex.SampleLevel(pointClamp, uv + (int2(i % 5, i / 5) - 2) / F.size + depthOffset, 0).x;
+	return LensSteadied(LensCoc(depth * depthScale, uv, L, F), layer, LENS_MAX_COC * F.size.y);
+}
+
 /// How far one of the 25 pixels around, with the blur radius c, belongs to the surface in front (x) and to what lies behind it (y).
 /// farthest is the largest blur radius around, apartBy how clearly the two are apart, scale the pixels per blur radius.
 float2 LensRimSides(float c, float farthest, float apartBy, float scale)
@@ -4822,6 +4998,9 @@ float LensRimNarrow(float radius)
 	return 2 / pow(max(radius, 0.35), 2);
 }
 
+/// Blur radius in pixels below which the pixels next to one are all that count: what lies two away has less than a ten-thousandth of the weight.
+static const float LENS_RIM_SMALL = 0.9;
+
 /// A surface without anything further away around it, blurred by its own radius: LensRimAt does nothing else there, only slower. The pixels
 /// in near, one bit each, are too close to belong to it. Negative where none is left. darkest and brightest are the range of the pixels that count.
 float3 LensRimAlone(Texture2D<float4> sceneTex, SamplerState pointClamp, float2 uv, float radius, uint near, out float3 darkest, out float3 brightest, LensFrame F)
@@ -4830,17 +5009,24 @@ float3 LensRimAlone(Texture2D<float4> sceneTex, SamplerState pointClamp, float2 
 	brightest = 0;
 	float narrow = LensRimNarrow(radius);
 	float4 sum = 0;
-	[loop] for (int row = 0; row < 25; row += 5)
+	int reach = radius < LENS_RIM_SMALL ? 1 : 2;
+	[loop] for (int row = 2 - reach; row <= 2 + reach; row++)
 	{
 		float3 display[5];
 		int i;
-		[unroll] for (i = 0; i < 5; i++)
-			display[i] = sceneTex.SampleLevel(pointClamp, uv + (int2(i, row / 5) - 2) / F.size, 0).rgb;
+		[unroll] for (i = 1; i < 4; i++)
+			display[i] = sceneTex.SampleLevel(pointClamp, uv + (int2(i, row) - 2) / F.size, 0).rgb;
+		display[0] = display[4] = 0;
+		[branch] if (reach > 1)
+		{
+			display[0] = sceneTex.SampleLevel(pointClamp, uv + float2(-2, row - 2) / F.size, 0).rgb;
+			display[4] = sceneTex.SampleLevel(pointClamp, uv + float2(2, row - 2) / F.size, 0).rgb;
+		}
 		[unroll] for (i = 0; i < 5; i++)
 		{
-			float2 offset = int2(i, row / 5) - 2;
-			float w = near >> (row + i) & 1 ? 0 : exp(-dot(offset, offset) * narrow);
-			float3 light = LensToScreenLight(LensFromDisplay(display[i]));
+			float2 offset = int2(i, row) - 2;
+			float w = near >> (5 * row + i) & 1 || abs(offset.x) > reach ? 0 : exp(-dot(offset, offset) * narrow);
+			float3 light = pow(saturate(display[i]), 2.2);
 			sum += float4(light, 1) * w;
 			darkest = w > 0.05 ? min(darkest, light) : darkest;
 			brightest = w > 0.05 ? max(brightest, light) : brightest;
@@ -4849,55 +5035,63 @@ float3 LensRimAlone(Texture2D<float4> sceneTex, SamplerState pointClamp, float2 
 	return sum.a > 0 ? sum.rgb / sum.a : -1;
 }
 
+/// The colours on both sides of an outline as LensRimColour gives them, the blurred background and how clearly the two sides differ. The first
+/// tap of a pixel that meets the outline finds them, and the others use them as well where they lie close by.
+struct LensRimSplit
+{
+	bool isKnown;
+	float3 behind;
+	float3 surface;
+	float3 blurred;
+	float isClear;
+};
+
 /// Everything blurred by less than about two and a half pixels is drawn here. Splits the pixels at the outline of a surface into
 /// surface and background and blurs the surface by its own radius. The depth
 /// of a pixel moves with the antialiasing and says nothing certain, so the colour decides and the depth around only limits it.
-/// blurred is the half resolution background, which helps where hardly any background is visible.
-LensRim LensRimAt(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, float4 blurred, Texture2D<float4> farResult, float2 layerSize, LensParams L, LensFrame F)
+/// blurred is the half resolution background, which helps where hardly any background is visible. even is the blur radius in pixels where all of the
+/// surroundings are about as blurred, otherwise 1000. range is the least and the largest blur radius around.
+LensRim LensRimAt(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, float4 blurred, float even, float2 range, inout LensRimSplit split, Texture2D<float4> farResult, float2 layerSize, LensParams L, LensFrame F)
 {
 	LensRim O = (LensRim)0;
 	float maxPx = LENS_MAX_COC * F.size.y;
+	[branch] if (even < 1000)
+	{
+		O.amount = max(LensRimSides(range.x, 0, 0, maxPx).x, LensRimSides(range.y, 0, 0, maxPx).x);
+		O.share = 1;
+		O.surface = O.blurred = LensRimAlone(sceneTex, pointClamp, uv, abs(even), 0, O.darkest, O.brightest, F);
+		return O;
+	}
 	float2 depthSize;
 	depthTex.GetDimensions(depthSize.x, depthSize.y);
 	float finer = depthSize.y / F.size.y;
-	float c[25];
-	float closest = 1;
-	int i;
-	[loop] for (int row = 0; row < 25; row += 5)
-	{
-		float depth[5];
-		[unroll] for (i = 0; i < 5; i++)
-			depth[i] = depthTex.SampleLevel(pointClamp, uv + (int2(i, row / 5) - 2) / F.size + depthOffset, 0).x;
-		[unroll] for (i = 0; i < 5; i++)
-		{
-			c[row + i] = LensSteadied(LensCoc(depth[i] * depthScale, uv, L, F), blurred.a, maxPx);
-			O.farthest = max(O.farthest, c[row + i]);
-			closest = min(closest, abs(c[row + i]));
-		}
-	}
-	float apartBy = smoothstep(0.8, 2, (O.farthest - closest) * maxPx);
 	float strongest = 0, covered = 0, total = 0, radius = 0;
-	float4 behind = 0, surface = 0, front = 0;
 	uint mask = 0, near = 0;
+	int i;
+	O.farthest = max(range.y, 0);
+	float apartBy = smoothstep(0.8, 2, (O.farthest - (range.x > 0 ? range.x : max(-range.y, 0))) * maxPx);
+	float4 behind = 0, surface = 0, front = 0;
+	bool isApart = apartBy > 0 && O.farthest > 0;
 	[loop] for (i = 0; i < 25; i++)
 	{
 		float2 offset = int2(i % 5, i / 5) - 2;
-		float d = dot(offset, offset);
-		float w = exp(-0.7 * d * finer * finer);
-		float2 sides = LensRimSides(c[i], O.farthest, apartBy, maxPx);
+		float w = exp(-0.7 * dot(offset, offset) * finer * finer);
+		float c = LensRimRadius(depthTex, pointClamp, depthScale, depthOffset, uv, i, blurred.a, L, F);
+		float2 sides = LensRimSides(c, O.farthest, apartBy, maxPx);
 		float isFront = sides.x, isBehind = sides.y;
 		strongest = max(strongest, isFront);
 		covered += w * isFront;
-		radius += w * isFront * abs(c[i]) * maxPx;
+		radius += w * isFront * abs(c) * maxPx;
 		total += w * (isFront + isBehind);
-		near |= c[i] * maxPx < -LENS_NEAR_ENDS ? 1u << i : 0;
-		[branch] if (apartBy > 0 && O.farthest > 0)
+		near |= c * maxPx < -LENS_NEAR_ENDS ? 1u << i : 0;
+		mask |= isFront > 0.1 ? 1u << i : 0;
+		behind.a += LensRimBeside(i, isBehind);
+		[branch] if (isApart && !split.isKnown)
 		{
 			float3 color = LensRimColour(sceneTex, pointClamp, uv, i, F);
-			behind += float4(color, 1) * LensRimBeside(i, isBehind);
+			behind.rgb += color * LensRimBeside(i, isBehind);
 			front += float4(color, 1) * isFront;
 		}
-		mask |= isFront > 0.1 ? 1u << i : 0;
 	}
 	if (covered <= 0)
 		return O;
@@ -4914,42 +5108,55 @@ LensRim LensRimAt(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sample
 		}
 		return O;
 	}
-	behind.rgb /= max(behind.a, 1e-5);
-	front.rgb /= front.a;
-	float4 clean = LensLayerBetween(farResult, pointClamp, uv, layerSize, 0.5 * O.farthest, 2);
-	O.blurred = clean.a > 0 ? clean.rgb : LensToScreenLight(blurred.rgb / max(blurred.a, 1e-6));
-	float3 likely = clean.a > 0 || blurred.a > 0.25 * LENS_IN_FOCUS ? sqrt(max(LensFromScreenLight(O.blurred), 0)) : behind.rgb;
-	float3 unlike = likely - front.rgb;
-	float4 pure = float4(likely, 1) * 20 * dot(unlike, unlike) * smoothstep(0, 1, behind.a);
-	pure += float4(behind.rgb, 1) * 1e-3;
-	[loop] for (i = 0; i < 25; i++)
-	{
-		float3 color = LensRimColour(sceneTex, pointClamp, uv, i, F);
-		unlike = color - front.rgb;
-		pure += float4(color, 1) * LensRimBeside(i, LensRimSides(c[i], O.farthest, apartBy, maxPx).y) * dot(unlike, unlike);
-	}
-	behind.rgb = pure.rgb / pure.a;
-	radius /= covered;
-	covered /= total;
-	[loop] for (i = 0; i < 25; i++)
-	{
-		float3 color = LensRimColour(sceneTex, pointClamp, uv, i, F);
-		float3 apart = color - behind.rgb;
-		surface += float4(color, 1) * LensRimSides(c[i], O.farthest, apartBy, maxPx).x * (dot(apart, apart) + 1e-4);
-	}
-	surface.rgb /= surface.a;
-	float3 span = surface.rgb - behind.rgb;
-	float apartness = max(dot(span, span), 1e-4);
 	uint nearby = mask | (mask << 1 & 0x1ef7bdeu) | (mask >> 1 & 0xf7bdefu);
 	nearby |= nearby << 5 | nearby >> 5;
-	float uneven = 0;
-	[loop] for (i = 0; i < 25; i++)
+	[branch] if (!split.isKnown)
 	{
-		float along = dot(LensRimColour(sceneTex, pointClamp, uv, i, F) - behind.rgb, span) / apartness;
-		along = nearby >> i & 1 ? min(along, 0) : along;
-		uneven += along * along * LensRimBeside(i, LensRimSides(c[i], O.farthest, apartBy, maxPx).y);
+		behind.rgb /= max(behind.a, 1e-5);
+		front.rgb /= front.a;
+		float4 clean = LensLayerBetween(farResult, pointClamp, uv, layerSize, 0.5 * O.farthest, 2);
+		O.blurred = clean.a > 0 ? clean.rgb : LensToScreenLight(blurred.rgb / max(blurred.a, 1e-6));
+		float3 likely = clean.a > 0 || blurred.a > 0.25 * LENS_IN_FOCUS ? sqrt(max(LensFromScreenLight(O.blurred), 0)) : behind.rgb;
+		float3 unlike = likely - front.rgb;
+		float4 pure = float4(likely, 1) * 20 * dot(unlike, unlike) * smoothstep(0, 1, behind.a);
+		pure += float4(behind.rgb, 1) * 1e-3;
+		[loop] for (i = 0; i < 25; i++)
+		{
+			float3 color = LensRimColour(sceneTex, pointClamp, uv, i, F);
+			unlike = color - front.rgb;
+			pure += float4(color, 1) * LensRimBeside(i, LensRimSides(LensRimRadius(depthTex, pointClamp, depthScale, depthOffset, uv, i, blurred.a, L, F), O.farthest, apartBy, maxPx).y) * dot(unlike, unlike);
+		}
+		behind.rgb = pure.rgb / pure.a;
+		[loop] for (i = 0; i < 25; i++)
+		{
+			float3 color = LensRimColour(sceneTex, pointClamp, uv, i, F);
+			float3 apart = color - behind.rgb;
+			surface += float4(color, 1) * LensRimSides(LensRimRadius(depthTex, pointClamp, depthScale, depthOffset, uv, i, blurred.a, L, F), O.farthest, apartBy, maxPx).x * (dot(apart, apart) + 1e-4);
+		}
+		surface.rgb /= surface.a;
+		float3 across = surface.rgb - behind.rgb;
+		float howApart = max(dot(across, across), 1e-4);
+		float uneven = 0;
+		[loop] for (i = 0; i < 25; i++)
+		{
+			float along = dot(LensRimColour(sceneTex, pointClamp, uv, i, F) - behind.rgb, across) / howApart;
+			along = nearby >> i & 1 ? min(along, 0) : along;
+			uneven += along * along * LensRimBeside(i, LensRimSides(LensRimRadius(depthTex, pointClamp, depthScale, depthOffset, uv, i, blurred.a, L, F), O.farthest, apartBy, maxPx).y);
+		}
+		split.isClear = smoothstep(0.004, 0.04, howApart) * smoothstep(0.4, 0.2, sqrt(uneven / max(behind.a, 1e-5)));
+		split.isKnown = true;
+		split.behind = behind.rgb;
+		split.surface = surface.rgb;
+		split.blurred = O.blurred;
 	}
-	float isClear = smoothstep(0.004, 0.04, apartness) * smoothstep(0.4, 0.2, sqrt(uneven / max(behind.a, 1e-5)));
+	behind.rgb = split.behind;
+	surface.rgb = split.surface;
+	O.blurred = split.blurred;
+	float isClear = split.isClear;
+	radius /= covered;
+	covered /= total;
+	float3 span = surface.rgb - behind.rgb;
+	float apartness = max(dot(span, span), 1e-4);
 	uint inside = mask & (mask << 1 | 0x108421u) & (mask >> 1 | 0x1084210u);
 	inside &= (inside << 5 | 0x1fu) & (inside >> 5 | 0x1f00000u);
 	float3 surfaceLight = LensToScreenLight(surface.rgb * surface.rgb), behindLight = LensToScreenLight(behind.rgb * behind.rgb);
@@ -4967,7 +5174,7 @@ LensRim LensRimAt(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Sample
 			share = clamp(share, smoothstep(0.88, 0.98, covered), smoothstep(0.01, 0.1, covered));
 		else
 			share = inside >> i & 1 ? 1 : nearby >> i & 1 ? share : 0;
-		float own = LensRimSides(c[i], O.farthest, apartBy, maxPx).x;
+		float own = LensRimSides(LensRimRadius(depthTex, pointClamp, depthScale, depthOffset, uv, i, blurred.a, L, F), O.farthest, apartBy, maxPx).x;
 		float guess = i == 12 ? smoothstep(0.15, 0.85, lerp(saturate(1.25 * covered - 0.125), own, 0.5)) : own;
 		float3 aside = color - lerp(behind.rgb, surface.rgb, along);
 		float isMix = smoothstep(0.6, 0.3, sqrt(dot(aside, aside) / apartness));
@@ -5015,8 +5222,11 @@ float LensNearTrust(Texture2D<float4> depthTex, SamplerState pointClamp, float d
 	float2 toUv = float2(1 / L.squeeze, 1) * radius * LENS_MAX_COC * float2(F.size.y / F.size.x, 1);
 	float expected = 0;
 	float2 radial = float2(1, 0), tangent = float2(0, 1), middle = 0, extent = 1;
-	if (L.astigmatism > 0)
+	[branch] if (L.astigmatism > 0)
 	{
+		L.frontStop = 0;
+		L.clipShape = 0;
+		L.edge = 0;
 		LensPupilShape S = LensPupilFor(radius, radius, -1, LensPhotoPupilAt(LensField(uv, F), L, F, true));
 		radial = S.radial;
 		tangent = S.tangent;
@@ -5051,6 +5261,13 @@ float LensFilmExposure(float3 light)
 int LensFilmStep(float layerHeight)
 {
 	return clamp((int)round(0.25 * LENS_FILM_REACH * layerHeight), 1, 6);
+}
+
+/// Whether LensFilmLight reads a texel. Nobody needs the light of the others.
+bool LensFilmIsRead(int2 texel, int2 layerSize)
+{
+	int step_ = LensFilmStep(layerSize.y);
+	return (texel.x % step_ == 0 || texel.x == layerSize.x - 1) && (texel.y % step_ == 0 || texel.y == layerSize.y - 1);
 }
 
 /// Strongest light for the warm rim of the glass that a texel can carry.
@@ -5103,8 +5320,9 @@ float2 LensFilmStored(float4 layer)
 }
 
 /// Light that spreads to a place of the picture inside the film (x) and as the warm rim of the glass (y). 0 with the halation off and
-/// without the foreground layer, where nobody can tell what covers the light. farResult must carry what LensFilmStore left there.
-float2 LensFilmLight(Texture2D<float4> nearResult, bool hasNear, Texture2D<float4> farResult, float2 uv, LensParams L)
+/// without the foreground layer, where nobody can tell what covers the light. farResult must carry what LensFilmStore left there. Every pixel of a block reads a quarter of the
+/// rows: the light is far softer than a block.
+float2 LensFilmLight(Texture2D<float4> nearResult, bool hasNear, Texture2D<float4> farResult, float2 uv, int2 pixel, LensParams L)
 {
 	[branch] if (!hasNear || L.flare.halation <= 0 || nearResult.Load(int3(LENS_LAMPS, 0, 0)).x <= 0)
 		return 0;
@@ -5114,8 +5332,10 @@ float2 LensFilmLight(Texture2D<float4> nearResult, bool hasNear, Texture2D<float
 	float2 place = (uv * layerSize - 0.5) / step_;
 	float reach = LENS_FILM_REACH * layerSize.y / step_;
 	int2 last = (int2)layerSize - 1;
+	float2 side = 1 - 2 * (pixel & 1);
+	place = 0.25 * LensQuadSum(float4(place, 0, 0), side).xy;
 	float2 sum = 0, weight = 0;
-	[loop] for (int y = (int)ceil(place.y - reach); y <= place.y + reach; y++)
+	[loop] for (int y = (int)ceil(place.y - reach) + (pixel.x & 1) + 2 * (pixel.y & 1); y <= place.y + reach; y += 4)
 	{
 		float away = y - place.y;
 		float span = sqrt(max(reach * reach - away * away, 0));
@@ -5135,7 +5355,8 @@ float2 LensFilmLight(Texture2D<float4> nearResult, bool hasNear, Texture2D<float
 			}
 		}
 	}
-	return sum / max(weight, 1e-4);
+	float4 all_ = LensQuadSum(float4(sum, weight), side);
+	return all_.xy / max(all_.zw, 1e-4);
 }
 
 /// Glow of the glass at a place of the picture, as light to add: lifts the shadows around a lamp and draws a warm rim along
@@ -5203,11 +5424,67 @@ float4 LensBehindFlame(Texture2D<float4> farResult, SamplerState linearClamp, fl
 	return sum.a > 0 ? float4(sum.rgb / sum.a, 1) * max(behind.a, LENS_IN_FOCUS) : behind;
 }
 
+/// How far LensChannelLight stretches the highlights; closer to 1 gives stronger colour next to white.
+static const float LENS_CHANNEL_HEADROOM = 1.4;
+
+/// Light of every channel on its own. When the channels come from different places, the brightest one must not scale the
+/// others: that turns the finest grain of a bright sky into coloured speckles.
+float3 LensChannelLight(float3 c)
+{
+	c = pow(saturate(c), 2.2);
+	return c / (LENS_CHANNEL_HEADROOM - c);
+}
+
+/// Inverse of LensChannelLight.
+float3 LensChannelDisplay(float3 c)
+{
+	return pow(saturate(c * LENS_CHANNEL_HEADROOM / (1 + c)), 1 / 2.2);
+}
+
+/// The sharp picture for one tap, averaged up to the neighbouring taps, so the steps between them do not show.
+float3 LensAberrationSharp(Texture2D<float4> sceneTex, SamplerState linearClamp, float2 uv, float2 shift, int count, float edgeSoft, LensFrame F)
+{
+	float2 f = LensField(uv, F);
+	float2 along = shift * 6 / (count + 1);
+	float reach = length(along);
+	float2 axis = reach > 1e-6 ? along / reach : float2(1, 0);
+	float soft = 0.0045 * edgeSoft * smoothstep(0.12, 1, LensSpread(f));
+	float2 extent = float2(max(reach, soft), soft);
+	[branch] if (extent.x * F.size.y < 0.25)
+		return LensCatmullRom(sceneTex, linearClamp, uv, F.size);
+	float3 sum = 0;
+	[unroll] for (int i = 0; i < 4; i++)
+	{
+		float2 p = float2(i - 1.5, (i * 2 % 4 + i / 2) - 1.5) * 0.25 * extent;
+		sum += LensChannelLight(sceneTex.SampleLevel(linearClamp, LensFieldToUv(f + axis * p.x + float2(-axis.y, axis.x) * p.y, F), 0).rgb);
+	}
+	return LensChannelDisplay(sum / 4);
+}
+
+/// How much of a blurred flame lies over a pixel, for LensComposite. Searched only where the foreground layer holds something, or where there is none.
+float LensFlameOver(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Texture2D<float4> nearResult, bool hasNear, SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, LensParams L, LensFrame F)
+{
+	float2 layerSize;
+	nearResult.GetDimensions(layerSize.x, layerSize.y);
+	bool hasLayer = hasNear && nearResult.Load(int3(LENS_LAMPS, 0, 0)).x > 0;
+	[branch] if (hasLayer && nearResult.SampleLevel(linearClamp, LensNearUv(uv, layerSize.y), 0).a <= 1e-3)
+		return 0;
+	return LensFlame(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, uv, L, F).y;
+}
+
+/// How LensAberrationSharp shall read the sharp picture of a tap. With count 0 the caller has it already.
+struct LensSharpTap
+{
+	float2 shift;
+	int count;
+	float edgeSoft;
+};
+
 /// Step 4, full resolution: sharp image, background blur, then foreground blur and the glow of the glass on top. A pixel in front of the
 /// focus plane gives way to the background only as far as the foreground layer covers it, otherwise it stays sharp. Where a very
 /// wide blur leaves no background to be found, the foreground itself fills the gap. held is what LensSharpFlame finds here.
 float3 LensComposite(float3 sharp, Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Texture2D<float4> nearResult, bool hasNear, Texture2D<float4> farResult,
-	SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, float3 flares, float2 held, LensParams L, LensFrame F)
+	SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, float3 flares, float2 held, float inFlame, LensSharpTap glass, inout LensRimSplit split, LensParams L, LensFrame F)
 {
 	float2 layerSize, depthSize;
 	farResult.GetDimensions(layerSize.x, layerSize.y);
@@ -5243,18 +5520,17 @@ float3 LensComposite(float3 sharp, Texture2D<float4> sceneTex, Texture2D<float4>
 	}
 
 	float4 over = 0;
-	float inFlame = 0;
 	if (hasNear)
 		over = LensBicubic(nearResult, linearClamp, LensNearUv(uv, layerSize.y) + float2(0, uv.y * layerSize.y < 4 ? 1 / layerSize.y : 0), layerSize);
 	bool hasLayer = hasNear && nearResult.Load(int3(LENS_LAMPS, 0, 0)).x > 0;
-	[branch] if (over.a > 1e-3 || !hasLayer)
+	if (over.a > 1e-3 || !hasLayer)
 	{
-		inFlame = LensFlame(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, uv, L, F).y;
 		replaced = hasLayer ? max(replaced, saturate(6 * inFlame)) : replaced * (1 - saturate(6 * inFlame));
 	}
-	float kept = inFlame > 0 ? 0 : LensHeld(held, sharp);
-	replaced *= 1 - kept;
-	bool isRim = false;
+	else
+		inFlame = 0;
+	bool isRim = false, isEven = false;
+	float2 range = 0;
 	[branch] if (!F.isMoving)
 	{
 		float2 depths = float2(1e9, 0);
@@ -5268,7 +5544,15 @@ float3 LensComposite(float3 sharp, Texture2D<float4> sceneTex, Texture2D<float4>
 		float closest = min(LensSteadied(LensCoc(depths.x * depthScale, uv, L, F), behind.a, maxPx), blur) * maxPx;
 		float farthest = max(LensSteadied(LensCoc(depths.y * depthScale, uv, L, F), behind.a, maxPx), blur) * maxPx;
 		isRim = closest < 2.6 && farthest > -LENS_NEAR_ENDS && max(farthest, -closest) > 0.4;
+		range = float2(closest, farthest) / maxPx;
+		isEven = farthest - closest < 0.8 && closest > -LENS_NEAR_ENDS;
 	}
+	[branch] if (replaced > 0.985 && !isRim && over.a <= 1e-3 && behind.a > 0.25 * LENS_IN_FOCUS && inFlame <= 0 && all(held <= 0) && inFront <= 0)
+		return LensToDisplay(LensWithGlow(behind.rgb / behind.a, flares));
+	[branch] if (glass.count > 0)
+		sharp = LensAberrationSharp(sceneTex, linearClamp, uv, glass.shift, glass.count, glass.edgeSoft, F);
+	float kept = inFlame > 0 ? 0 : LensHeld(held, sharp);
+	replaced *= 1 - kept;
 	if (replaced <= 0 && !isRim && all(over <= 0) && all(flares <= 0))
 		return sharp;
 
@@ -5289,10 +5573,10 @@ float3 LensComposite(float3 sharp, Texture2D<float4> sceneTex, Texture2D<float4>
 		float outline = smoothstep(-LENS_NEAR_ENDS, -2.6, blur * maxPx) * (1 - kept);
 		[branch] if (isRim && outline > 0)
 		{
-			LensRim rim = LensRimAt(sceneTex, depthTex, pointClamp, depthScale, depthOffset, uv, behind, farResult, layerSize, L, F);
-			float3 split = clamp(rim.blurred * (1 - rim.share) + rim.surface, min(rim.darkest, rim.blurred), max(rim.brightest, rim.blurred));
+			LensRim rim = LensRimAt(sceneTex, depthTex, pointClamp, depthScale, depthOffset, uv, behind, isEven ? blur * maxPx : 1000, range, split, farResult, layerSize, L, F);
+			float3 drawn = clamp(rim.blurred * (1 - rim.share) + rim.surface, min(rim.darkest, rim.blurred), max(rim.brightest, rim.blurred));
 			float outlined = rim.amount * outline * lerp(smoothstep(3, 8, behind.a / LENS_IN_FOCUS), 1, rim.share);
-			color = lerp(color, split, outlined);
+			color = lerp(color, drawn, outlined);
 		}
 	}
 	if (over.a > 1e-3)
@@ -5634,23 +5918,6 @@ float3 LensGameScreenPass(Texture2D<float4> screenTex, SamplerState linearClamp,
 static const float3 LENS_BAND_CENTRE = float3(0.42, 0, -0.42);
 /// Half width of each band. They overlap, so a hard edge runs through soft mixed hues instead of three separate copies.
 static const float3 LENS_BAND_WIDTH = float3(0.58, 0.45, 0.58);
-/// How far LensChannelLight stretches the highlights; closer to 1 gives stronger colour next to white.
-static const float LENS_CHANNEL_HEADROOM = 1.4;
-
-/// Light of every channel on its own. When the channels come from different places, the brightest one must not scale the
-/// others: that turns the finest grain of a bright sky into coloured speckles.
-float3 LensChannelLight(float3 c)
-{
-	c = pow(saturate(c), 2.2);
-	return c / (LENS_CHANNEL_HEADROOM - c);
-}
-
-/// Inverse of LensChannelLight.
-float3 LensChannelDisplay(float3 c)
-{
-	return pow(saturate(c * LENS_CHANNEL_HEADROOM / (1 + c)), 1 / 2.2);
-}
-
 /// One run of LensComposite: how far beside the pixel it reads, before distortion, and its share in red, green and blue.
 struct LensFringeTap
 {
@@ -5689,26 +5956,6 @@ LensFringeTap LensAberration(int index, int count, float2 shift, LensFrame F)
 	T.shift = shift * place / (2 * LensHalfFrame(F)) + (index % 2 == 0 ? 1 : -1) * LENS_TAP_SPREAD * smoothstep(0.25, 0.7, length(shift) * F.size.y) / F.size;
 	T.weight = saturate(1 - 0.5 * abs(place - float3(1, 0, -1)));
 	return T;
-}
-
-/// The sharp picture for one tap, averaged up to the neighbouring taps, so the steps between them do not show.
-float3 LensAberrationSharp(Texture2D<float4> sceneTex, SamplerState linearClamp, float2 uv, float2 shift, int count, float edgeSoft, LensFrame F)
-{
-	float2 f = LensField(uv, F);
-	float2 along = shift * 6 / (count + 1);
-	float reach = length(along);
-	float2 axis = reach > 1e-6 ? along / reach : float2(1, 0);
-	float soft = 0.0045 * edgeSoft * smoothstep(0.12, 1, LensSpread(f));
-	float2 extent = float2(max(reach, soft), soft);
-	[branch] if (extent.x * F.size.y < 0.25)
-		return LensCatmullRom(sceneTex, linearClamp, uv, F.size);
-	float3 sum = 0;
-	[unroll] for (int i = 0; i < 4; i++)
-	{
-		float2 p = float2(i - 1.5, (i * 2 % 4 + i / 2) - 1.5) * 0.25 * extent;
-		sum += LensChannelLight(sceneTex.SampleLevel(linearClamp, LensFieldToUv(f + axis * p.x + float2(-axis.y, axis.x) * p.y, F), 0).rgb);
-	}
-	return LensChannelDisplay(sum / 4);
 }
 
 /// How sunlit the picture is around a place, 0 to 1.
@@ -5804,7 +6051,52 @@ float3 LensGlassFinish(float3 joined, float vignette, float2 uv, LensScreen S, L
 	return S.hasMark ? LensDrawMark(display, uv, F.size, S.mark) : display;
 }
 
-/// The finished picture through the glass: distortion, lateral colour, vignetting, tone and the focus bracket on top of the
+/// Distance between neighbouring colours in pixels up to which the taps of a pixel share the colours beside an outline. The middle one finds them.
+static const float LENS_SPLIT_REACH = 0.8;
+
+/// What surrounds a pixel, as far as the taps of its colour fringe reach: LensComposite is needed only for LENS_MIXED.
+static const int LENS_MIXED = 0;
+/// Nothing is blurred.
+static const int LENS_ALL_SHARP = 1;
+/// Everything lies so far out of focus that the half resolution background covers it.
+static const int LENS_ALL_BLURRED = 2;
+/// One surface without an outline, blurred by less than the background layer can draw.
+static const int LENS_ALL_SOFT = 3;
+/// Distance between neighbouring colours in pixels up to which the search covers all taps.
+static const float LENS_KIND_REACH = 1.35;
+
+int LensKindOf(Texture2D<float4> depthTex, Texture2D<float4> nearResult, Texture2D<float4> farResult, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, out float radius, LensParams L, LensFrame F)
+{
+	float2 depthSize, layerSize;
+	depthTex.GetDimensions(depthSize.x, depthSize.y);
+	nearResult.GetDimensions(layerSize.x, layerSize.y);
+	float2 at = floor((uv + depthOffset) * depthSize), low = LensNearUv(uv, layerSize.y);
+	float2 depths = float2(1e9, 0);
+	float cover = 0;
+	[loop] for (int row = 0; row < 4; row++)
+		[unroll] for (int i = 0; i < 4; i++)
+		{
+			float4 four = depthTex.Gather(pointClamp, (at + 2 * float2(i, row) - 2) / depthSize);
+			depths = float2(min(depths.x, min(min(four.x, four.y), min(four.z, four.w))), max(depths.y, max(max(four.x, four.y), max(four.z, four.w))));
+		}
+	[unroll] for (int k = 0; k < 4; k++)
+	{
+		float4 four = nearResult.GatherAlpha(pointClamp, low + (float2(k % 2, k / 2) * 2 - 1) / layerSize);
+		cover = max(cover, max(max(four.x, four.y), max(four.z, four.w)));
+	}
+	float maxPx = LENS_MAX_COC * F.size.y;
+	float closest = LensCoc(depths.x * depthScale, uv, L, F) * maxPx, farthest = LensCoc(depths.y * depthScale, uv, L, F) * maxPx;
+	radius = abs(LensCoc(depthTex.SampleLevel(pointClamp, uv + depthOffset, 0).x * depthScale, uv, L, F)) * maxPx;
+	if (cover > 1e-3 || nearResult.Load(int3(LENS_LAMPS, 0, 0)).x <= 0)
+		return LENS_MIXED;
+	if (max(farthest, -closest) <= 0.4)
+		return LENS_ALL_SHARP;
+	if (closest >= 2.6)
+		return LENS_ALL_BLURRED;
+	return !F.isMoving && farthest - closest < 0.8 && max(farthest, -closest) < 1.8 ? LENS_ALL_SOFT : LENS_MIXED;
+}
+
+/// The picture through the glass: distortion, lateral colour, vignetting and tone on top of the
 /// composite. Every sample runs the whole composite, so there are few of them and only where colours part.
 float3 LensThroughGlass(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, Texture2D<float4> nearResult, bool hasNear, Texture2D<float4> farResult,
 	SamplerState linearClamp, SamplerState pointClamp, float depthScale, float2 depthOffset, float2 uv, LensParams L, LensFrame F, LensScreen S)
@@ -5820,21 +6112,50 @@ float3 LensThroughGlass(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, 
 		taps = LENS_SPOT_TAPS;
 	float edgeSoft = L.softness > 0 ? 0 : S.edgeSoft;
 	float2 seen = LensWarp(uv, S.distortion, G);
-	float2 film = LensFilmLight(nearResult, hasNear, farResult, seen, L);
+	float2 film = LensFilmLight(nearResult, hasNear, farResult, seen, (int2)(uv * F.size), L);
 	float3 glow = LensStrayLight(nearResult, hasNear, farResult, linearClamp, seen, film.y, L);
 	float2 held = LensSharpFlameAt(sceneTex, depthTex, linearClamp, pointClamp, depthScale, depthOffset, LensWarp(uv, S.distortion, G), shift, L, F);
+	float inFlame = LensFlameOver(sceneTex, depthTex, nearResult, hasNear, linearClamp, pointClamp, depthScale, depthOffset, seen, L, F);
 	float3 colour = 0, plain = 0, weight = 0;
 	float bright = 0;
-	[loop] for (int i = 0; i < taps; i++)
+	int kind = LENS_MIXED;
+	float radius = 0;
+	LensRimSplit split = (LensRimSplit)0;
+	[branch] if (!isSoft && hasNear && length(shift) * F.size.y <= LENS_KIND_REACH && all(held <= 0))
+		kind = LensKindOf(depthTex, nearResult, farResult, pointClamp, depthScale, depthOffset, seen, radius, L, F);
+	[loop] for (int n = 0; n < taps; n++)
 	{
+		int i = (n + taps / 2) % taps;
+		split.isKnown = split.isKnown && !isSoft && length(shift) * F.size.y < LENS_SPLIT_REACH;
 		LensFringeTap tap;
 		[branch] if (isSoft)
 			tap = LensSpotTap(i, spot, shift, G);
 		else
 			tap = LensAberration(i, taps, shift, G);
 		float2 at = LensWarp(uv + tap.shift, S.distortion, G);
-		float3 sharp = LensAberrationSharp(sceneTex, linearClamp, at, isSoft ? 0 : shift, taps, edgeSoft, G);
-		float3 light = LensChannelLight(LensComposite(sharp, sceneTex, depthTex, nearResult, hasNear, farResult, linearClamp, pointClamp, depthScale, depthOffset, at, glow, held, L, F));
+		LensSharpTap sharp = { isSoft ? 0 : shift, taps, edgeSoft };
+		float3 display;
+		[branch] if (kind == LENS_ALL_SHARP)
+		{
+			display = LensAberrationSharp(sceneTex, linearClamp, at, shift, taps, edgeSoft, G);
+			[branch] if (any(glow > 0))
+				display = LensToDisplay(LensWithGlow(LensFromDisplay(display), glow));
+		}
+		else if (kind == LENS_ALL_SOFT)
+		{
+			float3 darkest, brightest;
+			display = LensToDisplay(LensWithGlow(LensFromScreenLight(LensRimAlone(sceneTex, pointClamp, at, radius, 0, darkest, brightest, G)), glow));
+		}
+		else if (kind == LENS_ALL_BLURRED)
+		{
+			float2 layerSize;
+			farResult.GetDimensions(layerSize.x, layerSize.y);
+			float4 behind = LensBicubic(farResult, linearClamp, at, layerSize);
+			display = LensToDisplay(LensWithGlow(behind.rgb / max(behind.a, 1e-6), glow));
+		}
+		else
+			display = LensComposite(0, sceneTex, depthTex, nearResult, hasNear, farResult, linearClamp, pointClamp, depthScale, depthOffset, at, glow, held, inFlame, sharp, split, L, F);
+		float3 light = LensChannelLight(display);
 		colour += light * tap.weight;
 		plain += light * dot(tap.weight, 1.0);
 		weight += tap.weight;
@@ -5849,7 +6170,19 @@ float3 LensThroughGlass(Texture2D<float4> sceneTex, Texture2D<float4> depthTex, 
 	[branch] if (film.x > 0)
 		finished += LensFilmHalation(film.x, finished, L);
 	float3 display = LensToDisplay(LensGrade(finished, S));
-	display = LensDim(display, vignette) + LensGrain(floor(uv * F.size)) * saturate(64 - 64 * vignette);
+	return LensDim(display, vignette) + LensGrain(floor(uv * F.size)) * saturate(64 - 64 * vignette);
+}
+
+/// 0, which the compiler cannot know. Codes changed by it are unpacked anew: kept from the start of the pass, everything the flares
+/// need would fill the registers while the picture is computed and slow down every pixel.
+uint LensAnew(float3 display)
+{
+	return display.r < -1 ? 1 : 0;
+}
+
+/// What lies on top of LensThroughGlass: the flares and the focus bracket.
+float3 LensOnGlass(float3 display, Texture2D<float4> nearResult, bool hasNear, float2 uv, LensParams L, LensFrame F, LensScreen S)
+{
 	float3 flares = hasNear ? LensFlareElements(nearResult, uv, L, F) : 0;
 	[branch] if (any(flares > 0))
 		display = LensAddFlares(display, flares, floor(uv * F.size));
