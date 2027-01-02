@@ -3696,7 +3696,7 @@ bool LensIsBehind(Texture2D<float4> farTex, Texture2D<float4> nearTex, bool hasN
 float4 LensFillHidden(Texture2D<float4> farTex, Texture2D<float4> nearTex, bool hasNear, SamplerState pointClamp, float2 uv, float2 toUv, float layerHeight)
 {
 	float own = hasNear ? nearTex.SampleLevel(pointClamp, LensNearUv(uv, layerHeight), 0).a : 0;
-	const int directions = 16;
+	const int directions = 24;
 	float4 sum = 0;
 	float total = 0;
 	[loop] for (int i = 0; i < directions; i++)

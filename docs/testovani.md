@@ -94,6 +94,8 @@ Skripty ve `game/scenes/` používají skutečné klávesy a myš, `lua("...")` 
 | `install JMÉNO` | jestli se po instalaci kreslí objektiv, viněta a okno, a které paky hra otevřela |
 | `release` | jen klávesy a obrázky pro `--clean` instalaci |
 
+Opakované nahrávání videa (`film_`) občas shodí gamescope, ne hru: v `coredumpctl` je pak `/usr/bin/gamescope`. Scény s videem proto dávej na konec a zbytek pusť v novém `take`.
+
 Obrázky jsou v `game/out/raw`. Hodnoty vrácené funkcí `back()` musí hlásit "everything as before".
 
 ## Co ve skutečné hře nikdo nezkusil

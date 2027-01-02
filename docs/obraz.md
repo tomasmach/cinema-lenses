@@ -277,15 +277,15 @@ Milisekundy v harnessu, 3440x1440, stejná karta, vedle běžela hra, takže pla
 
 Ve fotce 1.7.0 stojí sběr 19,2 ms, složení 14,9 a první průchod 7,9. Halation na 100 přidá kolem 3,9 ms, okno 0,1 až 0,2 ms, profil 0,16 až 0,25 ms. Běžící rozhovor, sonda a Windows změřené nejsou.
 
-Zrychlení 1.8.2 proti 1.8.1, ve hře (1. 1. 2027, 3440x1440, RX 6800 XT, den, postava před stěnou, medián ze čtyř kol, samotná hra 14,4 ms):
+Zrychlení 1.8.2 proti 1.8.1, ve hře (2. 1. 2027, 3440x1440, RX 6800 XT, den, postava před stěnou, střídavě, medián z dvanácti kol staré a čtyř kol konečné verze, samotná hra 14,4 ms):
 
 | | 1.8.1 | 1.8.2 | cena modu |
 |---|---|---|---|
-| fotka, Arcana 45 | 25,2 | 35,8 | 25,3 na 13,5 ms, o 46 % méně |
-| totéž, flares a halation | 21,8 | 31,1 | 31,5 na 17,8 ms, o 44 % méně |
-| zastavený obraz po F3 | 36,6 | 42,9 | 12,9 na 8,9 ms, o 31 % méně |
+| fotka, Arcana 45 | 25,6 | 39,8 | 24,7 na 10,6 ms, o 57 % méně |
+| totéž, flares a halation | 22,1 | 33,9 | 30,9 na 14,9 ms, o 52 % méně |
+| zastavený obraz po F3 | 36,8 | 43,1 | 12,7 na 8,6 ms, o 32 % méně |
 
-Měření je z verze těsně před poslední úpravou (méně vzorků pro střední rozostření Arcan). Ta ubrala v harnessu další 1 až 2 ms u `B22_pair` a `B04_stable`, ve hře změřená není. Jednotlivá kola se liší až o 15 %. Při hraní stojí vypnutý mod 0,04 ms navíc v posledním průchodu, tam není co získat.
+Jednotlivá kola staré verze se liší až o 20 %. Při hraní stojí vypnutý mod 0,04 ms navíc v posledním průchodu, tam není co získat.
 
 Obraz fotky už s 1.8.1 není bit po bitu stejný, Mach to výměnou za rychlost dovolil, když rozdíl nebude vidět. Proti 1.8.1 se ve výchozí fotce změní o víc než 8 stupňů z 255 nejvýš 0,07 % bodů, hlavně na hranách. V místech s největším rozdílem není ve výřezech vedle sebe poznat, Mach ani Mazi to ale ještě neposoudili. Chvění stojícího obrazu (`blink.py base,next photo`) kleslo z 0,099 na 0,077 % bodů. Barevné profily a okna jsou stejné bit po bitu.
 
@@ -294,7 +294,7 @@ Obraz fotky už s 1.8.1 není bit po bitu stejný, Mach to výměnou za rychlost
 - **Čtveřice bodů.** Karta kreslí bloky 2x2. Kde je rozostření velké a stejné, dělí si čtyři body jedno jádro a sečtou je přes `ddx_fine` (`LensQuadSum`). O tom, jestli se to stane, musí rozhodnout celý blok stejně. Stejně se dělí halation a denní světlo.
 - **Druh okolí** (`LensKindOf`): kde je všechno ostré, rozmazané nebo měkké bez hrany, `LensComposite` neběží.
 - **Hrany:** barvy obou stran se hledají jednou ze středního vzorku (`LensRimSplit`), rovné plochy jdou zkratkou. Její síla se musí brát z rozsahu okolí, z jednoho bodu se listí chvělo.
-- **Méně vzorků, kde to není vidět:** Arcany od středního rozostření 1,1 místo 1,8 vzorku na bod (`LensTaps`), pozadí za hranou 160 místo 640 a víc (`LensWithBehind`), výplň za popředím 16 směrů místo 24 (`LensFillHidden`). Popředí má dál 520: stejné číslo čeká i první průchod a vyhlazení.
+- **Méně vzorků, kde to není vidět:** Arcany od středního rozostření 1,1 místo 1,8 vzorku na bod (`LensTaps`), pozadí za hranou 160 místo 640 a víc (`LensWithBehind`). Popředí má dál 520: stejné číslo čeká i první průchod a vyhlazení.
 - **Práce navíc:** hledání slunce v tmavém obraze, lampy a záře při vypnutých flares a halation, světlo filmu v texelech, které nikdo nečte.
 
 Jak měřit: `shaders/harness/run.sh --direct speed.py NAME=SLOŽKA` dá milisekundy i rozdíl obrazu, přepínače `--flares`, `--scene`, `--moving`. Bez `--direct` překládá shadery wgpu a hlavně u složení lže: bral 314 registrů tam, kde ovladač sám jen 180. Skutečná úspora ve hře byla vždy větší než v harnessu. `halation` se v modifikátorech píše `flare=dict(halation=0)`, samotné `halation=0` se ignoruje.
@@ -303,6 +303,7 @@ Co nepomohlo nebo kazilo obraz:
 - číst čtyři vzorky sběru najednou (o 30 % pomalejší), otáčet směr místo `sincos`, vnořená smyčka kol místo jedné ploché,
 - zkratky uvnitř a vně disku v `LensPupil`, kratší hledání druhu okolí pro jeden vzorek,
 - tři vzorky aberace místo pěti: ve hře jen o procento méně, ale v zastavené scéně se změní 13 % bodů listí,
+- výplň za popředím ze 16 směrů místo 24 (`LensFillHidden`): ve hře byly u okraje rozmazané hlavy před světlou stěnou vidět paprsky,
 - jeden společný filtr pro měkké plochy i aberaci a pevný strop 400 vzorků: viditelně jiné hrany a květiny zblízka.
 
 Velká pole v kódu fotky přetekla registry karty a zpomalila i běžící scény, protože jde o tentýž shader. Větev pro scény proto drž oddělenou přes `[branch]` a po větší změně změř obě kvality (`check_cost.py`, přepínač `--game`). Méně vzorků pro celý sběr bylo na obraze vidět, hlavně u disků s výrazným okrajem.
