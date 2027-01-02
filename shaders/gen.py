@@ -6,55 +6,55 @@ import chains, looks
 HERE = pathlib.Path(__file__).parent
 PACKED = [
  # name, min, max, levels, default, label
- ("shape", 0, 3, 4, 0, "0 clona, 1 pěticípá hvězda, 2 čtyřcípá hvězda, 3 srdce"),
- ("blades", 3, 18, 16, 14, "počet lamel (platí při zakřivení pod 1)"),
- ("curvature", 0, 1, 9, 1, "zakřivení lamel; 1 = kruh"),
- ("rotation", 0, 11/12, 12, 0, "natočení clony, díl jedné lamely"),
- ("squeeze", 1, 4, 61, 1, "poměr výšky a šířky disku"),
- ("swirl", 0, 3, 61, 0, "ořez pupily ke kraji obrazu; nad hodnotou objektivu protažení podél kružnice"),
- ("edge", -1, 1, 41, 0, "-1 krémový, 0 rovný, 1 bublina"),
- ("highlight", 0, 1, 17, 0.5, "zesílení světel v rozostření"),
- ("flareColor", 0, 27, 28, 1, "0 podle zdroje, 1 modrá, 2 jantarová, 3-26 odstín po 15 stupních, 27 podle vzhledu"),
- ("flareVariant", 0, 4, 5, 0, "0 tenká linka, 1 široký měkký, 2 dvojitý, 3 s duchy (u Arcan jejich vlastní hybridní flare), 4 s protáhlým duchem"),
+ ("shape", 0, 3, 4, 0, "0 aperture, 1 five-point star, 2 four-point star, 3 heart"),
+ ("blades", 3, 18, 16, 14, "number of blades (matters with curvature under 1)"),
+ ("curvature", 0, 1, 9, 1, "curvature of the blades; 1 = circle"),
+ ("rotation", 0, 11/12, 12, 0, "rotation of the aperture, part of one blade"),
+ ("squeeze", 1, 4, 61, 1, "height to width of a disc"),
+ ("swirl", 0, 3, 61, 0, "clipping of the pupil towards the edge; above the value of the lens stretching along a circle"),
+ ("edge", -1, 1, 41, 0, "-1 creamy, 0 flat, 1 bubble"),
+ ("highlight", 0, 1, 17, 0.5, "boost of blurred highlights"),
+ ("flareColor", 0, 27, 28, 1, "0 by the source, 1 blue, 2 amber, 3-26 hue in steps of 15 degrees, 27 by the look"),
+ ("flareVariant", 0, 4, 5, 0, "0 thin line, 1 wide and soft, 2 double, 3 with ghosts (Arcanas: their own hybrid flare), 4 with a stretched ghost"),
 ]
 TABLE = [
  # name, default, label
- ("flareGain", 0, "síla flare při 100 %"),
- ("flareLength", 0.5, "délka pruhu při 100 %"),
- ("clipShape", 0, "0 kočičí oko, 1 rovně uříznutá kapka"),
- ("fringe", 0.2, "barevný lem disků"),
- ("fieldCurve", 0.2, "zakřivení roviny ostrosti"),
- ("flareThreshold", 1.5, "práh jasu zdroje v EV"),
- ("flareThickness", 0.2, "tloušťka linky"),
- ("distortH", 0, "vodorovné zkreslení, + soudek"),
- ("distortV", 0, "svislé zkreslení, + soudek"),
- ("bowV", 1, "kolik vodorovného zkreslení působí i podél výšky (prohnutí svislých čar)"),
- ("stretchV", 1, "kolik svislého zkreslení působí i podél výšky (natažení nahoře a dole)"),
- ("frontRadius", 0, "přední clona, poloměr ve výškách disku; 0 = model víru"),
- ("frontAspect", 1, "přední clona, šířka ku výšce"),
- ("frontMoveX", 0, "posun přední clony na výšku obrazu, vodorovně"),
- ("frontMoveY", 0, "posun přední clony na výšku obrazu, svisle"),
- ("fullStop", 1.3, "světelnost T"),
- ("flareLens", 0, "vlastní flare varianty 3: 0 žádný, 1 Arcana 32, 2 Arcana 45, 3 Arcana 75"),
- ("chroma", 0, "laterální barevná vada"),
- ("chromaAxis", 0, "0 radiální, 1 jen vodorovná"),
- ("edgeSoft", 0, "měkkost okrajů"),
- ("vignette", 0, "vinětace"),
- ("vignetteOpen", 2, "T, od kterého clonění vinětaci ubírá"),
- ("vignetteStops", 3, "o kolik clon dál už vinětace neklesá"),
- ("vignetteRest", 0.4, "díl vinětace, který zůstane po zaclonění"),
- ("veil", 0, "závoj, snižuje kontrast"),
- ("warmth", 0, "teplota světel, záporná = chladnější"),
- ("discRim", 0, "tenký světlejší lem disků"),
- ("discRings", 0, "cibulové kruhy uvnitř disků"),
- ("discLean", 0, "nerovnoměrné světlo disků mimo střed obrazu"),
- ("squeezeEdge", 0, "o kolik se disky zúží na boku obrazu 16:9, podíl ze squeeze nad 1"),
- ("glow", 0.5, "záře skla kolem silných světel, 1 = staré sklo bez moderních vrstev"),
- ("astigmatism", 0, "disky za ostrostí se ke kraji zplošťují do kružnice, disky před ní do paprsků; 0 = pevné protažení"),
- ("softness", 0, "měkkost a jemná záře ostré kresby při plné díře"),
- ("imageCircle", 0, "kam až sahá změřená vinětace, čtverec vzdálenosti od středu, 1 = roh 16:9; dál už obraz skoro netmavne a disky astigmatického objektivu se dál nezužují; 0 = bez hranice"),
- ("nearest", 0.2, "nejbližší ostření v metrech"),
- ("blurScale", 1, "nejmenší krok velikosti rozostření proti ostatním objektivům; sonda má malou čočku a ostří na centimetry"),
+ ("flareGain", 0, "strength of the flare at 100 %"),
+ ("flareLength", 0.5, "length of the streak at 100 %"),
+ ("clipShape", 0, "0 cat's eye, 1 drop with a straight cut"),
+ ("fringe", 0.2, "colour fringe of the discs"),
+ ("fieldCurve", 0.2, "curvature of the focus plane"),
+ ("flareThreshold", 1.5, "brightness threshold of a source in EV"),
+ ("flareThickness", 0.2, "thickness of the line"),
+ ("distortH", 0, "horizontal distortion, + barrel"),
+ ("distortV", 0, "vertical distortion, + barrel"),
+ ("bowV", 1, "how much horizontal distortion also acts along the height (bend of vertical lines)"),
+ ("stretchV", 1, "how much vertical distortion also acts along the height (stretch at top and bottom)"),
+ ("frontRadius", 0, "front aperture, radius in disc heights; 0 = swirl model"),
+ ("frontAspect", 1, "front aperture, width to height"),
+ ("frontMoveX", 0, "shift of the front aperture per picture height, horizontal"),
+ ("frontMoveY", 0, "shift of the front aperture per picture height, vertical"),
+ ("fullStop", 1.3, "full aperture, T number"),
+ ("flareLens", 0, "own flare of variant 3: 0 none, 1 Arcana 32, 2 Arcana 45, 3 Arcana 75"),
+ ("chroma", 0, "lateral chromatic aberration"),
+ ("chromaAxis", 0, "0 radial, 1 horizontal only"),
+ ("edgeSoft", 0, "softness of the edges"),
+ ("vignette", 0, "vignette"),
+ ("vignetteOpen", 2, "T from which stopping down reduces the vignette"),
+ ("vignetteStops", 3, "stops after which the vignette falls no further"),
+ ("vignetteRest", 0.4, "part of the vignette left when stopped down"),
+ ("veil", 0, "veil, lowers contrast"),
+ ("warmth", 0, "warmth of the lights, negative = colder"),
+ ("discRim", 0, "thin brighter rim of the discs"),
+ ("discRings", 0, "onion rings inside the discs"),
+ ("discLean", 0, "uneven light of discs away from the centre"),
+ ("squeezeEdge", 0, "how much discs narrow at the side of a 16:9 picture, share of squeeze above 1"),
+ ("glow", 0.5, "glow of the glass around strong lights, 1 = old glass without modern coating"),
+ ("astigmatism", 0, "discs behind the focus flatten along a circle towards the edge, discs in front along rays; 0 = fixed stretch"),
+ ("softness", 0, "softness and fine glow of sharp detail wide open"),
+ ("imageCircle", 0, "how far the measured vignette reaches, squared distance from the centre, 1 = corner of 16:9; beyond it the picture hardly darkens and discs of an astigmatic lens narrow no further; 0 = no limit"),
+ ("nearest", 0.2, "closest focus in metres"),
+ ("blurScale", 1, "smallest step of the blur size against the other lenses; the probe has a small lens and focuses in centimetres"),
 ]
 # value of the sliders at 200 percent, the same for every lens; at 0 percent there is no effect at all
 STRONG = dict(squeeze=2.85, swirl=2.25, flareGain=1, flareLength=1, distortH=0.3, distortV=0.42, bowV=2.2, stretchV=0, chroma=0.8, vignette=1.17)
@@ -68,26 +68,26 @@ HALATION = 3.5
 RELATIVE = dict(squeeze=["squeeze"], swirl=["swirl"], distortion=["distortH", "distortV"], chroma=["chroma"], vignette=["vignette"])
 FLARE = [
  # slider, min, max, levels, default, label
- ("softness", 0, 100, 21, 50, "rozmazání pruhů, 50 = podle vzhledu"),
- ("sensitivity", 0, 100, 11, 50, "citlivost na světla, 50 = podle vzhledu, 20 bodů = jeden stupeň EV"),
- ("streak", 0, 200, 21, 100, "hlavní pruh, 100 = podle vzhledu, 0 = vypnuto"),
- ("streakSize", 0, 200, 9, 100, "tloušťka pruhů, 0 = 0,4krát, 200 = 2,5krát, stejně jasné"),
- ("side", 0, 200, 21, 100, "vedlejší pruhy, 100 = podle vzhledu, 0 = vypnuto"),
- ("ghosts", 0, 200, 21, 100, "odlesky ve skle, 100 = podle vzhledu, 0 = vypnuto"),
- ("ghostSet", 0, 8, 9, 0, "sada odlesků ve skle, 0 = podle vzhledu, 1 až 8 řetězy z tabulky CHAINS"),
- ("variation", 0, 200, 9, 100, "pestrost odlesků ve skle, 0 = jen kotouče a kroužky, 100 = jak je sada navržená, 200 = divoce"),
- ("ghostSize", 0, 200, 9, 100, "velikost odlesků ve skle, 0 = polovina, 200 = dvojnásobek"),
- ("ghostSharp", 0, 100, 9, 50, "ostrost odlesků ve skle, 50 = podle vzhledu, 0 = bez obrysu"),
- ("ghostBlur", 0, 100, 9, 0, "rozmazání odlesků ve skle, 0 = podle vzhledu, 100 = úplně rozostřené"),
- ("glow", 0, 200, 21, 100, "závoj a žár, 100 = podle vzhledu, 0 = vypnuto"),
- ("halation", 0, 200, 21, 100, "halace, 100 = jak ji má objektiv, 0 = vypnuto, 200 = silná, u všech objektivů stejná"),
- ("torch", 0, 200, 21, 0, "baterka mimo záběr, 0 = vypnuto"),
- ("torchX", -150, 150, 61, -112, "baterka vodorovně, 100 = pravý kraj obrazu"),
- ("torchY", -150, 150, 61, -45, "baterka svisle, 100 = dolní kraj obrazu"),
- ("flareX", -100, 100, 41, 0, "posun pruhů a odlesků ve skle od světla vodorovně, 100 = polovina šířky obrazu"),
- ("flareY", -100, 100, 41, 0, "posun pruhů a odlesků ve skle od světla svisle, 100 = polovina výšky obrazu, + dolů"),
- ("streakTurn", -90, 90, 37, 0, "natočení pruhů ve stupních po směru hodin, 90 = svislé"),
- ("torchTint", 0, 8, 9, 0, "barva baterky: 0 podle vzhledu, 1 bílá, 2 teplá, 3 svíčka, 4 modrá, 5 azurová, 6 zelená, 7 fialová, 8 červená"),
+ ("softness", 0, 100, 21, 50, "blur of the streaks, 50 = by the look"),
+ ("sensitivity", 0, 100, 11, 50, "sensitivity to lights, 50 = by the look, 20 points = one EV"),
+ ("streak", 0, 200, 21, 100, "main streak, 100 = by the look, 0 = off"),
+ ("streakSize", 0, 200, 9, 100, "thickness of the streaks, 0 = 0.4 times, 200 = 2.5 times, equally bright"),
+ ("side", 0, 200, 21, 100, "side streaks, 100 = by the look, 0 = off"),
+ ("ghosts", 0, 200, 21, 100, "ghosts, 100 = by the look, 0 = off"),
+ ("ghostSet", 0, 8, 9, 0, "ghost set, 0 = by the look, 1 to 8 chains from CHAINS"),
+ ("variation", 0, 200, 9, 100, "variety of the ghosts, 0 = only discs and rings, 100 = as the set is designed, 200 = wild"),
+ ("ghostSize", 0, 200, 9, 100, "size of the ghosts, 0 = half, 200 = double"),
+ ("ghostSharp", 0, 100, 9, 50, "sharpness of the ghosts, 50 = by the look, 0 = no outline"),
+ ("ghostBlur", 0, 100, 9, 0, "blur of the ghosts, 0 = by the look, 100 = completely blurred"),
+ ("glow", 0, 200, 21, 100, "veil and glow, 100 = by the look, 0 = off"),
+ ("halation", 0, 200, 21, 100, "halation, 100 = as the lens has it, 0 = off, 200 = strong, the same for every lens"),
+ ("torch", 0, 200, 21, 0, "flashlight outside the picture, 0 = off"),
+ ("torchX", -150, 150, 61, -112, "flashlight horizontally, 100 = right edge"),
+ ("torchY", -150, 150, 61, -45, "flashlight vertically, 100 = bottom edge"),
+ ("flareX", -100, 100, 41, 0, "shift of streaks and ghosts from the light horizontally, 100 = half the picture width"),
+ ("flareY", -100, 100, 41, 0, "shift of streaks and ghosts from the light vertically, 100 = half the picture height, + down"),
+ ("streakTurn", -90, 90, 37, 0, "rotation of the streaks in degrees clockwise, 90 = vertical"),
+ ("torchTint", 0, 8, 9, 0, "colour of the flashlight: 0 by the look, 1 white, 2 warm, 3 candle, 4 blue, 5 cyan, 6 green, 7 purple, 8 red"),
 ]
 # what the sliders mean at their default. gain and length multiply the flares of the lens; share, coating, accent and torchColor are colours
 LOOKS = {
@@ -343,7 +343,7 @@ def main():
     assert PLAY_A[0][1] == dict(A_FIELDS[0])["squeeze"] == BY["squeeze"][3] and Q_FIELDS[0][1] == BY["swirl"][3]
     limited = dict(A=2 ** 24, P3=2 ** 20, r=2 ** 21, photoA=2 ** 23, photoP3=2 ** 20, q=3 * 2 ** 20, photoR=2 ** 21 - 64, screen=2 ** 24, first=2 ** 23, second=2 ** 23, third=2 ** 23)
     assert all(limits[k] <= limited[k] for k in limits), limits
-    print("počet kódů:", limits)
+    print("number of codes:", limits)
     num = lambda x: repr(round(float(x), 9))
     P = [full(p["values"]) for p in PRESETS.values()]
     vec = lambda names: ", ".join(f"float{len(names)}(" + ", ".join(num(p[n]) for n in names) + ")" for p in P)
@@ -1232,26 +1232,26 @@ end
 return Lens"""]
     (HERE / "lens_pack.lua").write_text("\n".join(lua) + "\n")
     (HERE / "presets.json").write_text(json.dumps({k: {**p, "values": full(p["values"]), "code": list(codes(i + 1, {}, 0.1, 3.0)) + list(flare_codes(i + 1))} for i, (k, p) in enumerate(PRESETS.items())}, ensure_ascii=False, indent=1))
-    md = ["| ovladač | rozsah | krok | výchozí | 200 % | 300 % | význam |", "|---|---|---|---|---|---|---|"]
-    for n, lo, hi, lv, d, label in PACKED: md.append(f"| `{n}` | {lo:g} až {hi:.3g} | {(hi-lo)/(lv-1):.3g} | {d:g} | {STRONG.get(n, '')} | {EXTREME.get(n, '')} | {label} |")
-    for n, d, label in TABLE: md.append(f"| `{n}` | jen v tabulce objektivu | | {d:g} | {STRONG.get(n, '')} | {EXTREME.get(n, '')} | {label} |")
-    md += ["", "| posuvník odlesků | rozsah | krok | výchozí | význam |", "|---|---|---|---|---|", "| `flareGain`, `flareLength` | 0 až 200 | 10 | 100 | síla a délka, 100 = podle objektivu a vzhledu |"]
-    for n, lo, hi, lv, d, label in FLARE: md.append(f"| `{n}` | {lo} až {hi} | {(hi - lo) / (lv - 1):.3g} | {d:g} | {label} |")
+    md = ["| control | range | step | default | 200 % | 300 % | meaning |", "|---|---|---|---|---|---|---|"]
+    for n, lo, hi, lv, d, label in PACKED: md.append(f"| `{n}` | {lo:g} to {hi:.3g} | {(hi-lo)/(lv-1):.3g} | {d:g} | {STRONG.get(n, '')} | {EXTREME.get(n, '')} | {label} |")
+    for n, d, label in TABLE: md.append(f"| `{n}` | lens table only | | {d:g} | {STRONG.get(n, '')} | {EXTREME.get(n, '')} | {label} |")
+    md += ["", "| flare slider | range | step | default | meaning |", "|---|---|---|---|---|", "| `flareGain`, `flareLength` | 0 to 200 | 10 | 100 | strength and length, 100 = by the lens and the look |"]
+    for n, lo, hi, lv, d, label in FLARE: md.append(f"| `{n}` | {lo} to {hi} | {(hi - lo) / (lv - 1):.3g} | {d:g} | {label} |")
     plain = [k for k in LOOKS["lens"]]
-    md += ["", "| vzhled odlesků | " + " | ".join(LOOK_IDS) + " |", "|---|" + "---|" * len(LOOKS)] + [f"| `{n}` | " + " | ".join(str(L[n]) for L in LOOKS.values()) + " |" for n in plain]
-    md += ["", "| ovladač | " + " | ".join(p["name"] for p in PRESETS.values()) + " |", "|---|" + "---|" * len(PRESETS)]
+    md += ["", "| flare look | " + " | ".join(LOOK_IDS) + " |", "|---|" + "---|" * len(LOOKS)] + [f"| `{n}` | " + " | ".join(str(L[n]) for L in LOOKS.values()) + " |" for n in plain]
+    md += ["", "| control | " + " | ".join(p["name"] for p in PRESETS.values()) + " |", "|---|" + "---|" * len(PRESETS)]
     for n in list(BY) + [c[0] for c in TABLE]:
         md.append(f"| `{n}` | " + " | ".join(f'{(value(n, quant(n, p[n])) if n in BY else p[n]):.3g}' for p in P) + " |")
     ts = [1.3, 1.5, 1.8, 2.1, 2.4, 2.8, 3.4, 4, 4.8, 5.6, 8, 11, 16]
-    md += ["", "## Clona: `focus.stop`", "",
-           "`Lens.build(preset, modifiers, blurMetres, focus, aspect)`, pole `focus.stop`:", "",
-           f"- **Hodnota:** číslo T tak, jak ho ukazuje menu, například `2.1`. Bez jednotky, není to index ani f/.",
-           f"- **Rozsah:** {WIDEST:g} až {NARROWEST:g}. Hodnoty mimo se oříznou na kraj.",
-           f"- **Když chybí** (`nil`): plná díra daného objektivu ({', '.join(p['name'] + ' T' + format(full(p['values'])['fullStop'], 'g') for p in PRESETS.values())}). Stejně se zachová i číslo místo tabulky `focus`.",
-           f"- **Jemnost:** {STOPS} stupňů, jeden je {100 * ((NARROWEST / WIDEST) ** (1 / (STOPS - 1)) - 1):.1f} %. Seznam z menu se přenese jako " + ", ".join(f"{t:g} jako {WIDEST * (NARROWEST / WIDEST) ** (stop_code(t) / (STOPS - 1)):.2f}" for t in ts) + ".",
-           "- **Co dělá:** u tří objektivů Arcana zmenší řez disků a zkrátí čárky a závoj flare. Otevřenější clona než plná díra objektivu se počítá jako plná díra. Ostatním objektivům tvar nemění.",
-           "- **Co nedělá:** velikost rozostření. Tu dál určuje `blurMetres`, tedy `Lens.blurStrength(fov, T, boost)`. Posílejte stejné T do obou.", "",
-           "## Pořadí objektivů", "", "0 vypnuto, " + ", ".join(f"{i} `{k}`" for i, k in enumerate(IDS, 1)) + "."]
+    md += ["", "## Aperture: `focus.stop`", "",
+           "`Lens.build(preset, modifiers, blurMetres, focus, aspect)`, field `focus.stop`:", "",
+           f"- **Value:** the T number as the menu shows it, for example `2.1`. No unit, neither an index nor f/.",
+           f"- **Range:** {WIDEST:g} to {NARROWEST:g}. Values outside are clamped.",
+           f"- **When missing** (`nil`): the full aperture of the lens ({', '.join(p['name'] + ' T' + format(full(p['values'])['fullStop'], 'g') for p in PRESETS.values())}). A number instead of the `focus` table does the same.",
+           f"- **Precision:** {STOPS} steps, one is {100 * ((NARROWEST / WIDEST) ** (1 / (STOPS - 1)) - 1):.1f} %. The list of the menu arrives as " + ", ".join(f"{t:g} as {WIDEST * (NARROWEST / WIDEST) ** (stop_code(t) / (STOPS - 1)):.2f}" for t in ts) + ".",
+           "- **What it does:** with the three Arcanas it reduces the cut of the discs and shortens the dashes and the veil of the flare. An aperture wider than the full one counts as full. Other lenses keep their shape.",
+           "- **What it does not:** the size of the blur. That is `blurMetres`, so `Lens.blurStrength(fov, T, boost)`. Send the same T to both.", "",
+           "## Order of the lenses", "", "0 off, " + ", ".join(f"{i} `{k}`" for i, k in enumerate(IDS, 1)) + "."]
     (HERE / "CONTROLS.md").write_text("\n".join(md) + "\n")
 
 if __name__ == "__main__":

@@ -76,4 +76,4 @@ All code of this mod was written by AI, and the guide and this page with its hel
 
 This is a free fan mod, not official. It has nothing to do with Warhorse Studios, PLAION, DZO or other lens makers. The zip and this repository contain modified versions of a few game files, which belong to their owners.
 
-Developers: start with [AGENTS.md](AGENTS.md) and [docs/testovani.md](docs/testovani.md), both in Czech.
+Developers: start with [AGENTS.md](AGENTS.md) and [docs/testing.md](docs/testing.md).

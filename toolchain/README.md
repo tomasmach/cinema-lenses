@@ -1,7 +1,7 @@
 # KCD2 shader cache builder (game 1.5.6, D3D12)
 
 `build.py` recompiles selected shaders for every permutation the shipped cache contains, checks the bindings and
-writes a pak. It reads the unmodified 1.5.6 files in `orig/` of the shared data (see `docs/testovani.md`) (checked by SHA-256), never a live install, because an
+writes a pak. It reads the unmodified 1.5.6 files in `orig/` of the shared data (see `docs/testing.md`) (checked by SHA-256), never a live install, because an
 installed mod would become the reference.
 
 ## Use
@@ -29,7 +29,7 @@ Output: `photomode_shaders.pak` (only changed files), `pak.cfg`, `report.json`, 
 1. Copy `photomode_shaders.pak` to `Engine/` and the line `engine\photomode_shaders.pak` into `Data/pak.cfg`
    (the generated `pak.cfg` is the shipped file plus that line).
 2. Or name it `Engine/IPL_ShadersBin-part0.pak`, which the game opens without a change of `pak.cfg`. The release does this, see
-   `docs/hra.md`.
+   `docs/game.md`.
 3. Or replace `Engine/ShaderCache.pak` with the `--full` output.
 
 `Mods/<id>/Data/*.pak` is mounted under `data\`, the shader cache is read from `engine\`.
