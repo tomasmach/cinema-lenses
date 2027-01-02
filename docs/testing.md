@@ -86,7 +86,7 @@ Scripts in `game/scenes/` use real keys and mouse; `lua("...")` from `game/lib/s
 | `cutscene` | a cutscene in the five blur states |
 | `play` | keys during play, menu and inventory, leaving while dragging a window or flying |
 | `gamepad [photo talk film play]` | the whole mod with only a virtual Xbox pad. The whole computer sees that pad. When the game runs, plug it in with `setsid python3 game/lib/pad.py &`; it stays until the game ends. |
-| `still LENS NAME [full]` | a picture frozen during play, comparison with F4, a cutscene through F3 |
+| `still LENS NAME [full]` | a picture frozen during play, comparison with F4, a video of F3 on and off |
 | `eye front`, `eye behind` | the probe flies to an eye, or to a head from behind |
 | `fps NAME` | frames per second in one place, four rounds. Set `GR=240` before `take`, otherwise the cap is 60. Alternate the two versions you compare. |
 | `install NAME` | whether lens, vignette and window draw after an install, and which paks the game opened |

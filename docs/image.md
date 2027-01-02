@@ -194,8 +194,8 @@ In a photo `LensFlareElements` draws streaks, ghosts, a star and a veil for ever
 
 - **Finding lamps.** `LensSel*` looks for blown-out spots in an overlapping coarse grid, `LensFindSun` and `LensFindHiddenSun` for the sun. All limits are smooth, a hard threshold flickers. The leading lamp gets streaks, weaker ones only glow.
 - **Storage in the picture.** Lamp list, focus distance, third number, glow grid and light beyond the edge are in the top two rows of the front layer. Adding something there breaks the others. Free columns depend on the resolution.
-- **Looks** (`LOOKS`): by the lens, subtle Arcana, warm candles, old glass, Star Trek, Sci-fi blue. The number is the order in the menu and in code.
-- **Sets** (`CHAINS`): clean, classic, crescents, stars, dashes, cluster, old glass, modest.
+- **Looks** (`LOOKS`): by the lens, Gentle Arcana, Warm candles, Old glass, Star Trek, Sci-fi blue. The number is the order in the menu and in code.
+- **Sets** (`CHAINS`): Clean, Classic, Moons, Stars, Lines, Cluster, Old glass, Few.
 - **Colour.** Cold light goes along a streak from white through muted cyan to grey and warm, amber to orange-red (`LensStreakDrift`). Approved, leave it alone.
 - **False flares by day.** Lower exposure once turned a white wall into a lamp. Now the script sends exposure, contrast and white balance, and `LensPlain` undoes them before the search. Saturation cannot be read: at 0.5 and less the sun flare dies, and also at white balance from +0.75. Five day scenes in the harness have no flare from -4 to +5 EV.
 - **Left:** a sun behind leaves or a post still jumps, very close candles merge, Star Trek on a chandelier is overloaded.

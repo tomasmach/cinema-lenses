@@ -37,7 +37,7 @@ test/run.sh rules; test/run.sh random         # all tests, about two minutes
 ## Three ways to get hurt
 
 1. **Testing in the user's own game.** Their Steam copy and saves are read-only. Run the game only through `game/rig.sh` and never save or send a crash report in it. It takes about 10 GB of memory, so ask first whether the computer is in use. Run games, builds, the harness and menu players one at a time. Always end with `rig.sh free`.
-2. **Calling something that crashes the game,** such as `human:ForceMount`, `ActionMapManager.IsFilterEnabled`, `human:InterruptDialogs`, `System.SetViewCameraFov` or `BlendTimeOfDay`. See the table at the end of `docs/game.md`.
+2. **Calling something that breaks the game.** `human:ForceMount` crashes it, `ActionMapManager.IsFilterEnabled` hangs it, `BlendTimeOfDay` silently destroys the weather stored in saves, `System.SetViewCameraFov` cuts the landscape off. Never call `human:InterruptDialogs` either. See the table at the end of `docs/game.md`.
 3. **Trusting green tests about the picture.** White leaf outlines and hollow heads passed every test. A visible change is done only after you looked at full-resolution game screenshots and showed them to the user.
 
 ## Traps no check catches
@@ -58,6 +58,8 @@ test/run.sh rules; test/run.sh random         # all tests, about two minutes
 2. `shaders/build.sh game`, `python3 tools/release_game.py`, all tests and `test/install.sh`.
 3. Go through the game checklist in `docs/testing.md`, including an install over the previous version next to RainLightingFix.
 4. Store the zip in `~/.local/share/cinema-lenses/releases`, tag the commit `vX.Y.Z` and hand the zip to the user with a list of what was not tested.
+
+"Send the zip" means build, test outside the game, send, and try it in the game afterwards. "No rush" means try it in the game first.
 
 ## Docs
 

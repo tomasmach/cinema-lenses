@@ -119,7 +119,7 @@ Tested with a virtual Xbox pad `[game]`, PlayStation only `[test]`. Nobody has h
 - In hand-made shots the game often focuses on a round number beside the face and hides it with a wide range of sharpness. A lens has no such range, so the face went soft. About a quarter of hand-made cameras were affected in the strongest state.
 - `M.ShotFocus`: a face the game shows sharp gets focus on the eyes. A face the game blurs on purpose stays blurred.
 - Focus moves only when the distance changes by more than 2 %, so it does not follow breathing.
-- Checked on imitated cameras and in 31 real dialogue shots `[game]`.
+- Checked on imitated cameras and in 31 real dialogue shots `[game]`. The scene from the original report was not replayed.
 
 ### What does not work in a running scene
 - Barrel, aberration, flares, halation, windows, profile and split tone draw only in a frozen picture. A frozen scene therefore starts with them off, so that F3 changes nothing.
@@ -149,7 +149,7 @@ Tested with a virtual Xbox pad `[game]`, PlayStation only `[test]`. Nobody has h
 - People are measured with spheres and cylinders around their bones, not with rays. Rays pass through people in dialogues and hit a wide column around them during play.
 - **In a dialogue the close distance works only with the focal length of the shot.** With another focal length or zoom the camera stops about 30 cm from objects and backs off if it is closer. The angle belongs to the dialogue camera there.
 - A slowed camera slows further in the last 20 cm before the centre of the picture, and stops instead of sliding on a frontal hit. Otherwise it slips off an eye or a coin.
-- Crops and grass stay when the frozen camera turns (`M.KeepPlants`), at 5 to 9 frames per second. `[game]`
+- Crops and grass stay when the frozen camera turns (`M.KeepPlants`). It costs about 5 to 9 frames per second. `[game]`
 
 ### The second F3
 - Returns time, sound, camera, rows of the game, weather and game texts. The look of the lens stays for scenes. What the game refuses is tried again (`M.GiveBack`, `M.SettleOwed`), so that time does not stay stopped.
@@ -245,8 +245,8 @@ By importance.
 
 1. **Lost presses of M.** In photo mode 3 of about 75 presses did not close the menu, in a second round 0 of 125. Cause unknown. `onLetter` in `mod/panel.lua.in` drops an M within 0.6 s of the previous one, not proven to be the reason.
 2. **Head twitch.** After the second F3 a person about 1.5 m away turned the head for one frame, in 3 of 4 tries with the probe during play, never in a dialogue. Unknown whether 1.7.0 did it.
-3. **Square patches on the white of an eye** up close. The game draws them, they are there without blur and shadows, and from 5 cm about a third of the size. Looks like our bug.
-4. **HDR.** `LensFromDisplay` clips the picture to 0 to 1, a simulated sky went grey. The mod knows about HDR only for the contrast row (`M.IsHdr`), a fix would have to tell the shader.
+3. **Square patches on the white of an eye** up close. The game draws them, they are there without blur and shadows, and from 5 cm about a third of the size. Not our bug, it only looks like one.
+4. **HDR.** Never tried in the game. `LensFromDisplay` clips the picture to 0 to 1, a simulated sky went grey. The mod knows about HDR only for the contrast row (`M.IsHdr`), a fix would have to tell the shader.
 5. **Long story cutscenes.** The test save cannot start one. Two short wide single-camera scenes were tried. Cuts, close-ups, skipping and loading during F3 were never seen.
 6. **Presets that survive closing the game.**
 7. **Quitting or a crash after F3.** The game stores `cl_fov` in the profile, so the mod changes it only for a few frames. Not tested.
@@ -274,7 +274,7 @@ By importance.
 
 ## Symptoms players report
 
-Ask for the mod version first, several reports came from an older one. Then how it was installed: what `INSTALL.bat` said, or whether both `Mods` and `Engine` were copied, and after 1.8.0 whether the old files were deleted. In a clip look for the open tab, the numbers in the rows, the lens, the state, and whether it is photo mode, a running scene or F3.
+Ask for the mod version first, several reports came from an older one. Then how it was installed: what `INSTALL.bat` said, or whether both `Mods` and `Engine` were copied, and after 1.8.0 whether the old files were deleted. In a clip look for the open tab, the numbers in the rows, the lens, the state, and whether it is photo mode, a running scene or F3. Keep what is visible apart from guesses about the cause.
 
 | Report | Usual meaning |
 |---|---|

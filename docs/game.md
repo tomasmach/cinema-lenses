@@ -85,7 +85,7 @@ Terms: "photo mode" is that of the game (F1), "frozen scene" is the stop by the 
 
 - The game menu stores eight blur values when it opens and restores them when it closes, including those of the mod. `M.CleanUp` removes leftovers. (game code, restoring seen in the game)
 - F3 works in a shop and draws the lens over the goods. Esc does not help there, only the second F3. (game)
-- After `OnUnloadStart` one more step of the old chain may come and write values back. So raise `M.chain` first, clean up after.
+- After `OnUnloadStart` one more step of the old chain may come and write values back. So raise `M.chain` first, clean up after. (found outside the game)
 - After loading `player` can be a new table, `M.BindKey` hooks `OnAction` again.
 
 ## Keys, maps and faders
@@ -176,7 +176,7 @@ A shader has no inputs of its own. Values travel in variables and parameters the
 - Everything goes through 32-bit floats, so whole codes must be under 2^24. `M.SendPhotoGlass` reads the number back and sends a plain code if it differs.
 - The game smooths some parameters over time. A half-way code is another valid code, and with time stopped nothing moves. Use `M.SetExact`: one write moves the target, a second with `r_PostProcessParamsBlending` 0 the value itself. Restoring must be exact too, the pass switch once stayed at 1e-44 instead of zero. (game)
 - `Dof_FocusMinZ` shares a constant with the glass code. At rest it is 0.4; over 0.45 it would change the code, so the mod then holds it at zero.
-- Write `Dof_FocusMinZ` at most once per step. Whether the game takes the mean of the frame or the last write is undecided.
+- Write `Dof_FocusMinZ` at most once per step. Undecided what the game takes: a comment in our code says the mean of the frame, the disassembly says the last write.
 - The game uses the full-screen pass for its own effects, and they are missing when our shader draws it. One more reason why windows and profiles do not run during play.
 
 ### Layers of the game's blur
